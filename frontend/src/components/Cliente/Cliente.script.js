@@ -1,25 +1,130 @@
 // ============ DATA ============
-const PRODUCTS = [
-  {id:1,name:"Arroz Premium 1kg",cat:"Alimentos",price:3200,oldPrice:4000,discount:20,img:"https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400&q=80",desc:"Arroz de grano largo de alta calidad, ideal para toda ocasión."},
-  {id:2,name:"Aceite de Girasol 900ml",cat:"Alimentos",price:6500,oldPrice:8000,discount:18,img:"https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=400&q=80",desc:"Aceite vegetal puro de girasol, bajo en grasas saturadas."},
-  {id:3,name:"Pasta Espagueti 500g",cat:"Alimentos",price:2000,oldPrice:null,discount:0,img:"https://images.unsplash.com/photo-1551462147-ff29053bfc14?w=400&q=80",desc:"Pasta de trigo duro de primera calidad, cocción perfecta en 8 minutos."},
-  {id:4,name:"Detergente Líquido 1L",cat:"Aseo",price:5900,oldPrice:7000,discount:19,img:"https://images.unsplash.com/photo-1585232352617-e5e0c4a5d7d7?w=400&q=80",desc:"Detergente concentrado para ropa de colores y blanca."},
-  {id:5,name:"Leche Entera 1L",cat:"Lácteos",price:2800,oldPrice:3100,discount:10,img:"https://images.unsplash.com/photo-1550583724-b2692b85b150?w=400&q=80",desc:"Leche entera pasteurizada, rica en calcio y vitaminas."},
-  {id:6,name:"Café Molido 500g",cat:"Bebidas",price:8800,oldPrice:10000,discount:12,img:"https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=400&q=80",desc:"Café 100% colombiano de origen, tostión media."},
-  {id:7,name:"Galletas Vainilla 300g",cat:"Snacks",price:3500,oldPrice:null,discount:0,img:"https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400&q=80",desc:"Galletas crujientes de vainilla, perfectas para el café."},
-  {id:8,name:"Papel Higiénico 4und",cat:"Aseo",price:4200,oldPrice:5000,discount:16,img:"https://images.unsplash.com/photo-1584556812952-905ffd0c611a?w=400&q=80",desc:"Papel higiénico doble hoja, suave y resistente."},
-  {id:9,name:"Jugo de Naranja 1L",cat:"Bebidas",price:4500,oldPrice:null,discount:0,img:"https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&q=80",desc:"Jugo de naranja natural sin azúcar añadida."},
-  {id:10,name:"Pan Integral 500g",cat:"Alimentos",price:3800,oldPrice:4200,discount:9,img:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=80",desc:"Pan de molde integral con semillas, alto en fibra."},
-  {id:11,name:"Jabón de Manos 250ml",cat:"Aseo",price:2200,oldPrice:null,discount:0,img:"https://images.unsplash.com/photo-1584301646682-e83bb06d98b5?w=400&q=80",desc:"Jabón líquido antibacterial con aloe vera."},
-  {id:12,name:"Chocolate en Polvo 400g",cat:"Snacks",price:6800,oldPrice:8000,discount:15,img:"https://images.unsplash.com/photo-1606312619070-d48b4c652a52?w=400&q=80",desc:"Mezcla de chocolate premium para bebidas calientes."},
-];
+// El catálogo se consulta en MySQL (/api/productos). No hay productos estáticos.
+let PRODUCTS = [];
+let catalogoCargado = false;
+let cargandoCatalogo = false;
+
+function escaparHtml(valor) {
+  return String(valor == null ? '' : valor)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function numeroSeguro(valor) {
+  const numero = Number(valor);
+  return Number.isFinite(numero) ? numero : 0;
+}
+
+function urlImagen(valor) {
+  if (!valor) return '/img/frutas.jpg';
+  const texto = String(valor).trim();
+  if (!texto) return '/img/frutas.jpg';
+  if (/^https?:\/\//i.test(texto) || texto.startsWith('/')) return texto;
+  return `/img/${texto}`;
+}
+
+function normalizarProducto(producto) {
+  const precio = numeroSeguro(producto.precio_venta ?? producto.precio);
+  const descuento = Math.min(100, Math.max(0, numeroSeguro(producto.descuento ?? producto.discount)));
+  const activo = producto.estado
+    ? producto.estado === 'activo'
+    : producto.activo === 1 || producto.activo === true;
+
+  return {
+    id: producto.id_producto ?? producto.id,
+    name: String(producto.nombre ?? producto.name ?? ''),
+    cat: String(producto.nombre_categoria ?? producto.categoria ?? producto.cat ?? 'Sin categoría'),
+    price: precio,
+    oldPrice: descuento > 0 ? Math.round(precio / (1 - descuento / 100)) : null,
+    discount: descuento,
+    img: urlImagen(producto.foto_portada ?? producto.imagen ?? producto.img),
+    desc: String(producto.descripcion ?? producto.desc ?? ''),
+    activo,
+  };
+}
+
+async function cargarProductos() {
+  if (cargandoCatalogo) return;
+  cargandoCatalogo = true;
+
+  try {
+    const respuesta = await fetch('/api/productos', { cache: 'no-store' });
+    if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
+
+    const datos = await respuesta.json();
+    PRODUCTS = (datos.productos || datos.data || [])
+      .map(normalizarProducto)
+      .filter((producto) => producto.activo);
+    catalogoCargado = true;
+
+    // Un producto desactivado deja de estar disponible también en el carrito.
+    cart = cart.filter((item) => PRODUCTS.some((producto) => producto.id === item.id));
+    renderFiltros();
+    renderProducts();
+    updateCartUI();
+    renderCart();
+    renderFavorites();
+  } catch (error) {
+    console.warn('No se pudo cargar el catálogo desde la base de datos:', error);
+    PRODUCTS = [];
+    renderProducts();
+  } finally {
+    cargandoCatalogo = false;
+  }
+}
 
 let cart = [];
 let favorites = [];
-let orders = [
-  {id:"#1024",date:"28/05/2024",total:45700,status:"En Camino",step:2,items:["Arroz Premium 1kg","Leche Entera 1L","Café Molido 500g"]},
-  {id:"#1019",date:"20/05/2024",total:32100,status:"Entregado",step:3,items:["Aceite de Girasol 900ml","Detergente Líquido 1L"]},
-];
+// El historial se lee desde MySQL (/api/cliente/pedidos). Un cliente nuevo empieza vacío.
+let orders = [];
+
+const ESTADOS_PEDIDO = {
+  pendiente: {status:"Recibido",step:0},
+  confirmado: {status:"Recibido",step:0},
+  preparando: {status:"En Preparación",step:1},
+  en_camino: {status:"En Camino",step:2},
+  entregado: {status:"Entregado",step:3},
+  cancelado: {status:"Cancelado",step:0}
+};
+
+function headersConToken() {
+  const token = localStorage.getItem('token');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? {Authorization:`Bearer ${token}`} : {})
+  };
+}
+
+async function cargarPedidos() {
+  const token = localStorage.getItem('token');
+  if(!token) { orders = []; renderOrders(); return; }
+  try {
+    const respuesta = await fetch('/api/cliente/pedidos', {
+      headers: {Authorization:`Bearer ${token}`},
+      cache: 'no-store'
+    });
+    if(!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
+    const datos = await respuesta.json();
+    orders = (datos.pedidos || []).map(p => {
+      const estado = ESTADOS_PEDIDO[p.estado] || ESTADOS_PEDIDO.pendiente;
+      return {
+        id: '#' + p.numero_pedido,
+        date: new Date(p.fecha_pedido).toLocaleDateString('es-CO'),
+        total: Number(p.total_pagar),
+        status: p.estado_visible || estado.status,
+        step: estado.step,
+        items: p.items || []
+      };
+    });
+  } catch(error) {
+    console.warn('No se pudo cargar el historial de pedidos:', error);
+    orders = [];
+  }
+  renderOrders();
+}
 let currentFilter = "Todas";
 let currentSort = "default";
 let currentProduct = null;
@@ -42,7 +147,7 @@ function showTab(name, el) {
 // ============ TOAST ============
 function showToast(msg, type='success') {
   const id = 'toast-' + Date.now();
-  const color = type === 'success' ? '#1a7a3e' : type === 'danger' ? '#dc2626' : '#f5a623';
+  const color = type === 'success' ? 'var(--color-exito)' : type === 'danger' ? 'var(--color-primario)' : 'var(--color-primario)';
   const icon = type === 'success' ? 'bi-check-circle-fill' : type === 'danger' ? 'bi-x-circle-fill' : 'bi-info-circle-fill';
   const html = `<div id="${id}" class="toast show align-items-center text-white border-0 mb-2" role="alert" style="background:${color};border-radius:12px;min-width:280px;">
     <div class="d-flex align-items-center gap-2 p-3">
@@ -68,8 +173,14 @@ function getFiltered() {
 }
 
 function renderProducts() {
-  const list = getFiltered();
   const g = document.getElementById('productsGrid');
+  if (!g) return;
+  if (!catalogoCargado && cargandoCatalogo) {
+    g.innerHTML = '<div class="col-12 text-center py-5 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Cargando catálogo desde la base de datos…</div>';
+    return;
+  }
+
+  const list = getFiltered();
   if(!list.length) { g.innerHTML = '<div class="col-12 text-center py-5 text-muted"><i class="bi bi-search fs-1 d-block mb-2"></i>No se encontraron productos</div>'; return; }
   g.innerHTML = list.map(p => {
     const inCart = cart.some(c => c.id === p.id);
@@ -77,13 +188,13 @@ function renderProducts() {
     return `<div class="col-6 col-md-4 col-lg-3 col-xl-2">
       <div class="product-card" onclick="openProduct(${p.id})" style="cursor:pointer;">
         <div class="img-wrap">
-          <img src="${p.img}" alt="${p.name}" loading="lazy"/>
+          <img src="${escaparHtml(p.img)}" alt="${escaparHtml(p.name)}" loading="lazy"/>
           ${p.discount ? `<span class="badge-discount">-${p.discount}%</span>` : ''}
           <button class="fav-btn ${inFav?'active':''}" onclick="event.stopPropagation();toggleFav(${p.id})" id="fav-${p.id}"><i class="bi bi-heart${inFav?'-fill':''}"></i></button>
         </div>
         <div class="card-body">
-          <div class="cat">${p.cat}</div>
-          <div class="name">${p.name}</div>
+          <div class="cat">${escaparHtml(p.cat)}</div>
+          <div class="name">${escaparHtml(p.name)}</div>
           <div class="price-wrap">
             <span class="price">$${p.price.toLocaleString('es-CO')}</span>
             ${p.oldPrice ? `<span class="old-price">$${p.oldPrice.toLocaleString('es-CO')}</span>` : ''}
@@ -100,8 +211,26 @@ function renderProducts() {
 function filterCat(cat, el) {
   currentFilter = cat;
   document.querySelectorAll('#filterPills .btn').forEach(b => b.classList.remove('active'));
-  el.classList.add('active');
+  if (el) el.classList.add('active');
   renderProducts();
+}
+
+// Los filtros de categoría se generan con las categorías que hay en MySQL.
+function renderFiltros() {
+  const pills = document.getElementById('filterPills');
+  if (!pills) return;
+
+  const categorias = [...new Set(PRODUCTS.map(p => p.cat).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'es'));
+
+  pills.innerHTML = `
+    <button class="btn ${currentFilter === 'Todas' ? 'active' : ''}" data-cat="Todas">Todas</button>
+    <button class="btn ${currentFilter === 'Ofertas' ? 'active' : ''}" data-cat="Ofertas">Ofertas</button>
+    ${categorias.map(cat => `<button class="btn ${currentFilter === cat ? 'active' : ''}" data-cat="${escaparHtml(cat)}">${escaparHtml(cat)}</button>`).join('')}`;
+
+  pills.querySelectorAll('button').forEach(boton => {
+    boton.addEventListener('click', () => filterCat(boton.dataset.cat, boton));
+  });
 }
 
 function filterProducts() { renderProducts(); }
@@ -114,15 +243,24 @@ function addToCart(id) {
   if(exists) { exists.qty++; }
   else { cart.push({...p, qty:1}); }
   updateCartUI();
-  showToast(`${p.name} agregado al carrito 🛒`);
+  showToast(`${escaparHtml(p.name)} agregado al carrito 🛒`);
   renderProducts();
 }
 
 function updateCartUI() {
-  const total = cart.reduce((s,i) => s + i.qty, 0);
-  document.getElementById('cartBadge').textContent = total;
-  document.getElementById('cartCount').textContent = total;
-  document.getElementById('tab-carrito-btn').textContent = `Mi Carrito (${total})`;
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = document.getElementById('cartBadge');
+  if (badge) badge.textContent = total;
+
+  // No reemplazar el texto del botón: eso borraría el <span id="cartCount"> y
+  // rompería las siguientes actualizaciones del carrito.
+  const count = document.getElementById('cartCount');
+  if (count) {
+    count.textContent = total;
+  } else {
+    const tabBtn = document.getElementById('tab-carrito-btn');
+    if (tabBtn) tabBtn.innerHTML = `Mi Carrito (<span id="cartCount">${total}</span>)`;
+  }
 }
 
 function removeFromCart(id) {
@@ -150,7 +288,7 @@ function renderCart() {
   const total = cart.reduce((s,i) => s + i.qty, 0);
   lbl.textContent = total + ' items';
   if(!cart.length) {
-    el.innerHTML = '<div class="empty-cart"><i class="bi bi-cart-x"></i>Tu carrito está vacío<br><small>Agrega productos desde el catálogo</small><br><button class="btn mt-3" style="background:var(--green);color:#fff;border-radius:8px;font-weight:700;" onclick="showTab(\'catalogo\')">Ver Catálogo</button></div>';
+    el.innerHTML = '<div class="empty-cart"><i class="bi bi-cart-x"></i>Tu carrito está vacío<br><small>Agrega productos desde el catálogo</small><br><button class="btn mt-3" style="background:var(--color-exito);color:var(--color-blanco);border-radius:8px;font-weight:700;" onclick="showTab(\'catalogo\')">Ver Catálogo</button></div>';
     document.getElementById('summarySubtotal').textContent = '$0';
     document.getElementById('summaryTotal').textContent = '$3.000';
     return;
@@ -158,9 +296,9 @@ function renderCart() {
   const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
   el.innerHTML = cart.map(item => `
     <div class="cart-item">
-      <img src="${item.img}" alt="${item.name}"/>
+      <img src="${escaparHtml(item.img)}" alt="${escaparHtml(item.name)}"/>
       <div class="info">
-        <div class="n">${item.name}</div>
+        <div class="n">${escaparHtml(item.name)}</div>
         <div class="p">$${(item.price * item.qty).toLocaleString('es-CO')}</div>
       </div>
       <div class="qty-ctrl">
@@ -168,7 +306,7 @@ function renderCart() {
         <span>${item.qty}</span>
         <button onclick="changeQty(${item.id},1)">+</button>
       </div>
-      <button class="btn btn-sm text-danger border-0" onclick="removeFromCart(${item.id})"><i class="bi bi-trash"></i></button>
+      <button class="btn btn-sm border-0" style="color:var(--color-negro);" onclick="removeFromCart(${item.id})"><i class="bi bi-trash"></i></button>
     </div>`).join('');
   document.getElementById('summarySubtotal').textContent = '$' + subtotal.toLocaleString('es-CO');
   document.getElementById('summaryTotal').textContent = '$' + (subtotal + 3000).toLocaleString('es-CO');
@@ -182,7 +320,7 @@ function goCheckout() {
 function renderCheckout() {
   const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
   const el = document.getElementById('checkoutItems');
-  el.innerHTML = cart.map(i => `<div class="summary-row"><span>${i.name} x${i.qty}</span><span>$${(i.price*i.qty).toLocaleString('es-CO')}</span></div>`).join('');
+  el.innerHTML = cart.map(i => `<div class="summary-row"><span>${escaparHtml(i.name)} x${i.qty}</span><span>$${(i.price*i.qty).toLocaleString('es-CO')}</span></div>`).join('');
   document.getElementById('coSubtotal').textContent = '$' + subtotal.toLocaleString('es-CO');
   document.getElementById('coTotal').textContent = '$' + (subtotal + 3000).toLocaleString('es-CO');
 }
@@ -196,27 +334,48 @@ function selectPayment(method) {
   document.getElementById('m-'+method).querySelector('input').checked = true;
 }
 
-function submitOrder() {
+async function submitOrder() {
   const nombre = document.getElementById('co-nombre').value.trim();
   const tel = document.getElementById('co-tel').value.trim();
   const dir = document.getElementById('co-dir').value.trim();
   if(!nombre || !tel || !dir) { showToast('Completa todos los campos obligatorios','danger'); return; }
   if(!cart.length) { showToast('El carrito está vacío','warning'); return; }
-  const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
-  const newOrder = {
-    id: '#' + (1025 + orders.length),
-    date: new Date().toLocaleDateString('es-CO'),
-    total: subtotal + 3000,
-    status: "Recibido",
-    step: 0,
-    items: cart.map(i => `${i.name} x${i.qty}`)
-  };
-  orders.unshift(newOrder);
-  cart = [];
-  updateCartUI();
-  renderProducts();
-  showToast('¡Pedido realizado exitosamente! 🎉');
-  setTimeout(() => showTab('pedidos'), 500);
+
+  const boton = document.querySelector('#tab-checkout .btn-checkout');
+  if(boton) boton.disabled = true;
+
+  try {
+    const metodo = document.querySelector('input[name="pago"]:checked')
+      ?.closest('.method-card')?.id.replace('m-','') || 'efectivo';
+    const respuesta = await fetch('/api/cliente/pedidos', {
+      method: 'POST',
+      headers: headersConToken(),
+      body: JSON.stringify({
+        nombre,
+        telefono: tel,
+        direccion: dir,
+        metodo_pago: metodo,
+        items: cart.map(i => ({id_producto:i.id, cantidad:i.qty}))
+      })
+    });
+    const data = await respuesta.json().catch(() => ({}));
+    if(!respuesta.ok || !data.success) {
+      showToast(data.error || 'No se pudo registrar el pedido','danger');
+      return;
+    }
+
+    cart = [];
+    updateCartUI();
+    renderProducts();
+    await cargarPedidos();
+    showToast(`¡Pedido #${data.pedido?.numero_pedido} confirmado! 🎉`);
+    setTimeout(() => showTab('pedidos'), 500);
+  } catch(error) {
+    console.error('Error confirmando pedido:', error);
+    showToast('Error de conexión con el servidor','danger');
+  } finally {
+    if(boton) boton.disabled = false;
+  }
 }
 
 // ============ ORDERS ============
@@ -231,11 +390,11 @@ function renderOrders() {
         <div>
           <div class="fw-bold">Pedido ${o.id}</div>
           <div class="text-muted" style="font-size:.8rem;">Fecha: ${o.date} · Total: <strong class="text-success">$${o.total.toLocaleString('es-CO')}</strong></div>
-          <div style="font-size:.75rem;color:#aaa;margin-top:3px;">${o.items.join(', ')}</div>
+          <div style="font-size:.75rem;color:var(--color-texto-suave);margin-top:3px;">${o.items.join(', ')}</div>
         </div>
         <div class="d-flex flex-column align-items-end gap-1">
-          <span class="badge" style="background:var(--green-light);color:var(--green);font-size:.72rem;padding:4px 10px;border-radius:20px;">${o.status}</span>
-          <button class="btn btn-sm" style="font-size:.72rem;color:var(--green);font-weight:700;" onclick="viewOrder(${orders.indexOf(o)})">Ver detalle</button>
+          <span class="badge" style="background:var(--color-exito);color:var(--color-blanco);font-size:.72rem;padding:4px 10px;border-radius:20px;">${o.status}</span>
+          <button class="btn btn-sm" style="font-size:.72rem;color:var(--color-exito);font-weight:700;" onclick="viewOrder(${orders.indexOf(o)})">Ver detalle</button>
         </div>
       </div>
       <div class="order-steps mt-3">
@@ -253,9 +412,9 @@ function viewOrder(idx) {
   document.getElementById('orderModalBody').innerHTML = `
     <div class="mb-3"><strong>Pedido:</strong> ${o.id}</div>
     <div class="mb-2"><strong>Fecha:</strong> ${o.date}</div>
-    <div class="mb-2"><strong>Estado:</strong> <span style="color:var(--green);font-weight:700;">${o.status}</span></div>
+    <div class="mb-2"><strong>Estado:</strong> <span style="color:var(--color-exito);font-weight:700;">${o.status}</span></div>
     <div class="mb-2"><strong>Productos:</strong><ul class="mt-1">${o.items.map(i => `<li>${i}</li>`).join('')}</ul></div>
-    <div class="mb-2"><strong>Total:</strong> <span style="color:var(--green);font-weight:800;font-size:1.1rem;">$${o.total.toLocaleString('es-CO')}</span></div>`;
+    <div class="mb-2"><strong>Total:</strong> <span style="color:var(--color-exito);font-weight:800;font-size:1.1rem;">$${o.total.toLocaleString('es-CO')}</span></div>`;
   new bootstrap.Modal(document.getElementById('orderModal')).show();
 }
 
@@ -279,13 +438,13 @@ function renderFavorites() {
   el.innerHTML = favProds.map(p => `<div class="col-6 col-md-4 col-lg-3">
     <div class="product-card" onclick="openProduct(${p.id})" style="cursor:pointer;">
       <div class="img-wrap">
-        <img src="${p.img}" alt="${p.name}" loading="lazy"/>
+        <img src="${escaparHtml(p.img)}" alt="${escaparHtml(p.name)}" loading="lazy"/>
         ${p.discount ? `<span class="badge-discount">-${p.discount}%</span>` : ''}
         <button class="fav-btn active" onclick="event.stopPropagation();toggleFav(${p.id})"><i class="bi bi-heart-fill"></i></button>
       </div>
       <div class="card-body">
-        <div class="cat">${p.cat}</div>
-        <div class="name">${p.name}</div>
+        <div class="cat">${escaparHtml(p.cat)}</div>
+        <div class="name">${escaparHtml(p.name)}</div>
         <div class="price-wrap"><span class="price">$${p.price.toLocaleString('es-CO')}</span></div>
         <button class="btn-add" onclick="event.stopPropagation();addToCart(${p.id})"><i class="bi bi-cart-plus me-1"></i>Agregar</button>
       </div>
@@ -297,14 +456,14 @@ function renderFavorites() {
 function openProduct(id) {
   const p = PRODUCTS.find(x => x.id === id);
   currentProduct = p;
-  document.getElementById('modal-img').src = p.img;
+  document.getElementById('modal-img').src = p.img; // URL saneada al normalizar
   document.getElementById('modal-cat').textContent = p.cat;
   document.getElementById('modal-name').textContent = p.name;
   document.getElementById('modal-price').textContent = '$' + p.price.toLocaleString('es-CO');
   document.getElementById('modal-old').textContent = p.oldPrice ? '$' + p.oldPrice.toLocaleString('es-CO') : '';
   document.getElementById('modal-desc').textContent = p.desc;
   const inFav = favorites.includes(id);
-  document.getElementById('modal-fav-btn').innerHTML = `<i class="bi bi-heart${inFav?'-fill':''}" style="color:${inFav?'#dc2626':'inherit'}"></i>`;
+  document.getElementById('modal-fav-btn').innerHTML = `<i class="bi bi-heart${inFav?'-fill':''}" style="color:${inFav?'var(--color-acento)':'inherit'}"></i>`;
   new bootstrap.Modal(document.getElementById('productModal')).show();
 }
 
@@ -323,21 +482,47 @@ function saveProfile() {
   showToast('Perfil actualizado correctamente ✅');
 }
 
-function changePassword() {
-  const old = document.getElementById('prf-pass-old').value;
-  const nw = document.getElementById('prf-pass-new').value;
+async function changePassword() {
+  const actual = document.getElementById('prf-pass-old').value;
+  const nueva = document.getElementById('prf-pass-new').value;
   const conf = document.getElementById('prf-pass-confirm').value;
-  if(!old || !nw || !conf) { showToast('Completa todos los campos','danger'); return; }
-  if(nw !== conf) { showToast('Las contraseñas no coinciden','danger'); return; }
-  if(nw.length < 6) { showToast('La contraseña debe tener al menos 6 caracteres','danger'); return; }
-  ['prf-pass-old','prf-pass-new','prf-pass-confirm'].forEach(id => document.getElementById(id).value = '');
-  showToast('Contraseña actualizada correctamente 🔒');
+  if(!actual || !nueva || !conf) { showToast('Completa todos los campos','danger'); return; }
+  if(nueva !== conf) { showToast('Las contraseñas no coinciden','danger'); return; }
+  if(nueva.length < 8) { showToast('La contraseña debe tener al menos 8 caracteres','danger'); return; }
+  if(!/[A-Za-z]/.test(nueva) || !/[0-9]/.test(nueva)) { showToast('La contraseña debe incluir al menos una letra y un número','danger'); return; }
+
+  try {
+    const token = localStorage.getItem('token');
+    const respuesta = await fetch('/api/auth/cambiar-contrasena', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      body: JSON.stringify({ contrasena_actual: actual, nueva_contrasena: nueva })
+    });
+    const data = await respuesta.json().catch(() => ({}));
+    if(!respuesta.ok || !data.success) {
+      showToast(data.error || 'No se pudo cambiar la contraseña','danger');
+      return;
+    }
+    if(data.usuario) {
+      localStorage.setItem('usuario', JSON.stringify(data.usuario));
+      window.usuarioActual = data.usuario;
+      window.dispatchEvent(new CustomEvent('perfil:actualizado', { detail: data.usuario }));
+    }
+    ['prf-pass-old','prf-pass-new','prf-pass-confirm'].forEach(id => document.getElementById(id).value = '');
+    showToast(data.mensaje || 'Contraseña actualizada correctamente 🔒');
+  } catch (error) {
+    showToast('Error de conexión con el servidor', 'danger');
+  }
 }
 
 // ============ LOGOUT ============
 function handleLogout() { new bootstrap.Modal(document.getElementById('logoutModal')).show(); }
 function confirmLogout() {
   localStorage.removeItem('usuario');
+  localStorage.removeItem('token');
   window.location.href = '/';
 }
 
@@ -363,7 +548,9 @@ function aplicarSesionUsuario() {
   const prfEmail = document.getElementById('prf-email');
   if (prfEmail) prfEmail.value = usuario.correo || '';
   const prfTel = document.getElementById('prf-tel');
-  if (prfTel && usuario.telefono) prfTel.value = usuario.telefono;
+  if (prfTel) prfTel.value = usuario.telefono || '';
+  const prfDir = document.getElementById('prf-dir');
+  if (prfDir) prfDir.value = usuario.direccion || '';
 
   const coNombre = document.getElementById('co-nombre');
   if (coNombre) coNombre.value = usuario.nombre_completo || '';
@@ -374,3 +561,21 @@ function aplicarSesionUsuario() {
 // ============ INIT ============
 aplicarSesionUsuario();
 renderProducts();
+cargarPedidos();
+
+cargarProductos().then(() => {
+  // Enlaces como /cliente?filtro=Ofertas abren el catálogo ya filtrado.
+  const filtroInicial = new URLSearchParams(window.location.search).get('filtro');
+  if (filtroInicial) {
+    const botonFiltro = Array.from(document.querySelectorAll('#filterPills .btn'))
+      .find((boton) => boton.textContent.trim() === filtroInicial);
+    if (botonFiltro) filterCat(filtroInicial, botonFiltro);
+  }
+});
+
+// Si el admin activa/desactiva un producto, esta pantalla vuelve a leer MySQL.
+const recargarCatalogo = () => cargarProductos();
+window.addEventListener('storage', recargarCatalogo);
+window.addEventListener('focus', recargarCatalogo);
+window.addEventListener('productos:actualizados', recargarCatalogo);
+document.addEventListener('visibilitychange', recargarCatalogo);

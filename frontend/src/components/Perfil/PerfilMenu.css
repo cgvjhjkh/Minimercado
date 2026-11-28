@@ -1,0 +1,186 @@
+/* Paleta oficial y variables compartidas definidas en theme.css */
+
+.perfil-dropdown {
+  position: fixed;
+  top: 60px;
+  right: 24px;
+  width: 280px;
+  background: var(--color-blanco);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgba(0,0,0,.16);
+  color: var(--color-negro);
+  z-index: 2000;
+  overflow: hidden;
+}
+
+.perfil-dropdown-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.perfil-dropdown-datos {
+  min-width: 0;
+}
+
+.perfil-dropdown-datos strong,
+.perfil-dropdown-datos small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.perfil-dropdown-datos strong {
+  color: var(--color-negro);
+}
+
+.perfil-dropdown-datos small {
+  color: var(--color-texto-suave);
+  font-size: .75rem;
+}
+
+.perfil-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  background: var(--color-blanco);
+  color: var(--color-negro);
+  padding: 12px 14px;
+  text-align: left;
+  font-size: .88rem;
+  transition: background-color .2s, color .2s;
+}
+
+.perfil-item:hover {
+  background: var(--color-fondo);
+  color: var(--color-primario);
+}
+
+.perfil-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: var(--color-blanco);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  background-size: cover;
+  background-position: center;
+  flex: none;
+}
+
+.perfil-trigger-flotante {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 1500;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--color-primario);
+  color: var(--color-blanco);
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  transition: box-shadow .2s, transform .2s;
+}
+
+.perfil-trigger-flotante:hover {
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  transform: translateY(-1px);
+}
+
+.perfil-avatar-lg {
+  width: 72px;
+  height: 72px;
+  font-size: 1.5rem;
+}
+
+.perfil-ayuda {
+  color: var(--color-texto-suave);
+  font-size: .75rem;
+}
+
+.perfil-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2100;
+  padding: 16px;
+}
+
+.perfil-modal {
+  background: var(--color-blanco);
+  border-radius: var(--radius);
+  color: var(--color-negro);
+  width: 100%;
+  max-width: 480px;
+  padding: 20px;
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,.16);
+}
+
+.perfil-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.perfil-modal-head h5 {
+  margin: 0;
+  color: var(--color-negro);
+}
+
+.perfil-modal-head button {
+  border: 0;
+  background: none;
+  color: var(--color-texto-suave);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color .2s;
+}
+
+.perfil-modal-head button:hover {
+  color: var(--color-primario);
+}
+
+.perfil-foto-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+/* Responsive: tablet y móvil */
+@media (max-width: 900px) {
+  .perfil-dropdown {
+    right: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .perfil-dropdown {
+    right: 12px;
+    width: calc(100% - 24px);
+  }
+  .perfil-modal {
+    padding: 16px;
+  }
+}

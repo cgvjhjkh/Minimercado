@@ -41,7 +41,7 @@ function goSection(name, el) {
   document.getElementById('section-'+name).classList.add('active');
   if(el) el.classList.add('active');
   const titles={operaciones:'Inventario y Logística',inventario:'Inventario General',picking:'Picking List',danos:'Productos Dañados',historial:'Historial de Actividad'};
-  document.getElementById('pageTitle').innerHTML = `<i class="bi bi-boxes me-2" style="color:var(--purple);"></i>${titles[name]||name}`;
+  document.getElementById('pageTitle').innerHTML = `<i class="bi bi-boxes me-2" style="color:var(--color-primario);"></i>${titles[name]||name}`;
   if(name==='inventario') renderInventario();
   if(name==='picking') renderPedidosLista();
   if(name==='danos') renderDanosSection();
@@ -52,7 +52,7 @@ function goSection(name, el) {
 // ========== TOAST ==========
 function showToast(msg,type='success') {
   const id='t'+Date.now();
-  const color=type==='success'?'#5b21b6':type==='danger'?'#dc2626':'#f59e0b';
+  const color=type==='success'?'var(--color-exito)':type==='danger'?'var(--color-primario)':'var(--color-primario)';
   const icon=type==='success'?'bi-check-circle-fill':type==='danger'?'bi-x-circle-fill':'bi-info-circle-fill';
   document.getElementById('toastContainer').insertAdjacentHTML('beforeend',
     `<div id="${id}" class="toast show text-white border-0 mb-2" style="background:${color};border-radius:12px;min-width:280px;"><div class="d-flex align-items-center gap-2 p-3"><i class="bi ${icon} fs-5"></i><span style="font-size:.9rem;font-weight:700;">${msg}</span><button class="btn-close btn-close-white ms-auto" onclick="document.getElementById('${id}').remove()"></button></div></div>`);
@@ -79,7 +79,7 @@ function buscarProducto() {
   const found = inventario.filter(p=>p.name.toLowerCase().includes(q));
   if(!found.length) { res.style.display='none'; return; }
   res.style.display='block';
-  res.innerHTML = found.map(p=>`<div style="padding:8px 12px;cursor:pointer;font-size:.85rem;font-weight:600;border-bottom:1px solid #f5f3ff;" onmousedown="selectProduct('${p.id}','${p.name}')" onmouseover="this.style.background='#f5f3ff'" onmouseout="this.style.background=''">${p.name} <span style="color:#94a3b8;font-weight:400;">(Stock: ${p.stock})</span></div>`).join('');
+  res.innerHTML = found.map(p=>`<div style="padding:8px 12px;cursor:pointer;font-size:.85rem;font-weight:600;border-bottom:1px solid var(--color-borde);" onmousedown="selectProduct('${p.id}','${p.name}')" onmouseover="this.style.background='var(--color-verde-suave)'" onmouseout="this.style.background=''">${p.name} <span style="color:var(--color-texto-suave);font-weight:400;">(Stock: ${p.stock})</span></div>`).join('');
 }
 
 function selectProduct(id, name) {
@@ -129,7 +129,7 @@ function renderPicking() {
           <div class="order-id">Pedido ${pedido.id} – ${pedido.client}</div>
           <div class="order-info">Dirección: ${pedido.dir} · Total items: ${pedido.items.length}</div>
         </div>
-        <span style="background:#dcfce7;color:#15803d;border-radius:20px;font-size:.72rem;font-weight:800;padding:4px 12px;">${pedido.status}</span>
+        <span style="background:var(--color-exito);color:var(--color-blanco);border-radius:20px;font-size:.72rem;font-weight:800;padding:4px 12px;">${pedido.status}</span>
       </div>
     </div>
     <div class="picking-table">
@@ -138,9 +138,9 @@ function renderPicking() {
         <tbody>${pedido.items.map((item,i)=>`
           <tr style="${item.done?'opacity:.5;text-decoration:line-through':''}">
             <td><div class="check-circle ${item.done?'done':''}" onclick="toggleItem('${pedido.id}',${i})">${item.done?'✓':''}</div></td>
-            <td>${item.img?`<img src="${item.img}" style="width:34px;height:34px;object-fit:cover;border-radius:7px;">`:`<div style="width:34px;height:34px;border-radius:7px;background:#f5f3ff;display:flex;align-items:center;justify-content:center;font-size:.8rem;">📦</div>`}</td>
+            <td>${item.img?`<img src="${item.img}" style="width:34px;height:34px;object-fit:cover;border-radius:7px;">`:`<div style="width:34px;height:34px;border-radius:7px;background:var(--color-verde-suave);display:flex;align-items:center;justify-content:center;font-size:.8rem;">📦</div>`}</td>
             <td><strong>${item.name}</strong></td>
-            <td><span style="background:#f5f3ff;border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:700;">${item.qty} und</span></td>
+            <td><span style="background:var(--color-verde-suave);border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:700;">${item.qty} und</span></td>
           </tr>`).join('')}
         </tbody>
       </table>
@@ -149,8 +149,8 @@ function renderPicking() {
       <small class="fw-bold text-muted">Progreso: ${done}/${pedido.items.length} items</small>
       <small class="text-muted">${pct}%</small>
     </div>
-    <div style="background:#f5f3ff;border-radius:10px;height:8px;margin-bottom:14px;">
-      <div style="width:${pct}%;background:var(--purple);border-radius:10px;height:100%;transition:width .4s;"></div>
+    <div style="background:var(--color-verde-suave);border-radius:10px;height:8px;margin-bottom:14px;">
+      <div style="width:${pct}%;background:var(--color-primario);border-radius:10px;height:100%;transition:width .4s;"></div>
     </div>
     <button class="btn-print" onclick="imprimirEtiqueta('${pedido.id}')"><i class="bi bi-printer-fill"></i>Imprimir Etiqueta de Despacho</button>`;
 }
@@ -185,15 +185,15 @@ function renderInventario() {
   const list=inventario.filter(p=>(!q||(p.name.toLowerCase().includes(q)||p.id.toLowerCase().includes(q)))&&(!cat||p.cat===cat));
   document.getElementById('inventarioTable').innerHTML=list.map(p=>{
     const rowClass = p.stock<=0?'status-row-bad':p.stock<50?'status-row-warn':'status-row-ok';
-    const estadoBadge = p.stock<=0?'<span class="badge bg-danger">Sin stock</span>':p.stock<50?'<span class="badge" style="background:#fef9c3;color:#a16207;">Stock bajo</span>':'<span class="badge" style="background:#dcfce7;color:#15803d;">OK</span>';
+    const estadoBadge = p.stock<=0?'<span class="badge" style="background:var(--color-acento);color:var(--color-negro);">Sin stock</span>':p.stock<50?'<span class="badge" style="background:var(--color-acento);color:var(--color-negro);">Stock bajo</span>':'<span class="badge" style="background:var(--color-exito);color:var(--color-blanco);">OK</span>';
     return `<tr class="${rowClass}">
       <td class="text-muted">${p.id}</td>
       <td><strong>${p.name}</strong></td>
-      <td><span style="background:#f5f3ff;border-radius:6px;padding:2px 8px;font-size:.78rem;font-weight:700;">${p.cat}</span></td>
+      <td><span style="background:var(--color-verde-suave);border-radius:6px;padding:2px 8px;font-size:.78rem;font-weight:700;">${p.cat}</span></td>
       <td><strong>${p.stock}</strong></td>
-      <td style="font-size:.8rem;color:#64748b;">${p.ubic}</td>
+      <td style="font-size:.8rem;color:var(--color-texto-suave);">${p.ubic}</td>
       <td>${estadoBadge}</td>
-      <td><button style="background:var(--purple-light);border:none;border-radius:7px;padding:4px 10px;font-size:.78rem;font-weight:700;color:var(--purple);cursor:pointer;" onclick="openAjuste('${p.id}')"><i class="bi bi-pencil me-1"></i>Ajustar</button></td>
+      <td><button style="background:var(--color-verde-suave);border:none;border-radius:7px;padding:4px 10px;font-size:.78rem;font-weight:700;color:var(--color-primario);cursor:pointer;" onclick="openAjuste('${p.id}')"><i class="bi bi-pencil me-1"></i>Ajustar</button></td>
     </tr>`;
   }).join('');
 }
@@ -250,16 +250,16 @@ function reportarDano() {
 function renderDanosHistorial() {
   const tb=document.getElementById('danosHistorial');
   if(!danosHistorial.length){tb.innerHTML='<tr><td colspan="4" class="text-center text-muted py-4" style="font-size:.85rem;">Sin reportes de daño</td></tr>';return;}
-  tb.innerHTML=danosHistorial.map(d=>`<tr><td style="font-size:.85rem;padding:10px 14px;"><strong>${d.prod}</strong></td><td style="padding:10px 14px;"><span style="background:#fee2e2;color:#b91c1c;border-radius:6px;padding:2px 8px;font-size:.78rem;font-weight:700;">-${d.qty}</span></td><td style="font-size:.82rem;padding:10px 14px;">${d.motivo}</td><td style="font-size:.78rem;color:#94a3b8;padding:10px 14px;">${d.date}</td></tr>`).join('');
+  tb.innerHTML=danosHistorial.map(d=>`<tr><td style="font-size:.85rem;padding:10px 14px;"><strong>${d.prod}</strong></td><td style="padding:10px 14px;"><span style="background:var(--color-acento);color:var(--color-negro);border-radius:6px;padding:2px 8px;font-size:.78rem;font-weight:700;">-${d.qty}</span></td><td style="font-size:.82rem;padding:10px 14px;">${d.motivo}</td><td style="font-size:.78rem;color:var(--color-texto-suave);padding:10px 14px;">${d.date}</td></tr>`).join('');
 }
 
 // ========== PEDIDOS LISTA ==========
 function renderPedidosLista() {
   const el=document.getElementById('pedidosLista');
-  el.innerHTML=pedidos.map(p=>`<div style="padding:12px 16px;border-bottom:1px solid #f5f3ff;cursor:pointer;" onclick="showPickingDetalle('${p.id}')" onmouseover="this.style.background='#faf9ff'" onmouseout="this.style.background=''">
-    <div style="font-weight:800;font-size:.9rem;color:var(--purple);">${p.id}</div>
-    <div style="font-size:.8rem;color:#64748b;">${p.client}</div>
-    <div style="font-size:.75rem;color:#94a3b8;">${p.items.filter(i=>i.done).length}/${p.items.length} items listos</div>
+  el.innerHTML=pedidos.map(p=>`<div style="padding:12px 16px;border-bottom:1px solid var(--color-borde);cursor:pointer;" onclick="showPickingDetalle('${p.id}')" onmouseover="this.style.background='var(--color-verde-suave)'" onmouseout="this.style.background=''">
+    <div style="font-weight:800;font-size:.9rem;color:var(--color-primario);">${p.id}</div>
+    <div style="font-size:.8rem;color:var(--color-texto-suave);">${p.client}</div>
+    <div style="font-size:.75rem;color:var(--color-texto-suave);">${p.items.filter(i=>i.done).length}/${p.items.length} items listos</div>
   </div>`).join('');
 }
 
@@ -270,10 +270,10 @@ function showPickingDetalle(id) {
   const pct=Math.round((done/pedido.items.length)*100);
   el.innerHTML=`<div class="order-header"><div class="order-id">Pedido ${pedido.id} – ${pedido.client}</div><div class="order-info">${pedido.dir}</div></div>
   <div class="picking-table"><table class="table"><thead><tr><th>✓</th><th>Producto</th><th>Cant.</th></tr></thead><tbody>
-  ${pedido.items.map((item,i)=>`<tr style="${item.done?'opacity:.5':''}" onclick="toggleItemDetalle('${pedido.id}',${i})"><td><div class="check-circle ${item.done?'done':''}" style="cursor:pointer;">${item.done?'✓':''}</div></td><td style="cursor:pointer;"><strong>${item.name}</strong></td><td><span style="background:#f5f3ff;border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:700;">${item.qty}</span></td></tr>`).join('')}
+  ${pedido.items.map((item,i)=>`<tr style="${item.done?'opacity:.5':''}" onclick="toggleItemDetalle('${pedido.id}',${i})"><td><div class="check-circle ${item.done?'done':''}" style="cursor:pointer;">${item.done?'✓':''}</div></td><td style="cursor:pointer;"><strong>${item.name}</strong></td><td><span style="background:var(--color-verde-suave);border-radius:6px;padding:2px 8px;font-size:.8rem;font-weight:700;">${item.qty}</span></td></tr>`).join('')}
   </tbody></table></div>
   <div class="d-flex justify-content-between mb-1"><small class="fw-bold text-muted">Progreso: ${done}/${pedido.items.length}</small><small>${pct}%</small></div>
-  <div style="background:#f5f3ff;border-radius:10px;height:8px;margin-bottom:14px;"><div style="width:${pct}%;background:var(--purple);border-radius:10px;height:100%;"></div></div>
+  <div style="background:var(--color-verde-suave);border-radius:10px;height:8px;margin-bottom:14px;"><div style="width:${pct}%;background:var(--color-primario);border-radius:10px;height:100%;"></div></div>
   <button class="btn-print" onclick="imprimirDesdeDetalle('${pedido.id}')"><i class="bi bi-printer-fill"></i>Imprimir Etiqueta</button>`;
 }
 
@@ -291,7 +291,7 @@ function imprimirDesdeDetalle(pedidoId) {
   logActivity(`Etiqueta impresa para pedido ${pedidoId}`);
   showToast(`🖨️ Etiqueta impresa para ${pedidoId}`);
   pedidos.splice(pedidos.indexOf(pedido),1);
-  document.getElementById('pickingDetalle').innerHTML='<div class="text-center py-5 text-muted"><i class="bi bi-check-circle-fill fs-2 d-block mb-2" style="color:var(--green);"></i>Pedido completado</div>';
+  document.getElementById('pickingDetalle').innerHTML='<div class="text-center py-5 text-muted"><i class="bi bi-check-circle-fill fs-2 d-block mb-2" style="color:var(--color-exito);"></i>Pedido completado</div>';
   renderPedidosLista();
 }
 
@@ -299,10 +299,10 @@ function imprimirDesdeDetalle(pedidoId) {
 function renderHistorial() {
   const el=document.getElementById('historialLista');
   if(!activityLog.length){el.innerHTML='<div class="text-center py-5 text-muted"><i class="bi bi-clock-history fs-2 d-block mb-2"></i>Sin actividad registrada aún</div>';return;}
-  el.innerHTML=activityLog.map(a=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f5f3ff;">
-    <div style="width:8px;height:8px;background:var(--purple);border-radius:50%;flex-shrink:0;"></div>
+  el.innerHTML=activityLog.map(a=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--color-borde);">
+    <div style="width:8px;height:8px;background:var(--color-primario);border-radius:50%;flex-shrink:0;"></div>
     <div style="flex:1;font-size:.88rem;font-weight:600;">${a.msg}</div>
-    <div style="font-size:.75rem;color:#94a3b8;">${a.time}</div>
+    <div style="font-size:.75rem;color:var(--color-texto-suave);">${a.time}</div>
   </div>`).join('');
 }
 
@@ -316,6 +316,7 @@ function cambiarNum(id, delta) {
 function handleLogout(){new bootstrap.Modal(document.getElementById('logoutModal')).show();}
 function confirmLogout() {
   localStorage.removeItem('usuario');
+  localStorage.removeItem('token');
   window.location.href = '/';
 }
 

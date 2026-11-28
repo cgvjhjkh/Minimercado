@@ -9,7 +9,8 @@ export default function Cliente() {
     document.title = "MiMini – Cliente";
   }, []);
 
-  // Ejecuta la lógica original de la página una vez que el HTML ya está en el DOM
+  // El script clásico de la pantalla consulta /api/productos por sí mismo,
+  // para que el catálogo y las ofertas vengan siempre de MySQL.
   usePageScript(script, "Cliente");
 
   return <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;

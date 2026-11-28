@@ -2,12 +2,10 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <!-- SIDEBAR -->
-<nav class="sidebar">
+<nav class="sidebar responsive-sidebar">
   <div class="brand">
     <div class="d-flex align-items-center gap-2 mb-1">
-      <div style="width:32px;height:32px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;">
-        <i class="bi bi-bag-heart-fill" style="color:var(--green);font-size:1.1rem;"></i>
-      </div>
+      <img src="/img/logo.png" alt="Logo de Minimercado" style="width:36px;height:36px;object-fit:contain;" />
       <div><h5>MiMini</h5><small>Mercado Online</small></div>
     </div>
   </div>
@@ -21,8 +19,10 @@
   <div class="p-2 pb-4">
     <a class="nav-link" onclick="handleLogout()"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
   </div>
-</nav>
-
+</nav><!-- HAMBURGER TOGGLE (solo en móviles) -->
+<div class="hamburger d-md-none" onclick="toggleSidebar('cliente')">
+  <span></span><span></span><span></span>
+</div>
 <!-- MAIN -->
 <div class="main">
   <div class="topbar">
@@ -34,7 +34,7 @@
       <button class="icon-btn" onclick="showTab('pedidos')"><i class="bi bi-bell"></i><span class="badge-dot" id="notifBadge">2</span></button>
       <button class="icon-btn"><i class="bi bi-chat-dots"></i></button>
     </div>
-    <div class="user-pill" onclick="showTab('perfil')">
+    <div class="user-pill">
       <div class="avatar" id="topbarAvatar">L</div>
       <span>Hola, <span id="topbarUserName">Laura</span> <i class="bi bi-chevron-down" style="font-size:.7rem;"></i></span>
     </div>
@@ -65,10 +65,13 @@
       <div class="filter-pills d-flex gap-2 flex-wrap mb-4" id="filterPills">
         <button class="btn active" onclick="filterCat('Todas',this)">Todas</button>
         <button class="btn" onclick="filterCat('Ofertas',this)">Ofertas</button>
-        <button class="btn" onclick="filterCat('Alimentos',this)">Alimentos</button>
-        <button class="btn" onclick="filterCat('Bebidas',this)">Bebidas</button>
-        <button class="btn" onclick="filterCat('Aseo',this)">Aseo</button>
+        <button class="btn" onclick="filterCat('Frutas',this)">Frutas</button>
         <button class="btn" onclick="filterCat('Lácteos',this)">Lácteos</button>
+        <button class="btn" onclick="filterCat('Limpieza',this)">Limpieza</button>
+        <button class="btn" onclick="filterCat('Panadería',this)">Panadería</button>
+        <button class="btn" onclick="filterCat('Carnes',this)">Carnes</button>
+        <button class="btn" onclick="filterCat('Bebidas',this)">Bebidas</button>
+        <button class="btn" onclick="filterCat('Alimentos',this)">Alimentos</button>
         <button class="btn" onclick="filterCat('Snacks',this)">Snacks</button>
       </div>
       <div class="row g-3" id="productsGrid"></div>
@@ -102,12 +105,12 @@
           <div class="checkout-section">
             <h5 class="section-title">Datos de Entrega</h5>
             <div class="row g-3">
-              <div class="col-12"><label>Nombre completo *</label><input type="text" class="form-control" id="co-nombre" value="Laura Gómez"/></div>
-              <div class="col-md-6"><label>Teléfono *</label><input type="text" class="form-control" id="co-tel" value="300 123 4567"/></div>
+              <div class="col-12"><label>Nombre completo *</label><input type="text" class="form-control" id="co-nombre"/></div>
+              <div class="col-md-6"><label>Teléfono *</label><input type="text" class="form-control" id="co-tel"/></div>
               <div class="col-md-6"><label>Ciudad *</label><select class="form-select" id="co-ciudad"><option>Medellín</option><option>Bogotá</option><option>Cali</option><option>Barranquilla</option></select></div>
-              <div class="col-12"><label>Dirección exacta *</label><input type="text" class="form-control" id="co-dir" value="Calle 45 # 23-10, Apto 101"/></div>
-              <div class="col-md-8"><label>Barrio / Referencia</label><input type="text" class="form-control" id="co-barrio" value="Barrio Centro, Frente al parque"/></div>
-              <div class="col-md-4"><label>Código Postal</label><input type="text" class="form-control" id="co-cp" value="050001"/></div>
+              <div class="col-12"><label>Dirección exacta *</label><input type="text" class="form-control" id="co-dir"/></div>
+              <div class="col-md-8"><label>Barrio / Referencia</label><input type="text" class="form-control" id="co-barrio"/></div>
+              <div class="col-md-4"><label>Código Postal</label><input type="text" class="form-control" id="co-cp"/></div>
             </div>
             <hr class="my-4"/>
             <h5 class="section-title">Método de Pago</h5>
@@ -131,7 +134,7 @@
           <div class="checkout-section">
             <h5 class="section-title">Resumen del Pedido</h5>
             <div id="checkoutItems"></div>
-            <div class="summary-row mt-2 pt-2" style="border-top:1px solid #f0f0f0;"><span>Subtotal</span><span id="coSubtotal">$0</span></div>
+            <div class="summary-row mt-2 pt-2" style="border-top:1px solid var(--color-borde);"><span>Subtotal</span><span id="coSubtotal">$0</span></div>
             <div class="summary-row"><span>Envío</span><span>$3.000</span></div>
             <div class="summary-row total"><span>Total</span><span id="coTotal">$3.000</span></div>
             <button class="btn-checkout" onclick="submitOrder()"><i class="bi bi-check-circle me-1"></i>Solicitar Pedido</button>
@@ -159,13 +162,13 @@
         <div class="col-md-6">
           <div class="profile-card">
             <div class="d-flex align-items-center gap-3 mb-4">
-              <div style="width:64px;height:64px;background:var(--green);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;" id="profileAvatar">L</div>
-              <div><h6 class="mb-0 fw-800" id="profileName">Laura Gómez</h6><small class="text-muted">Cliente</small></div>
+              <div style="width:64px;height:64px;background:var(--color-exito);color:var(--color-blanco);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;" id="profileAvatar"></div>
+              <div><h6 class="mb-0 fw-800" id="profileName"></h6><small class="text-muted">Cliente</small></div>
             </div>
-            <div class="mb-3"><label class="form-label fw-bold" style="font-size:.82rem;">Nombre completo</label><input type="text" class="form-control" id="prf-nombre" value="Laura Gómez"/></div>
-            <div class="mb-3"><label class="form-label fw-bold" style="font-size:.82rem;">Email</label><input type="email" class="form-control" id="prf-email" value="laura@gmail.com"/></div>
-            <div class="mb-3"><label class="form-label fw-bold" style="font-size:.82rem;">Teléfono</label><input type="text" class="form-control" id="prf-tel" value="300 123 4567"/></div>
-            <div class="mb-3"><label class="form-label fw-bold" style="font-size:.82rem;">Dirección principal</label><input type="text" class="form-control" id="prf-dir" value="Calle 45 # 23-10, Apto 101, Medellín"/></div>
+            <div class="mb-3"><label class="form-label fw-bold" style="font-size:.82rem;">Nombre completo</label><input type="text" class="form-control" id="prf-nombre"/></div>
+            <div class="mb-3"><label class="form-label fw-bold" style="font-size:.82rem;">Email</label><input type="email" class="form-control" id="prf-email"/></div>
+            <div class="mb-3"><label class="form-label fw-bold" style="font-size:.82rem;">Teléfono</label><input type="text" class="form-control" id="prf-tel"/></div>
+            <div class="mb-3"><label class="form-label fw-bold" style="font-size:.82rem;">Dirección principal</label><input type="text" class="form-control" id="prf-dir"/></div>
             <button class="btn-checkout" onclick="saveProfile()"><i class="bi bi-check-circle me-2"></i>Guardar Cambios</button>
           </div>
         </div>
@@ -196,7 +199,7 @@
         <div id="modal-cat" class="text-muted fw-bold mb-1" style="font-size:.75rem;text-transform:uppercase;"></div>
         <h5 id="modal-name" class="fw-800"></h5>
         <div class="d-flex align-items-center gap-3 mb-3">
-          <span id="modal-price" class="fw-800" style="font-size:1.3rem;color:var(--green);"></span>
+          <span id="modal-price" class="fw-800" style="font-size:1.3rem;color:var(--color-exito);"></span>
           <span id="modal-old" class="text-muted text-decoration-line-through"></span>
         </div>
         <p id="modal-desc" class="text-muted" style="font-size:.88rem;"></p>
@@ -230,12 +233,12 @@
   <div class="modal-dialog modal-dialog-centered modal-sm">
     <div class="modal-content border-0" style="border-radius:16px;">
       <div class="modal-body text-center py-4">
-        <i class="bi bi-box-arrow-right" style="font-size:2.5rem;color:var(--green);"></i>
+        <i class="bi bi-box-arrow-right" style="font-size:2.5rem;color:var(--color-exito);"></i>
         <h6 class="fw-800 mt-3 mb-2">¿Cerrar sesión?</h6>
         <p class="text-muted small mb-4">¿Estás seguro de que deseas salir?</p>
         <div class="d-flex gap-2">
           <button class="btn btn-outline-secondary flex-grow-1" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn flex-grow-1 text-white" style="background:var(--green);" onclick="confirmLogout()">Salir</button>
+          <button class="btn flex-grow-1 text-white" style="background:var(--color-exito);" onclick="confirmLogout()">Salir</button>
         </div>
       </div>
     </div>

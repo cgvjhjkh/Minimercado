@@ -28,7 +28,7 @@ setInterval(updateClock, 10000);
 // ============ TOAST ============
 function showToast(msg, type='success') {
   const id = 't'+Date.now();
-  const color = type==='success'?'#15803d':type==='danger'?'#dc2626':type==='warning'?'#d97706':'#2563eb';
+  const color = type==='success'?'var(--color-exito)':type==='danger'?'var(--color-primario)':type==='warning'?'var(--color-primario)':'var(--color-primario)';
   const icon = type==='success'?'bi-check-circle-fill':type==='danger'?'bi-x-circle-fill':type==='warning'?'bi-exclamation-triangle-fill':'bi-info-circle-fill';
   document.getElementById('toastContainer').insertAdjacentHTML('beforeend',
     `<div id="${id}" class="toast show text-white border-0 mb-2" style="background:${color};border-radius:12px;min-width:260px;"><div class="d-flex align-items-center gap-2 p-3"><i class="bi ${icon} fs-5"></i><span style="font-size:.88rem;font-weight:700;">${msg}</span><button class="btn-close btn-close-white ms-auto" onclick="document.getElementById('${id}').remove()"></button></div></div>`);
@@ -52,7 +52,7 @@ function renderOrders() {
   const el = document.getElementById('ordersList');
   const ph4 = document.getElementById('ph4-orders');
   if(!pedidos.length) {
-    el.innerHTML='<div style="text-align:center;padding:30px 0;color:#94a3b8;font-size:.85rem;"><i class="bi bi-check-all" style="font-size:2rem;display:block;margin-bottom:8px;color:var(--green);"></i>Sin pedidos pendientes</div>';
+    el.innerHTML='<div style="text-align:center;padding:30px 0;color:var(--color-texto-suave);font-size:.85rem;"><i class="bi bi-check-all" style="font-size:2rem;display:block;margin-bottom:8px;color:var(--color-exito);"></i>Sin pedidos pendientes</div>';
     if(ph4) ph4.innerHTML=el.innerHTML;
     return;
   }
@@ -61,12 +61,12 @@ function renderOrders() {
       <div style="display:flex;justify-content:space-between;align-items:flex-start;">
         <div>
           <div style="font-weight:800;font-size:.9rem;">${p.id}</div>
-          <div style="font-size:.8rem;color:#64748b;">${p.client}</div>
-          <div style="font-size:.75rem;color:#94a3b8;">${p.dir}</div>
+          <div style="font-size:.8rem;color:var(--color-texto-suave);">${p.client}</div>
+          <div style="font-size:.75rem;color:var(--color-texto-suave);">${p.dir}</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:.95rem;font-weight:800;color:var(--green);">$${p.valor.toLocaleString('es-CO')}</div>
-          <i class="bi bi-chevron-right" style="color:#cbd5e1;font-size:.9rem;"></i>
+          <div style="font-size:.95rem;font-weight:800;color:var(--color-exito);">$${p.valor.toLocaleString('es-CO')}</div>
+          <i class="bi bi-chevron-right" style="color:var(--color-texto-suave);font-size:.9rem;"></i>
         </div>
       </div>
     </div>`).join('');
@@ -95,7 +95,7 @@ function abrirPedido(id) {
   document.getElementById('routeProgress').style.width = '0%';
   document.getElementById('enrouteBtn').textContent = '';
   document.getElementById('enrouteBtn').innerHTML = '<i class="bi bi-truck me-2"></i>Marcar como "En Camino"';
-  document.getElementById('enrouteBtn').style.background = 'var(--green)';
+  document.getElementById('enrouteBtn').style.background = 'var(--color-exito)';
   document.getElementById('statusBtnArea').innerHTML = `<button class="btn-enroute" style="width:100%;margin:0;" id="enrouteBtn" onclick="marcarEnCamino()"><i class="bi bi-truck me-2"></i>Marcar como "En Camino"</button>`;
   // Phone 3 fill
   document.getElementById('conf-orderId').textContent = 'Pedido '+p.id+' · '+p.client;
@@ -117,7 +117,7 @@ function marcarEnCamino() {
   enCamino = true;
   const btn = document.getElementById('enrouteBtn');
   btn.innerHTML = '<i class="bi bi-truck me-2"></i>En Camino…';
-  btn.style.background = '#d97706';
+  btn.style.background = 'var(--color-primario)';
   showToast('🚴 ¡En camino a '+currentPedido.client+'!');
   // Animate route progress
   routeProgress = 0;
@@ -127,7 +127,7 @@ function marcarEnCamino() {
     document.getElementById('routeProgress').style.width = routeProgress+'%';
     if(routeProgress >= 100) {
       clearInterval(routeInterval);
-      document.getElementById('statusBtnArea').innerHTML = `<button style="width:100%;background:#2563eb;color:#fff;border:none;border-radius:12px;padding:13px;font-size:.88rem;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,.3);" onclick="showConfirmScreen()"><i class="bi bi-check-circle me-2"></i>¡Llegué! Confirmar Entrega</button>`;
+      document.getElementById('statusBtnArea').innerHTML = `<button style="width:100%;background:var(--color-primario);color:var(--color-blanco);border:none;border-radius:12px;padding:13px;font-size:.88rem;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2);" onclick="showConfirmScreen()"><i class="bi bi-check-circle me-2"></i>¡Llegué! Confirmar Entrega</button>`;
       showToast('📦 ¡Has llegado al destino!','info');
     }
   }, 80);
@@ -186,12 +186,12 @@ function renderChat() {
   const name = currentPedido ? currentPedido.client : 'Cliente';
   document.getElementById('chatTitle').textContent = 'Chat – '+name;
   const el = document.getElementById('chatMessages');
-  if(!chatMessages.length){el.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:.82rem;padding:20px;">Inicia la conversación</div>';return;}
+  if(!chatMessages.length){el.innerHTML='<div style="text-align:center;color:var(--color-texto-suave);font-size:.82rem;padding:20px;">Inicia la conversación</div>';return;}
   el.innerHTML = chatMessages.map(m=>`
     <div style="display:flex;justify-content:${m.sent?'flex-end':'flex-start'};margin-bottom:6px;">
       <div>
         <div class="chat-bubble ${m.sent?'sent':'recv'}">${m.text}</div>
-        <div style="font-size:.62rem;color:#94a3b8;text-align:${m.sent?'right':'left'};margin-top:2px;">${m.time}</div>
+        <div style="font-size:.62rem;color:var(--color-texto-suave);text-align:${m.sent?'right':'left'};margin-top:2px;">${m.time}</div>
       </div>
     </div>`).join('');
   el.scrollTop = el.scrollHeight;
@@ -205,7 +205,7 @@ function initSignCanvas() {
   canvas.width = area.offsetWidth || 280;
   canvas.height = area.offsetHeight || 120;
   signCtx = canvas.getContext('2d');
-  signCtx.strokeStyle = '#1a1a1a';
+  signCtx.strokeStyle = '#000000';
   signCtx.lineWidth = 2.5;
   signCtx.lineCap = 'round';
 
@@ -290,17 +290,17 @@ function backToRuta() { showToast('Volviendo a la ruta','info'); }
 // ============ HISTORIAL ============
 function renderHistorial() {
   const el = document.getElementById('historialList');
-  if(!entregasHoy.length){el.innerHTML='<div style="text-align:center;padding:40px 16px;color:#94a3b8;"><i class="bi bi-clock-history" style="font-size:2rem;display:block;margin-bottom:8px;"></i>Sin entregas completadas aún</div>';return;}
+  if(!entregasHoy.length){el.innerHTML='<div style="text-align:center;padding:40px 16px;color:var(--color-texto-suave);"><i class="bi bi-clock-history" style="font-size:2rem;display:block;margin-bottom:8px;"></i>Sin entregas completadas aún</div>';return;}
   el.innerHTML = entregasHoy.map(e=>`
     <div class="hist-item">
       <div style="display:flex;justify-content:space-between;">
         <div class="hid">${e.id}</div>
-        <div style="font-size:.75rem;color:#94a3b8;">${e.fecha}</div>
+        <div style="font-size:.75rem;color:var(--color-texto-suave);">${e.fecha}</div>
       </div>
       <div class="hdet">${e.client} · ${e.dir}</div>
       <div style="display:flex;justify-content:space-between;margin-top:4px;">
-        <span style="font-size:.78rem;font-weight:700;color:var(--green);">$${e.valor.toLocaleString('es-CO')}</span>
-        <span style="font-size:.75rem;color:#64748b;">Comisión: $${e.comision.toLocaleString('es-CO')}</span>
+        <span style="font-size:.78rem;font-weight:700;color:var(--color-exito);">$${e.valor.toLocaleString('es-CO')}</span>
+        <span style="font-size:.75rem;color:var(--color-texto-suave);">Comisión: $${e.comision.toLocaleString('es-CO')}</span>
       </div>
     </div>`).join('');
 }
@@ -339,6 +339,7 @@ function openMenu() { new bootstrap.Modal(document.getElementById('menuModal')).
 function handleLogout() { new bootstrap.Modal(document.getElementById('logoutModal')).show(); }
 function confirmLogout() {
   localStorage.removeItem('usuario');
+  localStorage.removeItem('token');
   window.location.href = '/';
 }
 

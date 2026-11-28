@@ -1,0 +1,872 @@
+/* ==========================================================================
+   theme.css — Paleta oficial de Minimercado (logo + paleta adjuntos)
+   Verde #2E7D32 es el color principal: blanco sobre él cumple AA.
+   Los tonos que antes eran azules ahora son verdes; el fondo #FFF3C4 se conserva.
+   Colores de apoyo: verde #8EC13E/#A7E53A/#6DD119, verde principal #2E7D32/#256428,
+   amarillo #FCD015/#FFE701 y rojo #E32624.
+   El amarillo siempre lleva texto negro para mantener contraste AA.
+   ========================================================================== */
+
+:root {
+  /* Paleta oficial */
+  --color-negro: #000000;
+  --color-primario: #2E7D32;
+  --color-exito: #2E7D32;
+  --color-acento: #FCD015;
+  --color-fondo: #E8F5E9;
+
+  /* Colores de la paleta y del logo (apoyo, no reemplazan al verde principal) */
+  --color-verde-paleta: #8EC13E;
+  --color-verde-logo: #A7E53A;
+  --color-verde-logo-oscuro: #6DD119;
+  --color-amarillo-logo: #FFE701;
+  --color-rojo: #E32624;
+
+  /* Tonos derivados (contraste y estados) */
+  --color-blanco: #FFFFFF;
+  --color-fondo-inicio: #FFF3C4;
+  --color-texto-suave: #4A4A4A;
+  --color-borde: #BFD8C2;
+  --color-verde-suave: #DCEFD9;
+  --color-acento-suave: #FFF3C4;
+  --color-acento-texto: #000000;
+  --color-gris: #6B6B6B;
+  --color-gris-suave: #E6E6E6;
+  --color-primario-hover: #256428;
+  --color-exito-hover: #256428;
+
+  /* Geometría y movimiento */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sombra: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --sombra-hover: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --transicion: 0.2s ease;
+
+  /* Variables de Bootstrap 5.3 alineadas con la paleta */
+  --bs-primary: var(--color-primario);
+  --bs-success: var(--color-exito);
+  --bs-warning: var(--color-acento);
+  --bs-danger: var(--color-negro);
+  --bs-info: var(--color-primario);
+  --bs-secondary: var(--color-gris);
+  --bs-light: var(--color-fondo);
+  --bs-dark: var(--color-negro);
+  --bs-body-bg: var(--color-fondo);
+  --bs-body-color: var(--color-negro);
+  --bs-link-color: var(--color-primario);
+  --bs-link-hover-color: var(--color-exito);
+  --bs-border-color: var(--color-borde);
+
+  --bs-primary-rgb: 46, 125, 50;
+  --bs-success-rgb: 46, 125, 50;
+  --bs-warning-rgb: 252, 208, 21;
+  --bs-danger-rgb: 0, 0, 0;
+  --bs-info-rgb: 46, 125, 50;
+  --bs-secondary-rgb: 107, 107, 107;
+  --bs-light-rgb: 232, 245, 233;
+  --bs-dark-rgb: 0, 0, 0;
+  --bs-body-bg-rgb: 232, 245, 233;
+  --bs-body-color-rgb: 0, 0, 0;
+
+  --bs-primary-bg-subtle: var(--color-fondo);
+  --bs-primary-border-subtle: var(--color-borde);
+  --bs-primary-text-emphasis: var(--color-primario);
+  --bs-success-bg-subtle: var(--color-fondo);
+  --bs-success-border-subtle: var(--color-borde);
+  --bs-success-text-emphasis: var(--color-exito);
+  --bs-info-bg-subtle: var(--color-verde-suave);
+  --bs-info-border-subtle: var(--color-borde);
+  --bs-info-text-emphasis: var(--color-primario);
+  --bs-warning-bg-subtle: var(--color-acento-suave);
+  --bs-warning-border-subtle: var(--color-acento);
+  --bs-warning-text-emphasis: var(--color-acento-texto);
+  --bs-danger-bg-subtle: var(--color-gris-suave);
+  --bs-danger-border-subtle: var(--color-gris);
+  --bs-danger-text-emphasis: var(--color-negro);
+  --bs-secondary-bg-subtle: var(--color-gris-suave);
+  --bs-secondary-border-subtle: var(--color-borde);
+  --bs-secondary-text-emphasis: var(--color-texto-suave);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-fondo);
+  color: var(--color-negro);
+  font-family: 'Nunito', 'DM Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--color-negro);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--color-primario);
+  transition: color var(--transicion), opacity var(--transicion);
+}
+
+a:hover {
+  color: var(--color-exito);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-acento);
+  color: var(--color-negro);
+}
+
+/* ---------- Botones ---------- */
+.btn {
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  transition: background-color var(--transicion), color var(--transicion),
+              border-color var(--transicion), box-shadow var(--transicion),
+              transform var(--transicion);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sombra);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-primary,
+.btn-primary.active,
+.btn-primary:focus,
+.btn-primary:focus-visible {
+  background-color: var(--color-primario) !important;
+  border-color: var(--color-primario) !important;
+  color: var(--color-blanco) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:active {
+  background-color: var(--color-primario-hover) !important;
+  border-color: var(--color-primario-hover) !important;
+  color: var(--color-blanco) !important;
+}
+
+.btn-success,
+.btn-success.active,
+.btn-success:focus,
+.btn-success:focus-visible {
+  background-color: var(--color-exito) !important;
+  border-color: var(--color-exito) !important;
+  color: var(--color-blanco) !important;
+}
+
+.btn-success:hover,
+.btn-success:active {
+  background-color: var(--color-exito-hover) !important;
+  border-color: var(--color-exito-hover) !important;
+  color: var(--color-blanco) !important;
+}
+
+/* Amarillo SIEMPRE con texto negro */
+.btn-warning,
+.btn-warning.active,
+.btn-warning:focus,
+.btn-warning:focus-visible {
+  background-color: var(--color-acento) !important;
+  border-color: var(--color-acento) !important;
+  color: var(--color-negro) !important;
+}
+
+.btn-warning:hover,
+.btn-warning:active {
+  background-color: var(--color-acento) !important;
+  border-color: var(--color-acento-texto) !important;
+  color: var(--color-negro) !important;
+  filter: brightness(0.96);
+}
+
+.btn-danger,
+.btn-secondary,
+.btn-info {
+  background-color: var(--color-primario) !important;
+  border-color: var(--color-primario) !important;
+  color: var(--color-blanco) !important;
+}
+
+.btn-danger:hover,
+.btn-secondary:hover,
+.btn-info:hover {
+  background-color: var(--color-exito) !important;
+  border-color: var(--color-exito) !important;
+}
+
+.btn-outline-primary {
+  color: var(--color-primario) !important;
+  border-color: var(--color-primario) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary.active {
+  background-color: var(--color-primario) !important;
+  color: var(--color-blanco) !important;
+}
+
+.btn-outline-success {
+  color: var(--color-exito) !important;
+  border-color: var(--color-exito) !important;
+}
+
+.btn-outline-success:hover {
+  background-color: var(--color-exito) !important;
+  color: var(--color-blanco) !important;
+}
+
+.btn-outline-warning {
+  color: var(--color-acento-texto) !important;
+  border-color: var(--color-acento) !important;
+}
+
+.btn-outline-warning:hover {
+  background-color: var(--color-acento) !important;
+  color: var(--color-negro) !important;
+}
+
+/* Botones secundarios: texto negro legible sobre fondos claros */
+.btn-outline-secondary {
+  color: var(--color-negro) !important;
+  border-color: var(--color-borde) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-secondary:hover {
+  background-color: var(--color-verde-suave) !important;
+  border-color: var(--color-primario) !important;
+  color: var(--color-negro) !important;
+}
+
+.btn-link {
+  color: var(--color-primario);
+}
+
+/* ---------- Navbar ---------- */
+.navbar,
+.navbar.bg-warning,
+.navbar.bg-primary,
+.navbar.bg-light,
+.navbar.bg-dark {
+  background-color: var(--color-primario) !important;
+  color: var(--color-blanco) !important;
+  border-color: var(--color-verde-suave) !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+.navbar .navbar-brand,
+.navbar .nav-link,
+.navbar .navbar-text,
+.navbar .text-dark,
+.navbar .text-muted,
+.navbar .text-light,
+.navbar .btn-link {
+  color: var(--color-blanco) !important;
+}
+
+.navbar .nav-link:hover,
+.navbar .btn-link:hover {
+  color: var(--color-acento) !important;
+}
+
+.navbar .nav-link.active {
+  color: var(--color-acento) !important;
+  font-weight: 800;
+}
+
+.navbar .bg-dark {
+  background-color: var(--color-acento) !important;
+  color: var(--color-negro) !important;
+}
+
+.navbar-toggler {
+  border-color: var(--color-verde-suave) !important;
+}
+
+.navbar-toggler-icon {
+  filter: brightness(0) invert(1);
+}
+
+/* ---------- Tarjetas ---------- */
+.card,
+.table-card,
+.panel-card,
+.stat-card,
+.order-card,
+.checkout-section,
+.profile-card {
+  background-color: var(--color-blanco) !important;
+  color: var(--color-negro) !important;
+  border: 1px solid var(--color-borde) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--sombra);
+  transition: box-shadow var(--transicion), transform var(--transicion),
+              border-color var(--transicion);
+}
+
+.card:hover,
+.product-card:hover,
+.stat-card:hover {
+  box-shadow: var(--sombra-hover);
+}
+
+.card-header,
+.modal-header {
+  background-color: var(--color-primario) !important;
+  color: var(--color-blanco) !important;
+  border-bottom: 1px solid var(--color-borde) !important;
+}
+
+.card-header .card-title,
+.modal-header .modal-title {
+  color: var(--color-blanco) !important;
+}
+
+.card-footer {
+  background-color: var(--color-fondo) !important;
+  border-top: 1px solid var(--color-borde) !important;
+}
+
+/* ---------- Tablas ---------- */
+.table,
+.table > :not(caption) > * > * {
+  color: var(--color-negro) !important;
+  border-color: var(--color-borde) !important;
+}
+
+.table thead th,
+.table thead td,
+.table-card table thead th,
+.picking-table table thead th,
+.inventory-table table thead th {
+  background-color: var(--color-primario) !important;
+  color: var(--color-blanco) !important;
+  border-color: var(--color-primario) !important;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.table tbody tr:hover,
+.table-card table tbody tr:hover td,
+.picking-table table tbody tr:hover td {
+  background-color: var(--color-fondo) !important;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: var(--color-fondo) !important;
+}
+
+/* ---------- Badges y estados ---------- */
+.badge {
+  border-radius: 999px;
+  font-weight: 800;
+  transition: background-color var(--transicion), color var(--transicion);
+}
+
+.badge.bg-primary,
+.badge.bg-info,
+.badge.bg-success,
+.badge.bg-danger {
+  color: var(--color-blanco) !important;
+}
+
+.badge.bg-primary,
+.badge.bg-info {
+  background-color: var(--color-primario) !important;
+}
+
+.badge.bg-success {
+  background-color: var(--color-exito) !important;
+}
+
+/* Amarillo SIEMPRE con texto negro */
+.badge.bg-warning,
+.badge.bg-danger {
+  background-color: var(--color-acento) !important;
+  color: var(--color-negro) !important;
+}
+
+.badge.bg-secondary {
+  background-color: var(--color-gris-suave) !important;
+  color: var(--color-negro) !important;
+}
+
+.badge.bg-light {
+  background-color: var(--color-fondo) !important;
+  color: var(--color-negro) !important;
+}
+
+.badge.bg-dark {
+  background-color: var(--color-primario) !important;
+  color: var(--color-blanco) !important;
+}
+
+/* Panel de administración: Activo = verde, Inactivo = gris */
+.estado-activo,
+.badge.estado-activo {
+  background-color: var(--color-exito) !important;
+  color: var(--color-blanco) !important;
+}
+
+.estado-inactivo,
+.badge.estado-inactivo {
+  background-color: var(--color-gris-suave) !important;
+  color: var(--color-negro) !important;
+}
+
+/* ---------- Formularios ---------- */
+.form-control,
+.form-select,
+.input-group-text {
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+
+.form-control:focus,
+.form-select:focus,
+.input-group:focus-within .form-control {
+  border-color: var(--color-primario) !important;
+  color: var(--color-negro) !important;
+  background-color: var(--color-blanco) !important;
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15) !important;
+  outline: 0;
+}
+
+.form-control::placeholder {
+  color: var(--color-texto-suave);
+  opacity: 0.75;
+}
+
+.form-label,
+.form-check-label {
+  color: var(--color-negro);
+  font-weight: 700;
+}
+
+.form-text,
+.invalid-feedback {
+  color: var(--color-texto-suave);
+}
+
+/* ---------- Modales ---------- */
+.modal-content {
+  background-color: var(--color-blanco) !important;
+  color: var(--color-negro) !important;
+  border: 1px solid var(--color-borde) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+.modal-body {
+  color: var(--color-negro) !important;
+}
+
+.modal-footer {
+  background-color: var(--color-fondo) !important;
+  border-top: 1px solid var(--color-borde) !important;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.modal-header .btn-close {
+  filter: brightness(0) invert(1);
+}
+
+/* ---------- Acceso con Google y validación de contraseñas ---------- */
+.btn-google {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--color-blanco) !important;
+  color: var(--color-negro) !important;
+  border: 1.5px solid var(--color-borde) !important;
+  font-weight: 700;
+  min-height: 44px;
+}
+
+.btn-google:hover:not(:disabled),
+.btn-google:focus-visible:not(:disabled) {
+  background-color: var(--color-fondo) !important;
+  border-color: var(--color-primario) !important;
+  color: var(--color-primario) !important;
+}
+
+.btn-google:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.separador-oauth {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  color: var(--color-texto-suave);
+  font-size: 0.82rem;
+}
+
+.separador-oauth::before,
+.separador-oauth::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-borde);
+}
+
+.password-toggle-wrap {
+  position: relative;
+}
+
+.password-toggle-wrap .form-control {
+  padding-right: 3rem;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  padding: 0.25rem 0.5rem;
+  color: #6c757d;
+  border: 0;
+  background: transparent;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  color: var(--color-primario);
+}
+
+.password-toggle i {
+  font-size: 1rem;
+}
+
+.password-requirements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-size: 0.78rem;
+}
+
+.password-requirements .invalid {
+  color: var(--color-rojo);
+}
+
+.password-requirements .valid {
+  color: var(--color-primario);
+  font-weight: 700;
+}
+
+/* Las cajas de enlace pueden contener URLs largas: siempre se parten. */
+.text-break {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* ---------- Utilidades de color de Bootstrap ---------- */
+.text-primary,
+.text-info { color: var(--color-primario) !important; }
+.text-success { color: var(--color-exito) !important; }
+.text-warning { color: var(--color-acento-texto) !important; }
+.text-danger { color: var(--color-negro) !important; }
+.text-secondary,
+.text-muted { color: var(--color-texto-suave) !important; }
+.text-light,
+.text-white { color: var(--color-blanco) !important; }
+.text-dark { color: var(--color-negro) !important; }
+.text-body { color: var(--color-negro) !important; }
+
+.bg-primary,
+.bg-info { background-color: var(--color-primario) !important; color: var(--color-blanco) !important; }
+.bg-success { background-color: var(--color-exito) !important; color: var(--color-blanco) !important; }
+.bg-warning { background-color: var(--color-acento) !important; color: var(--color-negro) !important; }
+.bg-danger { background-color: var(--color-acento) !important; color: var(--color-negro) !important; }
+.bg-secondary { background-color: var(--color-gris-suave) !important; color: var(--color-negro) !important; }
+.bg-light { background-color: var(--color-fondo) !important; color: var(--color-negro) !important; }
+.bg-dark { background-color: var(--color-primario) !important; color: var(--color-blanco) !important; }
+.bg-white { background-color: var(--color-blanco) !important; color: var(--color-negro) !important; }
+
+.border-primary { border-color: var(--color-primario) !important; }
+.border-success { border-color: var(--color-exito) !important; }
+.border-warning { border-color: var(--color-acento) !important; }
+.border-danger { border-color: var(--color-gris) !important; }
+.border-secondary,
+.border-light { border-color: var(--color-borde) !important; }
+
+/* ---------- Footer: verde claro con texto negro ---------- */
+footer,
+footer.bg-warning,
+footer.bg-light,
+footer.bg-dark,
+.site-footer {
+  background-color: var(--color-fondo) !important;
+  color: var(--color-negro) !important;
+  border-top: 3px solid var(--color-primario) !important;
+}
+
+footer a,
+footer .text-dark,
+footer .text-muted,
+footer p,
+footer h2,
+footer h3,
+footer h4,
+footer h5,
+footer small {
+  color: var(--color-negro) !important;
+}
+
+footer a:hover {
+  color: var(--color-primario) !important;
+}
+
+/* ---------- Toasts / alertas ---------- */
+.toast,
+.alert {
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--color-borde) !important;
+  box-shadow: var(--sombra);
+}
+
+.alert-success { background-color: var(--color-fondo) !important; color: var(--color-exito) !important; }
+.alert-warning { background-color: var(--color-acento-suave) !important; color: var(--color-acento-texto) !important; }
+.alert-danger { background-color: var(--color-gris-suave) !important; color: var(--color-negro) !important; }
+.alert-info { background-color: var(--color-verde-suave) !important; color: var(--color-primario) !important; }
+
+/* ---------- Elementos comunes ---------- */
+hr {
+  border-color: var(--color-borde) !important;
+  opacity: 1;
+}
+
+.spinner-border,
+.spinner-grow {
+  color: var(--color-primario) !important;
+}
+
+.progress-bar {
+  background-color: var(--color-exito) !important;
+}
+
+.dropdown-menu {
+  background-color: var(--color-blanco) !important;
+  color: var(--color-negro) !important;
+  border: 1px solid var(--color-borde) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--sombra-hover);
+}
+
+.dropdown-item {
+  color: var(--color-negro) !important;
+  transition: background-color var(--transicion), color var(--transicion);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background-color: var(--color-fondo) !important;
+  color: var(--color-primario) !important;
+}
+
+/* ---------- Menú lateral desplegable (tablet y celular) ---------- */
+.hamburger {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 120;
+  width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-primario);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: var(--sombra);
+}
+
+.hamburger span {
+  display: block;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--color-blanco);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 575.98px) {
+  .container,
+  .container-fluid {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .card,
+  .table-card,
+  .panel-card,
+  .stat-card {
+    border-radius: var(--radius-sm) !important;
+    margin-bottom: 1rem;
+  }
+
+  .table {
+    font-size: 0.85rem;
+  }
+
+  .table-responsive {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-borde);
+  }
+
+  .modal-dialog {
+    margin: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+
+  .modal-body {
+    padding: 1rem;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .modal-footer > .btn {
+    flex: 1 1 auto;
+  }
+
+  /* 16 px evita el zoom automático de iOS al enfocar un input. */
+  .form-control,
+  .form-select {
+    font-size: 16px;
+    min-height: 46px;
+  }
+
+  .form-floating > label {
+    font-size: 0.9rem;
+  }
+
+  .password-requirements {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .btn {
+    padding: 0.5rem 0.9rem;
+  }
+}
+
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .card,
+  .table-card,
+  .panel-card {
+    margin-bottom: 1.25rem;
+  }
+
+  .table {
+    font-size: 0.9rem;
+  }
+
+  .modal-dialog {
+    max-width: min(640px, calc(100% - 2rem));
+  }
+
+  .modal-body {
+    padding: 1.25rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .modal-dialog.modal-lg {
+    max-width: 820px;
+  }
+
+  .sidebar,
+  .sidebar.sidebar-abierta {
+    transform: none !important;
+  }
+}
+
+/* Computadora: barra lateral fija. Tablet y celular: menú desplegable. */
+@media (max-width: 991.98px) {
+  .hamburger.d-md-none {
+    display: flex !important;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: none;
+  }
+
+  .sidebar.sidebar-abierta {
+    transform: translateX(0);
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .main {
+    margin-left: 0 !important;
+  }
+
+  .topbar {
+    padding-left: 68px !important;
+  }
+
+  body.sidebar-overlay-activo::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background-color: rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (min-width: 992px) {
+  .content-wrapper,
+  .main {
+    min-height: 100vh;
+  }
+
+  .card,
+  .table-card,
+  .panel-card {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
