@@ -1,38 +1,47 @@
-const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 
-const BCRYPT_ROUNDS = 10;
-const BCRYPT_PATTERN = /^\$2[aby]\$\d{2}\$/;
+// ============================================================================
+// Hash y verificación de contraseñas
+// ----------------------------------------------------------------------------
+// - Las contraseñas nuevas se guardan con bcrypt.
+// - Los usuarios antiguos que aún tengan la contraseña en texto plano pueden
+//   iniciar sesión una vez; al hacerlo su hash se actualiza automáticamente.
+// ============================================================================
+const BCRYPT_ROUNDS = Math.min(
+    Math.max(Number(process.env.BCRYPT_ROUNDS) || 10, 8),
+    15
+);
 
-/**
- * Indica si un valor guardado ya es un hash bcrypt.
- * Los registros antiguos del proyecto guardaban la contraseña en texto plano.
- */
+const HASH_RE = /^\$2[aby]\$\d{2}\$/;
+
 function esHashBcrypt(valor) {
-    return typeof valor === 'string' && BCRYPT_PATTERN.test(valor);
+    return typeof valor === 'string' && HASH_RE.test(valor);
 }
 
-/** Genera un hash bcrypt para una contraseña en texto plano. */
 async function hashPassword(contrasena) {
     return bcrypt.hash(String(contrasena), BCRYPT_ROUNDS);
 }
 
 /**
- * Compara una contraseña en texto plano contra el valor almacenado.
- * Soporta bcrypt (formato actual) y texto plano (registros legacy).
+ * Compara una contraseña en texto plano con el valor almacenado.
+ * @returns {Promise<{ valida: boolean, rehash: boolean }>}
+ *          rehash=true indica que el valor era texto plano y debe migrarse.
  */
 async function verifyPassword(contrasena, almacenada) {
-    if (!almacenada) return false;
+    if (!almacenada) return { valida: false, rehash: false };
 
     if (esHashBcrypt(almacenada)) {
-        return bcrypt.compare(String(contrasena), almacenada);
+        return { valida: await bcrypt.compare(String(contrasena), almacenada), rehash: false };
     }
 
-    // Comparación de tiempo constante para los registros legacy en texto plano.
-    const ingresada = Buffer.from(String(contrasena));
-    const guardada = Buffer.from(String(almacenada));
-    if (ingresada.length !== guardada.length) return false;
-    return crypto.timingSafeEqual(ingresada, guardada);
+    // Compatibilidad con registros antiguos en texto plano.
+    const valida = String(contrasena) === String(almacenada);
+    return { valida, rehash: valida };
 }
 
-module.exports = { hashPassword, verifyPassword, esHashBcrypt };
+module.exports = {
+    BCRYPT_ROUNDS,
+    esHashBcrypt,
+    hashPassword,
+    verifyPassword
+};

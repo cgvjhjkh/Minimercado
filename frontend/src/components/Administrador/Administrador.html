@@ -1,12 +1,10 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <!-- SIDEBAR -->
-<nav class="sidebar">
+<nav class="sidebar responsive-sidebar">
   <div class="brand">
     <div class="d-flex align-items-center gap-2 mb-1">
-      <div style="width:32px;height:32px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;">
-        <i class="bi bi-shield-fill-check" style="color:#fff;font-size:1rem;"></i>
-      </div>
+      <img src="/img/logo.png" alt="Logo de Minimercado" style="width:36px;height:36px;object-fit:contain;" />
       <div><h5>MiMini</h5><small>Panel Admin</small></div>
     </div>
   </div>
@@ -19,21 +17,24 @@
     <a class="nav-link" data-section="pedidos" onclick="goSection('pedidos',this)"><i class="bi bi-receipt-cutoff"></i> Pedidos</a>
     <a class="nav-link" data-section="asignacion" onclick="goSection('asignacion',this)"><i class="bi bi-bicycle"></i> Asignación</a>
     <a class="nav-link" data-section="promociones" onclick="goSection('promociones',this)"><i class="bi bi-megaphone"></i> Promociones</a>
+    <a class="nav-link" data-section="mensajes" onclick="goSection('mensajes',this)"><i class="bi bi-envelope-paper"></i> Mensajes <span class="badge bg-danger ms-1 d-none" id="mensajesBadge">0</span></a>
     <div class="section-label">Análisis</div>
     <a class="nav-link" data-section="reportes" onclick="goSection('reportes',this)"><i class="bi bi-bar-chart-line"></i> Reportes</a>
   </div>
   <div class="p-2 pb-4">
     <a class="nav-link" onclick="handleLogout()"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
   </div>
-</nav>
-
+</nav><!-- HAMBURGER TOGGLE (solo en móviles) -->
+<div class="hamburger d-md-none" onclick="toggleSidebar('admin')">
+  <span></span><span></span><span></span>
+</div>
 <!-- MAIN -->
 <div class="main">
   <div class="topbar">
     <span class="page-title" id="pageTitle">Dashboard</span>
     <div class="d-flex align-items-center gap-12 ms-auto" style="gap:14px;">
-      <div id="campanita-root"></div>
-      <button class="icon-btn"><i class="bi bi-chat-dots"></i></button>
+      <button class="icon-btn"><i class="bi bi-bell"></i><span class="badge-dot" id="notifBadge"></span></button>
+      <button class="icon-btn"><i class="bi bi-chat-dots"></i><span class="badge-dot" id="chatBadge"></span></button>
     </div>
     <div class="user-pill">
       <div class="avatar" id="topbarAvatar">A</div>
@@ -46,11 +47,46 @@
     <!-- DASHBOARD -->
     <div class="tab-section active" id="section-dashboard">
       <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3"><div class="stat-card green"><div class="icon-wrap" style="background:#dcfce7;color:#16a34a;"><i class="bi bi-currency-dollar"></i></div><div class="label">Ventas del Día</div><div class="value">$1.245.800</div><div class="delta up"><i class="bi bi-arrow-up-short"></i>+12.5% vs ayer</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card"><div class="icon-wrap" style="background:#dbeafe;color:var(--blue);"><i class="bi bi-bag-check"></i></div><div class="label">Pedidos Completados</div><div class="value">48</div><div class="delta up"><i class="bi bi-arrow-up-short"></i>+8.3% vs ayer</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card yellow"><div class="icon-wrap" style="background:#fef9c3;color:#a16207;"><i class="bi bi-hourglass-split"></i></div><div class="label">Pedidos Pendientes</div><div class="value" id="pendientesCount">5</div><div class="delta down"><i class="bi bi-arrow-down-short"></i>-3.2% vs ayer</div></div></div>
-        <div class="col-6 col-md-3"><div class="stat-card red"><div class="icon-wrap" style="background:#fee2e2;color:var(--red);"><i class="bi bi-person-plus"></i></div><div class="label">Clientes Nuevos</div><div class="value">7</div><div class="delta up"><i class="bi bi-arrow-up-short"></i>+16.7% vs ayer</div></div></div></div>
-        <div class="col-6 col-md-3"><a class="stat-card text-decoration-none" href="/administrador?tab=productos&filtro=stock-bajo" data-nav><div class="icon-wrap" style="background:#fee2e2;color:var(--red);"><i class="bi bi-exclamation-triangle"></i></div><div class="label">Stock Bajo</div><div class="value" id="stockBajoCount">0</div><div class="delta down">Menos de 50 unidades</div></a></div>
+        <div class="col-6 col-md">
+          <a class="stat-card green text-decoration-none" href="/administrador?tab=reportes" data-nav>
+            <div class="icon-wrap" style="background:var(--color-fondo);color:var(--color-exito);"><i class="bi bi-currency-dollar"></i></div>
+            <div class="label">Ventas del Día</div>
+            <div class="value" id="ventasHoyValue">$0</div>
+            <div class="delta" id="ventasHoyDelta">Sin ventas registradas hoy</div>
+          </a>
+        </div>
+        <div class="col-6 col-md">
+          <a class="stat-card text-decoration-none" href="/administrador?tab=pedidos" data-nav>
+            <div class="icon-wrap" style="background:var(--color-verde-suave);color:var(--color-primario);"><i class="bi bi-bag-check"></i></div>
+            <div class="label">Pedidos Completados</div>
+            <div class="value" id="pedidosCompletadosValue">0</div>
+            <div class="delta" id="pedidosCompletadosDelta">Sin pedidos entregados</div>
+          </a>
+        </div>
+        <div class="col-6 col-md">
+          <a class="stat-card yellow text-decoration-none" href="/administrador?tab=pedidos&filtro=pendientes" data-nav>
+            <div class="icon-wrap" style="background:var(--color-acento-suave);color:var(--color-acento-texto);"><i class="bi bi-hourglass-split"></i></div>
+            <div class="label">Pedidos Pendientes</div>
+            <div class="value" id="pendientesCount">0</div>
+            <div class="delta down"><i class="bi bi-arrow-down-short"></i>Requieren atención</div>
+          </a>
+        </div>
+        <div class="col-6 col-md">
+          <a class="stat-card red text-decoration-none" href="/administrador?tab=productos&filtro=stock-bajo" data-nav>
+            <div class="icon-wrap" style="background:var(--color-acento-suave);color:var(--color-negro);"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="label">Stock Bajo</div>
+            <div class="value" id="stockBajoCount">0</div>
+            <div class="delta down">Menos de 50 unidades</div>
+          </a>
+        </div>
+        <div class="col-6 col-md">
+          <a class="stat-card text-decoration-none" href="/administrador?tab=usuarios" data-nav>
+            <div class="icon-wrap" style="background:var(--color-verde-suave);color:var(--color-primario);"><i class="bi bi-person-plus"></i></div>
+            <div class="label">Clientes Nuevos</div>
+            <div class="value" id="clientesNuevosValue">0</div>
+            <div class="delta" id="clientesNuevosDelta">Últimos 30 días</div>
+          </a>
+        </div>
       </div>
       <div class="row g-4">
         <div class="col-lg-8">
@@ -63,19 +99,11 @@
           <div class="table-card h-100">
             <div class="table-header"><h6><i class="bi bi-bar-chart me-2 text-primary"></i>Ventas últimos 7 días</h6></div>
             <div class="p-3">
-              <div class="mini-chart" id="chart">
-                <div class="bar" style="height:45%;" title="$890.000"></div>
-                <div class="bar" style="height:60%;" title="$1.050.000"></div>
-                <div class="bar" style="height:52%;" title="$920.000"></div>
-                <div class="bar" style="height:78%;" title="$1.180.000"></div>
-                <div class="bar" style="height:65%;" title="$1.100.000"></div>
-                <div class="bar" style="height:88%;" title="$1.420.000"></div>
-                <div class="bar today" style="height:100%;" title="$1.245.800"></div>
-              </div>
-              <div class="chart-labels mt-1"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+              <div class="mini-chart" id="chart"></div>
+              <div class="chart-labels mt-1" id="chartLabels"></div>
               <div class="mt-3 pt-3 border-top">
-                <div class="d-flex justify-content-between mb-1"><small class="text-muted">Mejor día</small><small class="fw-bold">Domingo</small></div>
-                <div class="d-flex justify-content-between"><small class="text-muted">Promedio diario</small><small class="fw-bold">$1.115.114</small></div>
+                <div class="d-flex justify-content-between mb-1"><small class="text-muted">Mejor día</small><small class="fw-bold" id="mejorDiaValue">—</small></div>
+                <div class="d-flex justify-content-between"><small class="text-muted">Promedio diario</small><small class="fw-bold" id="promedioDiarioValue">$0</small></div>
               </div>
             </div>
           </div>
@@ -110,25 +138,26 @@
         <h5 class="section-title mb-0">Gestión de Productos</h5>
         <button class="btn-primary-custom" onclick="openProductModal()"><i class="bi bi-plus-lg"></i>Añadir Producto</button>
       </div>
+
+      <div id="prodFiltroActivo" class="d-none align-items-center gap-2 mb-2">
+        <span class="badge" style="background:var(--color-acento-suave);color:var(--color-acento-texto);border-radius:20px;padding:6px 12px;">
+          <i class="bi bi-funnel-fill me-1"></i>
+          <span id="prodFiltroTexto"></span>
+        </span>
+        <button class="btn btn-sm btn-link p-0 text-muted" onclick="limpiarFiltroProductos()">
+          Quitar filtro
+        </button>
+      </div>
+
       <div class="table-card">
         <div class="table-header">
           <div class="search-top"><input type="text" id="prodSearch" placeholder="Buscar producto…" oninput="renderProducts()"/></div>
           <select class="form-select form-select-sm" style="width:150px;" id="prodCatFilter" onchange="renderProducts()">
-            <option value="">Todas las categorías</option><option>Alimentos</option><option>Aseo</option><option>Bebidas</option><option>Lácteos</option><option>Snacks</option>
+            <option value="">Todas las categorías</option><option>Alimentos</option><option>Aseo</option><option>Bebidas</option><option>Lácteos</option><option>Snacks</option><option>Frutas</option><option>Panadería</option><option>Carnes</option>
           </select>
         </div>
-        <div class="table-responsive"><table class="table"><thead><tr><th>ID</th><th>Imagen</th><th>Nombre</th><th>Categoría</th><th>Stock</th><th>Precio</th><th>Acciones</th></tr></thead><tbody id="productsTable"></tbody></table></div>
+        <div class="table-responsive"><table class="table"><thead><tr><th>ID</th><th>Imagen</th><th>Nombre</th><th>Categoría</th><th>Stock</th><th>Precio</th><th>Descuento</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="productsTable"></tbody></table></div>
       </div>
-    </div>
-
-    <div id="prodFiltroActivo" class="d-none align-items-center gap-2 mb-2">
-      <span class="badge" style="background:#fee2e2;color:#b91c1c;border-radius:20px;padding:6px 12px;">
-        <i class="bi bi-funnel-fill me-1"></i>
-        <span id="prodFiltroTexto"></span>
-      </span>
-      <button class="btn btn-sm btn-link p-0 text-muted" onclick="limpiarFiltroProductos()">
-        Quitar filtro
-      </button>
     </div>
 
     <!-- PEDIDOS -->
@@ -136,7 +165,7 @@
       <div class="d-flex align-items-center justify-content-between mb-3">
         <h5 class="section-title mb-0">Gestión de Pedidos</h5>
         <select class="form-select form-select-sm" style="width:160px;" id="pedidoFilter" onchange="renderPedidos()">
-          <option value="">Todos</option><option>Recibido</option><option>En Preparación</option><option>En Camino</option><option>Entregado</option>
+          <option value="">Todos</option><option>Recibido</option><option>En Preparación</option><option>En Camino</option><option>Entregado</option><option>Cancelado</option>
         </select>
       </div>
       <div class="table-card">
@@ -160,7 +189,30 @@
         <button class="btn-primary-custom" onclick="openPromoModal()"><i class="bi bi-plus-lg"></i>Nueva Promoción</button>
       </div>
       <div class="table-card">
-        <div class="table-responsive"><table class="table"><thead><tr><th>Código</th><th>Descripción</th><th>Descuento</th><th>Válido hasta</th><th>Usos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="promosTable"></tbody></table></div>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Imagen</th><th>Código</th><th>Descripción</th><th>Descuento</th><th>Válido hasta</th><th>Usos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="promosTable"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- MENSAJES DE CONTACTO -->
+    <div class="tab-section" id="section-mensajes">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h5 class="section-title mb-0">Mensajes de contacto</h5>
+        <div class="d-flex align-items-center gap-2">
+          <select class="form-select form-select-sm" style="width:170px;" id="mensajesFiltro" onchange="renderMensajes()">
+            <option value="todos">Todos</option>
+            <option value="sin_leer">Sin leer</option>
+            <option value="leidos">Leídos</option>
+          </select>
+          <button class="btn btn-sm btn-outline-primary" onclick="cargarMensajes(true)"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Fecha</th><th>Nombre</th><th>Correo</th><th>Asunto</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="mensajesTable"><tr><td colspan="6" class="text-center py-4 text-muted">Cargando mensajes…</td></tr></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -172,10 +224,10 @@
         <div class="col-md-6"><div class="table-card p-4"><h6 class="fw-800 mb-3">Ventas por Categoría</h6><div id="catChart"></div></div></div>
         <div class="col-12"><div class="table-card p-4"><h6 class="fw-800 mb-3">Resumen del Mes</h6>
           <div class="row g-3">
-            <div class="col-md-3"><div style="background:#f0fdf4;border-radius:10px;padding:16px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:var(--green);">$38.4M</div><div style="font-size:.78rem;color:#64748b;font-weight:600;">Ventas Totales</div></div></div>
-            <div class="col-md-3"><div style="background:#eff6ff;border-radius:10px;padding:16px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:var(--blue);">1.248</div><div style="font-size:.78rem;color:#64748b;font-weight:600;">Pedidos</div></div></div>
-            <div class="col-md-3"><div style="background:#fff7ed;border-radius:10px;padding:16px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:#ea580c;">$30.800</div><div style="font-size:.78rem;color:#64748b;font-weight:600;">Ticket Promedio</div></div></div>
-            <div class="col-md-3"><div style="background:#fdf4ff;border-radius:10px;padding:16px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:#9333ea;">142</div><div style="font-size:.78rem;color:#64748b;font-weight:600;">Clientes Nuevos</div></div></div>
+            <div class="col-md-3"><div style="background:var(--color-fondo);border-radius:10px;padding:16px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:var(--color-exito);" id="ventasMesValue">$0</div><div style="font-size:.78rem;color:var(--color-texto-suave);font-weight:600;">Ventas Totales</div></div></div>
+            <div class="col-md-3"><div style="background:var(--color-verde-suave);border-radius:10px;padding:16px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:var(--color-primario);" id="pedidosMesValue">0</div><div style="font-size:.78rem;color:var(--color-texto-suave);font-weight:600;">Pedidos</div></div></div>
+            <div class="col-md-3"><div style="background:var(--color-acento-suave);border-radius:10px;padding:16px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:var(--color-acento-texto);" id="ticketPromedioValue">$0</div><div style="font-size:.78rem;color:var(--color-texto-suave);font-weight:600;">Ticket Promedio</div></div></div>
+            <div class="col-md-3"><div style="background:var(--color-verde-suave);border-radius:10px;padding:16px;text-align:center;"><div style="font-size:1.4rem;font-weight:800;color:var(--color-primario);" id="clientesMesValue">0</div><div style="font-size:.78rem;color:var(--color-texto-suave);font-weight:600;">Clientes Nuevos</div></div></div>
           </div>
         </div></div>
       </div>
@@ -199,23 +251,47 @@
             <option value="repartidor">Repartidor</option>
             <option value="admin">Administrador</option>
           </select>
-          <small class="text-muted">Solo se permiten estos tres roles al crear usuarios.</small>
+          <small class="text-muted">El administrador puede crear empleados, repartidores y otros administradores. Todos deberán verificar su correo la primera vez.</small>
         </div>
         <div class="mb-3">
-          <label class="form-label fw-bold">Contraseña <span id="u-pass-required">*</span></label>
+          <label class="form-label fw-bold">Contraseña temporal <span id="u-pass-required">*</span></label>
           <div class="input-group">
-            <input type="password" class="form-control" id="u-password" autocomplete="new-password" minlength="6"/>
+            <input type="password" class="form-control" id="u-password" autocomplete="new-password" minlength="8"/>
             <button class="btn btn-outline-secondary" type="button" onclick="toggleUserPassword()" title="Mostrar u ocultar contraseña">
               <i class="bi bi-eye" id="u-password-icon"></i>
             </button>
           </div>
-          <small class="text-muted" id="u-pass-help">Mínimo 6 caracteres. Se guarda encriptada con bcrypt.</small>
+          <small class="text-muted" id="u-pass-help">Déjala vacía para generar una contraseña temporal. El usuario deberá cambiarla al primer inicio de sesión.</small>
         </div>
         <div class="mb-3"><label class="form-label fw-bold">Teléfono</label><input type="text" class="form-control" id="u-tel" autocomplete="off"/></div>
       </div>
       <div class="modal-footer border-0">
         <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button class="btn text-white fw-bold" id="u-save-btn" style="background:var(--blue);border-radius:8px;" onclick="saveUser()">Guardar</button>
+        <button class="btn text-white fw-bold" id="u-save-btn" style="background:var(--color-primario);border-radius:8px;" onclick="saveUser()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONTRASEÑA TEMPORAL GENERADA -->
+<div class="modal fade" id="tempPasswordModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0" style="border-radius:16px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-800">Contraseña temporal</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">Esta contraseña se muestra una sola vez. También enviamos la contraseña y un código de 6 dígitos al correo del usuario; lo necesitará para cambiarla la primera vez.</p>
+        <div class="input-group">
+          <input type="text" class="form-control fw-bold" id="tempPasswordValue" readonly />
+          <button class="btn btn-outline-secondary" type="button" onclick="copiarContrasenaTemp()" title="Copiar">
+            <i class="bi bi-clipboard"></i>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-success" data-bs-dismiss="modal">Entendido</button>
       </div>
     </div>
   </div>
@@ -229,16 +305,23 @@
       <div class="modal-body">
         <div class="row g-3">
           <div class="col-12"><label class="form-label fw-bold">Nombre *</label><input type="text" class="form-control" id="p-nombre"/></div>
-          <div class="col-md-6"><label class="form-label fw-bold">Categoría *</label><select class="form-select" id="p-cat"><option>Alimentos</option><option>Aseo</option><option>Bebidas</option><option>Lácteos</option><option>Snacks</option></select></div>
+          <div class="col-md-6"><label class="form-label fw-bold">Categoría *</label><select class="form-select" id="p-cat"><option>Alimentos</option><option>Aseo</option><option>Bebidas</option><option>Lácteos</option><option>Snacks</option><option>Frutas</option><option>Panadería</option><option>Carnes</option></select></div>
           <div class="col-md-6"><label class="form-label fw-bold">Precio *</label><input type="number" class="form-control" id="p-precio" min="0"/></div>
-          <div class="col-md-6"><label class="form-label fw-bold">Precio antes (opcional)</label><input type="number" class="form-control" id="p-old-precio" min="0"/></div>
+          <div class="col-md-6"><label class="form-label fw-bold">Descuento % (opcional)</label><input type="number" class="form-control" id="p-descuento" min="0" max="100" value="0"/></div>
           <div class="col-md-6"><label class="form-label fw-bold">Stock inicial *</label><input type="number" class="form-control" id="p-stock" min="0" value="0"/></div>
           <div class="col-12"><label class="form-label fw-bold">Descripción</label><textarea class="form-control" id="p-desc" rows="2"></textarea></div>
+          <div class="col-12"><label class="form-label fw-bold">Imagen *</label><input type="file" class="form-control" id="p-foto"/></div>
+          <div class="col-12"><label class="form-label fw-bold">Estado *</label>
+            <select class="form-select" id="p-activo">
+              <option value="1">Activo</option>
+              <option value="0">Inactivo</option>
+            </select>
+          </div>
         </div>
       </div>
       <div class="modal-footer border-0">
         <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button class="btn text-white fw-bold" style="background:var(--blue);border-radius:8px;" onclick="saveProduct()">Guardar</button>
+        <button class="btn text-white fw-bold" style="background:var(--color-primario);border-radius:8px;" onclick="saveProduct()">Guardar</button>
       </div>
     </div>
   </div>
@@ -248,7 +331,7 @@
 <div class="modal fade" id="promoModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0" style="border-radius:16px;">
-      <div class="modal-header border-0"><h5 class="modal-title fw-800">Nueva Promoción</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header border-0"><h5 class="modal-title fw-800" id="promoModalTitle">Nueva Promoción</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
         <div class="mb-3"><label class="form-label fw-bold">Código *</label><input type="text" class="form-control" id="promo-code" placeholder="Ej: VERANO20"/></div>
         <div class="mb-3"><label class="form-label fw-bold">Descripción *</label><input type="text" class="form-control" id="promo-desc" placeholder="Descripción de la promoción"/></div>
@@ -257,10 +340,19 @@
           <div class="col-6"><label class="form-label fw-bold">Válido hasta *</label><input type="date" class="form-control" id="promo-date"/></div>
         </div>
         <div class="mb-3"><label class="form-label fw-bold">Límite de usos</label><input type="number" class="form-control" id="promo-uses" value="100" min="1"/></div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Imagen del carrusel</label>
+          <input type="file" class="form-control" id="promo-imagen" accept="image/jpeg,image/png,image/webp"/>
+          <small class="text-muted">Sube JPG, PNG o WEBP (máximo 5 MB). La imagen se guarda en MySQL y aparece en el carrusel mientras la oferta esté activa y vigente.</small>
+          <div class="mt-2 d-none" id="promo-imagen-actual">
+            <img id="promo-imagen-preview" src="" alt="Imagen actual de la oferta" style="max-height:110px;max-width:100%;object-fit:contain;border-radius:8px;border:1px solid var(--color-borde);" />
+            <small class="text-muted d-block mt-1">Si seleccionas otro archivo, reemplazará esta imagen.</small>
+          </div>
+        </div>
       </div>
       <div class="modal-footer border-0">
         <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button class="btn text-white fw-bold" style="background:var(--blue);border-radius:8px;" onclick="savePromo()">Guardar</button>
+        <button class="btn text-white fw-bold" style="background:var(--color-primario);border-radius:8px;" onclick="savePromo()">Guardar</button>
       </div>
     </div>
   </div>
@@ -271,7 +363,7 @@
   <div class="modal-dialog modal-dialog-centered modal-sm">
     <div class="modal-content border-0" style="border-radius:16px;">
       <div class="modal-body text-center py-4">
-        <i class="bi bi-exclamation-triangle-fill" style="font-size:2.5rem;color:#f59e0b;"></i>
+        <i class="bi bi-exclamation-triangle-fill" style="font-size:2.5rem;color:var(--color-acento);"></i>
         <h6 class="fw-800 mt-3 mb-2">¿Eliminar este registro?</h6>
         <p class="text-muted small mb-4" id="deleteMsg">Esta acción no se puede deshacer.</p>
         <div class="d-flex gap-2">
@@ -283,16 +375,33 @@
   </div>
 </div>
 
+<!-- VER MENSAJE DE CONTACTO -->
+<div class="modal fade" id="mensajeModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0" style="border-radius:16px;">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-800" id="mensajeModalTitle">Mensaje de contacto</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-0" id="mensajeModalBody"></div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button class="btn text-white fw-bold" style="background:var(--color-primario);" id="mensajeMarcarBtn" onclick="marcarMensajeLeido()">Marcar como leído</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- LOGOUT CONFIRM -->
 <div class="modal fade" id="logoutModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered modal-sm">
     <div class="modal-content border-0" style="border-radius:16px;">
       <div class="modal-body text-center py-4">
-        <i class="bi bi-box-arrow-right" style="font-size:2.5rem;color:var(--blue);"></i>
+        <i class="bi bi-box-arrow-right" style="font-size:2.5rem;color:var(--color-primario);"></i>
         <h6 class="fw-800 mt-3 mb-4">¿Cerrar sesión?</h6>
         <div class="d-flex gap-2">
           <button class="btn btn-outline-secondary flex-grow-1" data-bs-dismiss="modal">Cancelar</button>
-          <button class="btn flex-grow-1 text-white fw-bold" style="background:var(--blue);" onclick="confirmLogout()">Salir</button>
+          <button class="btn flex-grow-1 text-white fw-bold" style="background:var(--color-primario);" onclick="confirmLogout()">Salir</button>
         </div>
       </div>
     </div>
