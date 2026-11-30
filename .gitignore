@@ -1,5 +1,65 @@
+# ============================================================
+#  Dependencias y compilados
+# ============================================================
 node_modules/
+**/node_modules/
 dist/
+**/dist/
+build/
+.vite/
+
+# ============================================================
+#  Configuración privada (un solo archivo: backend/.env)
+# ============================================================
 .env
+.env.*
+*.pem
+*.key
+*.crt
+
+# ============================================================
+#  Logs
+# ============================================================
+logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ============================================================
+#  Editor y sistema operativo
+# ============================================================
 .vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+#  Pruebas y scripts temporales locales
+# ============================================================
+tmp/
+**/tmp/
+coverage/
+backend/test_*.js
+backend/count-users.js
+backend/tmp-token.js
+*.bak
+*.orig
+*.local
+
+# ============================================================
+#  Archivos subidos por usuarios (no son código)
+#  Los directorios se crean automáticamente al arrancar.
+# ============================================================
+backend/uploads/*
+!backend/uploads/perfiles/
+!backend/uploads/promociones/
+backend/uploads/perfiles/*
+!backend/uploads/perfiles/.gitkeep
+backend/uploads/promociones/*
+!backend/uploads/promociones/.gitkeep
