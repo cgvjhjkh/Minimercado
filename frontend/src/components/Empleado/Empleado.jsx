@@ -1,15 +1,11 @@
 import { useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import { usePageScript } from '../../hooks/usePageScript';
-import { usePortalNode } from '../../hooks/usePortalNode';
-import CampanitaNotificaciones from '../Notificaciones/CampanitaNotificaciones';
 import html from './Empleado.html?raw';
 import script from './Empleado.script.js?raw';
 import './Empleado.css';
 
+// INICIO FN: Empleado
 export default function Empleado() {
-  const campanitaNode = usePortalNode('campanita-root');
-
   useEffect(() => {
     document.title = "MiMini – Empleado";
   }, []);
@@ -18,12 +14,7 @@ export default function Empleado() {
   usePageScript(script, "Empleado");
 
   return (
-    <>
-      <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />
-      {campanitaNode && createPortal(
-        <CampanitaNotificaciones rol="empleado" />,
-        campanitaNode
-      )}
-    </>
+    <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />
   );
 }
+// FIN FN: Empleado

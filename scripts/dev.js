@@ -11,6 +11,7 @@ const procesos = [
   { nombre: 'frontend', color: '\x1b[35m', args: ['--prefix', 'frontend', 'run', 'dev'] }
 ];
 
+// INICIO FN: hijos
 const hijos = procesos.map(({ nombre, color, args }) => {
   const hijo = spawn(npm, args, { cwd: raiz, shell: process.platform === 'win32' });
 
@@ -29,13 +30,16 @@ const hijos = procesos.map(({ nombre, color, args }) => {
 
   return hijo;
 });
+// FIN FN: hijos
 
+// INICIO FN: detener
 const detener = () => {
   hijos.forEach((hijo) => {
     if (!hijo.killed) hijo.kill();
   });
   process.exit(0);
 };
+// FIN FN: detener
 
 process.on('SIGINT', detener);
 process.on('SIGTERM', detener);

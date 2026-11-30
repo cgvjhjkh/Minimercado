@@ -1,6 +1,7 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <!-- SIDEBAR -->
+<!-- INICIO SECCION: sidebar responsive-sidebar -->
 <nav class="sidebar responsive-sidebar">
   <div class="brand">
     <div class="d-flex align-items-center gap-2 mb-1">
@@ -25,6 +26,7 @@
     <a class="nav-link" onclick="handleLogout()"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
   </div>
 </nav><!-- HAMBURGER TOGGLE (solo en móviles) -->
+<!-- FIN SECCION: sidebar responsive-sidebar -->
 <div class="hamburger d-md-none" onclick="toggleSidebar('admin')">
   <span></span><span></span><span></span>
 </div>
@@ -56,7 +58,7 @@
           </a>
         </div>
         <div class="col-6 col-md">
-          <a class="stat-card text-decoration-none" href="/administrador?tab=pedidos" data-nav>
+          <a class="stat-card text-decoration-none" href="/administrador?tab=pedidos&filtro=entregados" data-nav>
             <div class="icon-wrap" style="background:var(--color-verde-suave);color:var(--color-primario);"><i class="bi bi-bag-check"></i></div>
             <div class="label">Pedidos Completados</div>
             <div class="value" id="pedidosCompletadosValue">0</div>
@@ -112,6 +114,7 @@
     </div>
 
     <!-- USUARIOS -->
+    <!-- INICIO SECCION: section-usuarios -->
     <div class="tab-section" id="section-usuarios">
       <div class="d-flex align-items-center justify-content-between mb-3">
         <h5 class="section-title mb-0">Gestión de Usuarios</h5>
@@ -131,8 +134,10 @@
         <div class="table-responsive"><table class="table"><thead><tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="usersTable"></tbody></table></div>
       </div>
     </div>
+    <!-- FIN SECCION: section-usuarios -->
 
     <!-- PRODUCTOS -->
+    <!-- INICIO SECCION: section-productos -->
     <div class="tab-section" id="section-productos">
       <div class="d-flex align-items-center justify-content-between mb-3">
         <h5 class="section-title mb-0">Gestión de Productos</h5>
@@ -159,12 +164,14 @@
         <div class="table-responsive"><table class="table"><thead><tr><th>ID</th><th>Imagen</th><th>Nombre</th><th>Categoría</th><th>Stock</th><th>Precio</th><th>Descuento</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="productsTable"></tbody></table></div>
       </div>
     </div>
+    <!-- FIN SECCION: section-productos -->
 
     <!-- PEDIDOS -->
+    <!-- INICIO SECCION: section-pedidos -->
     <div class="tab-section" id="section-pedidos">
       <div class="d-flex align-items-center justify-content-between mb-3">
         <h5 class="section-title mb-0">Gestión de Pedidos</h5>
-        <select class="form-select form-select-sm" style="width:160px;" id="pedidoFilter" onchange="renderPedidos()">
+        <select class="form-select form-select-sm" style="width:160px;" id="pedidoFilter" onchange="cambiarFiltroPedidos()">
           <option value="">Todos</option><option>Recibido</option><option>En Preparación</option><option>En Camino</option><option>Entregado</option><option>Cancelado</option>
         </select>
       </div>
@@ -172,8 +179,10 @@
         <div class="table-responsive"><table class="table"><thead><tr><th>ID</th><th>Cliente</th><th>Dirección</th><th>Items</th><th>Valor</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="pedidosTable"></tbody></table></div>
       </div>
     </div>
+    <!-- FIN SECCION: section-pedidos -->
 
     <!-- ASIGNACION -->
+    <!-- INICIO SECCION: section-asignacion -->
     <div class="tab-section" id="section-asignacion">
       <h5 class="section-title mb-3">Asignación de Pedidos a Repartidores</h5>
       <div class="table-card">
@@ -181,8 +190,10 @@
         <div class="table-responsive"><table class="table"><thead><tr><th>ID Pedido</th><th>Cliente</th><th>Dirección</th><th>Valor</th><th>Asignar Repartidor</th><th>Acción</th></tr></thead><tbody id="asignTable"></tbody></table></div>
       </div>
     </div>
+    <!-- FIN SECCION: section-asignacion -->
 
     <!-- PROMOCIONES -->
+    <!-- INICIO SECCION: section-promociones -->
     <div class="tab-section" id="section-promociones">
       <div class="d-flex align-items-center justify-content-between mb-3">
         <h5 class="section-title mb-0">Gestión de Promociones</h5>
@@ -192,8 +203,10 @@
         <div class="table-responsive"><table class="table"><thead><tr><th>Imagen</th><th>Código</th><th>Descripción</th><th>Descuento</th><th>Válido hasta</th><th>Usos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="promosTable"></tbody></table></div>
       </div>
     </div>
+    <!-- FIN SECCION: section-promociones -->
 
     <!-- MENSAJES DE CONTACTO -->
+    <!-- INICIO SECCION: section-mensajes -->
     <div class="tab-section" id="section-mensajes">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <h5 class="section-title mb-0">Mensajes de contacto</h5>
@@ -215,8 +228,10 @@
         </div>
       </div>
     </div>
+    <!-- FIN SECCION: section-mensajes -->
 
     <!-- REPORTES -->
+    <!-- INICIO SECCION: section-reportes -->
     <div class="tab-section" id="section-reportes">
       <h5 class="section-title mb-4">Reportes y Estadísticas</h5>
       <div class="row g-4">
@@ -232,6 +247,7 @@
         </div></div>
       </div>
     </div>
+    <!-- FIN SECCION: section-reportes -->
 
   </div>
 </div>

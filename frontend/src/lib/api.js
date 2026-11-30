@@ -1,29 +1,10 @@
-<<<<<<< HEAD
-// Base URL de la API
-export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-
-// Helper para hacer fetch con manejo de errores
-const fetchApi = async (endpoint, options = {}) => {
-  const url = `${API_BASE}${endpoint}`;
-  const token = localStorage.getItem('token');
-  const headers = {
-    'Content-Type': options.headers?.['Content-Type'] || 'application/json',
-  };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
-  const config = {
-    method: options.method || 'GET',
-    headers,
-    body: options.body ? (options.body instanceof FormData ? options.body : JSON.stringify(options.body)) : undefined,
-=======
 import { getToken, setToken, removeToken, getUser, setUser, removeUser } from './auth-token';
 
 // Base URL de la API
 export const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 // Crear headers con token de autenticaciòn
+// INICIO FN: getAuthHeaders
 const getAuthHeaders = () => {
   const token = getToken();
   const headers = { 'Content-Type': 'application/json' };
@@ -32,8 +13,10 @@ const getAuthHeaders = () => {
   }
   return headers;
 };
+// FIN FN: getAuthHeaders
 
 // Helper para hacer fetch con manejo de errores
+// INICIO FN: fetchApi
 const fetchApi = async (endpoint, options = {}) => {
   const url = `${API_BASE}/api${endpoint}`;
   const headers = getAuthHeaders();
@@ -42,24 +25,11 @@ const fetchApi = async (endpoint, options = {}) => {
     method: options.method || 'GET',
     headers,
     body: options.body ? JSON.stringify(options.body) : undefined,
->>>>>>> jeison
     ...options,
   };
 
   try {
     const response = await fetch(url, config);
-<<<<<<< HEAD
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || `Error ${response.status}`);
-    }
-
-    return { success: true, data };
-  } catch (error) {
-    console.error(`API Error [${endpoint}]:`, error);
-    return { success: false, error: error.message || 'Error de conexión' };
-=======
     
     // Intentar parsear JSON
     const data = await response.json().catch(() => ({}));
@@ -72,24 +42,13 @@ const fetchApi = async (endpoint, options = {}) => {
   } catch (error) {
     console.error(`API Error [${endpoint}]:`, error);
     return { success: false, error: error.message || 'Error de conexiòn' };
->>>>>>> jeison
   }
 };
+// FIN FN: fetchApi
 
-// ===== AUTH ENDPOINTS =====
+// INICIO BLOQUE: AUTH ENDPOINTS
 
 export const auth = {
-<<<<<<< HEAD
-  // Login de usuario (usado desde la página de inicio)
-  login: async (credentials) => {
-    const result = await fetchApi('/api/auth/login', {
-      method: 'POST',
-      body: credentials,
-    });
-    if (result.success && result.data.usuario) {
-      localStorage.setItem('token', result.data.token || '');
-      localStorage.setItem('usuario', JSON.stringify(result.data.usuario));
-=======
   // Registro de nuevo usuario
   register: async (userData) => {
     const result = await fetchApi('/auth/register', {
@@ -112,45 +71,21 @@ export const auth = {
     if (result.success && result.data.token) {
       setToken(result.data.token);
       setUser(result.data.usuario);
->>>>>>> jeison
     }
     return result;
   },
 
   // Obtener usuario actual
   me: async () => {
-<<<<<<< HEAD
-    const result = await fetchApi('/api/auth/me');
-    if (result.success && result.data.usuario) {
-      // No setUser aquí porque usa window.usuarioActual en la copia prueba
-=======
     const result = await fetchApi('/auth/me');
     if (result.success && result.data.usuario) {
       setUser(result.data.usuario);
->>>>>>> jeison
     }
     return result;
   },
 
   // Logout
   logout: async () => {
-<<<<<<< HEAD
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuario');
-    window.location.href = '/';
-  },
-};
-
-// ===== PERFIL ENDPOINT =====
-
-export const actualizarPerfil = async (formData) => {
-  const response = await fetch(`${API_BASE}/api/auth/perfil`, {
-    method: 'PUT',
-    headers: {
-      Authorization: localStorage.getItem('token') ? `Bearer ${localStorage.getItem('token')}` : {},
-      // No fijar Content-Type: el navegador agrega el boundary de multipart
-    },
-=======
     removeToken();
     removeUser();
     const result = await fetchApi('/auth/logout', { method: 'POST' });
@@ -175,17 +110,18 @@ export const actualizarPerfil = async (formData) => {
   },
 };
 
-// ===== PERFIL =====
+// FIN BLOQUE: AUTH ENDPOINTS
+// INICIO BLOQUE: PERFIL
 
 // Actualiza el perfil del usuario autenticado. Acepta FormData para incluir la foto.
 // No se debe fijar Content-Type: el navegador agrega el boundary de multipart.
+// INICIO FN: actualizarPerfil
 export const actualizarPerfil = async (formData) => {
   const token = getToken();
 
   const response = await fetch(`${API_BASE}/api/auth/perfil`, {
     method: 'PUT',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
->>>>>>> jeison
     body: formData,
   });
 
@@ -195,30 +131,21 @@ export const actualizarPerfil = async (formData) => {
     throw new Error(data.error || `Error ${response.status}`);
   }
 
-<<<<<<< HEAD
-  if (data.usuario) {
-    // Actualizar localStorage y el global window.usuarioActual
-    localStorage.setItem('usuario', JSON.stringify(data.usuario));
-    window.usuarioActual = data.usuario;
-    // Dispatch event para que PerfilMenu y otros componentes se enteren
-=======
   // El correo viaja en el JWT: guardamos el token renovado por el backend.
   if (data.token) setToken(data.token);
   if (data.usuario) {
     setUser(data.usuario);
->>>>>>> jeison
     window.dispatchEvent(
       new CustomEvent('perfil:actualizado', { detail: data.usuario })
     );
   }
 
   return data;
-<<<<<<< HEAD
 };
-=======
-};
+// FIN FN: actualizarPerfil
 
 // Cambia la contraseña del usuario autenticado (con contraseña actual).
+// INICIO FN: cambiarContrasena
 export const cambiarContrasena = async ({ contrasena_actual, nueva_contrasena }) => {
   const token = getToken();
 
@@ -246,8 +173,10 @@ export const cambiarContrasena = async ({ contrasena_actual, nueva_contrasena })
 
   return data;
 };
+// FIN FN: cambiarContrasena
 
-// ===== PRODUCT ENDPOINTS =====
+// FIN BLOQUE: PERFIL
+// INICIO BLOQUE: PRODUCT ENDPOINTS
 
 export const products = {
   // Buscar productos por nombre o marca
@@ -282,7 +211,8 @@ export const products = {
   },
 };
 
-// ===== CARRITO ENDPOINTS =====
+// FIN BLOQUE: PRODUCT ENDPOINTS
+// INICIO BLOQUE: CARRITO ENDPOINTS
 
 export const cart = {
   // Agregar producto al carrito
@@ -324,7 +254,8 @@ export const cart = {
   },
 };
 
-// ===== PEDIDOS ENDPOINTS =====
+// FIN BLOQUE: CARRITO ENDPOINTS
+// INICIO BLOQUE: PEDIDOS ENDPOINTS
 
 export const orders = {
   // Historial de pedidos del cliente
@@ -360,7 +291,8 @@ export const orders = {
   },
 };
 
-// ===== CLIENTE ENDPOINTS =====
+// FIN BLOQUE: PEDIDOS ENDPOINTS
+// INICIO BLOQUE: CLIENTE ENDPOINTS
 
 export const cliente = {
   // Direcciones de entrega
@@ -423,7 +355,14 @@ export const cliente = {
 };
 
 // Exportaciones directas para compatibilidad con App.jsx
+// INICIO FN: leerSesion
 export const leerSesion = () => getUser();
+// FIN FN: leerSesion
+// INICIO FN: guardarSesion
 export const guardarSesion = (usuario, token) => { setToken(token); setUser(usuario); };
+// FIN FN: guardarSesion
+// INICIO FN: cerrarSesion
 export const cerrarSesion = () => { removeToken(); removeUser(); };
->>>>>>> jeison
+// FIN FN: cerrarSesion
+
+// FIN BLOQUE: CLIENTE ENDPOINTS

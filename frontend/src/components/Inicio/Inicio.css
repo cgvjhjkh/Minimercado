@@ -1,145 +1,3 @@
-<<<<<<< HEAD
-    /* Estilos personalizados esenciales que Bootstrap no cubre directamente */
-    :root {
-      --bg: #f7f5f0;
-      --ink: #1a1a18;
-      --muted: #6b6b62;
-      --border: #e0ddd5;
-    }
-
-    body {
-      font-family: 'DM Sans', sans-serif;
-      /* background-color: var(--bg); */
-      color: var(--ink);
-      background-image: url(/img/fondo.png);
-      background-repeat: no-repeat;
-      background-size: cover;
-      background-attachment: fixed;
-      background-position: center;
-      height: 100vh;
-      margin:0 ;
-
-    }
-
-    h1, .font-serif {
-      font-family: 'Fraunces', serif;
-    }
-
-    /* Ajustes finos para el buscador de la barra de navegación */
-    .search-wrap .search-icon {
-      position: absolute;
-      left: 1rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      pointer-events: none;
-    }
-    .search-wrap input {
-      padding-left: 2.75rem;
-      background-color: var(--bg);
-      border-color: var(--border);
-    }
-    .search-wrap input:focus {
-      background-color: #fff;
-      border-color: var(--ink);
-      box-shadow: none;
-    }
-
-    /* Efectos hover en componentes */
-    .cat-circle {
-      width: 80px;
-      height: 80px;
-      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-      border: 1.5px solid var(--border) !important;
-    }
-    .cat-item:hover .cat-circle {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-      border-color: var(--ink) !important;
-    }
-
-    .product-card {
-      transition: transform 0.2s, box-shadow 0.2s;
-      border: 1.5px solid var(--border) !important;
-    }
-    .product-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 28px rgba(0,0,0,0.08);
-    }
-
-    /* Botón personalizado estilo "Ink" */
-    .btn-ink {
-      background-color: var(--ink);
-      color: #fff;
-      border: none;
-      transition: background-color 0.2s, transform 0.15s;
-    }
-    .btn-ink:hover {
-      background-color: #333330;
-      color: #fff;
-      transform: translateY(-1px);
-    }
-
-    .btn-outline-ink {
-      border: 1.5px solid var(--border);
-      color: var(--ink);
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-    .btn-outline-ink:hover {
-      background-color: var(--ink);
-      border-color: var(--ink);
-      color: #fff;
-    }
-
-    /* Badges flotantes sobre la imagen del producto */
-    .discount-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      z-index: 2;
-    }
-
-    /* Banner Hero con patrón de fondo */
-    .hero-banner {
-      border: 1.5px solid var(--border) !important;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-banner::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        -45deg,
-        transparent,
-        transparent 28px,
-        rgba(0,0,0,0.015) 28px,
-        rgba(0,0,0,0.015) 29px
-      );
-      pointer-events: none;
-    }
-
-    /* Iconos Redes Sociales */
-    .social-icon {
-      width: 36px;
-      height: 36px;
-      border: 1.5px solid var(--border);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--ink);
-      text-decoration: none;
-      border-radius: 8px;
-      transition: all 0.15s;
-    }
-    .social-icon:hover {
-      background-color: var(--ink);
-      border-color: var(--ink);
-      color: #fff;
-    }
-  
-=======
 /* Paleta oficial y variables compartidas definidas en theme.css */
 
 /* Estilos personalizados esenciales que Bootstrap no cubre directamente */
@@ -269,25 +127,38 @@ h1, .font-serif {
 
 /* Barra de filtros del catálogo */
 .catalogo-filtros {
-  padding: 0.85rem;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.6rem;
+  overflow: hidden;
   background-color: var(--color-blanco);
   border: 1.5px solid var(--color-borde);
   border-radius: var(--radius);
   box-shadow: var(--sombra);
 }
 .catalogo-filtros .search-wrap {
-  flex: 1 1 260px;
-  min-width: 200px;
+  flex: 1.4 1 0;
+  min-width: 0;
   width: auto;
 }
+.catalogo-filtros .search-wrap input {
+  height: 34px;
+  font-size: 0.85rem;
+}
 .catalogo-select {
-  width: auto;
-  min-width: 170px;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 34px;
+  padding: 0.2rem 1.8rem 0.2rem 0.55rem;
   border-color: var(--color-borde);
   border-radius: var(--radius-sm);
   background-color: var(--color-fondo);
   color: var(--color-negro);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
 }
 .catalogo-select:focus {
   border-color: var(--color-primario);
@@ -297,14 +168,24 @@ h1, .font-serif {
 }
 .catalogo-switch {
   display: flex;
+  flex: 0.7 1 0;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 38px;
-  padding: 0 0.25rem;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 0.15rem;
+  overflow: hidden;
   white-space: nowrap;
   cursor: pointer;
 }
+.catalogo-switch .form-check-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.82rem;
+}
 .catalogo-switch .form-check-input {
+  flex: 0 0 auto;
   margin-left: 0;
   cursor: pointer;
   border-color: var(--color-borde);
@@ -316,6 +197,16 @@ h1, .font-serif {
 .catalogo-switch .form-check-input:focus {
   border-color: var(--color-primario);
   box-shadow: 0 0 0 0.2rem rgba(46, 125, 50, 0.15);
+}
+.catalogo-filtros #limpiarFiltros {
+  flex: 0.6 1 0;
+  min-width: 0;
+  height: 34px;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .search-wrap .search-icon {
@@ -435,6 +326,11 @@ h1, .font-serif {
 }
 
 /* Banner Hero con patrón de fondo */
+.hero-seccion {
+  width: 100%;
+  padding-inline: 1rem;
+}
+
 .hero-banner {
   /* Carrusel centrado; la imagen sigue ocupando todo su contenedor */
   max-width: 680px;
@@ -459,6 +355,7 @@ h1, .font-serif {
   pointer-events: none;
 }
 
+/* INICIO BLOQUE: Carrusel de ofertas */
 /* ---------- Carrusel de ofertas ---------- */
 .carousel-ofertas {
   border: 2.5px solid var(--color-borde) !important;
@@ -467,8 +364,8 @@ h1, .font-serif {
   overflow: hidden;
 }
 
-/* El alto del slide se ajusta al de la imagen: la imagen ocupa todo el
-   contenedor, se ve completa y no quedan franjas blancas a los lados. */
+/* En móvil el alto del slide sigue al de la imagen; en computador se fija
+   más abajo para que la imagen se vea completa y centrada. */
 .carousel-ofertas .carousel-item {
   height: auto;
   background-color: var(--color-blanco);
@@ -481,6 +378,63 @@ h1, .font-serif {
   max-height: none;
   object-fit: contain;
   object-position: center;
+}
+
+.ofertas-vacias,
+.oferta-sin-imagen {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--color-negro);
+}
+
+.ofertas-vacias { font-weight: 600; }
+
+.oferta-sin-imagen .titulo-oferta {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.oferta-sin-imagen .descripcion-oferta { font-size: 1rem; }
+
+/* En computador el carrusel se acorta a los lados y mantiene una altura
+   amplia pero controlada: la imagen se ve completa y centrada. */
+@media (min-width: 992px) {
+  .hero-seccion {
+    padding-inline: clamp(1rem, 2vw, 2rem);
+  }
+
+  .hero-banner {
+    width: 88%;
+    max-width: 1200px;
+    margin-inline: auto;
+    border-radius: var(--radius);
+  }
+
+  .carousel-ofertas {
+    border-radius: var(--radius);
+  }
+
+  .carousel-ofertas .carousel-item {
+    height: clamp(320px, 34vw, 560px);
+  }
+
+  .imagen-oferta {
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ofertas-vacias,
+  .oferta-sin-imagen {
+    height: 100%;
+    min-height: 0;
+  }
 }
 
 .carousel-ver-ofertas {
@@ -673,15 +627,13 @@ h1, .font-serif {
 /* Responsive: tablet y móvil */
 @media (max-width: 991px) {
   .search-wrap input {
-    font-size: 0.95rem;
+    font-size: 0.85rem;
   }
   .catalogo-filtros .search-wrap {
-    flex: 1 1 100%;
-    min-width: 0;
+    flex: 1.3 1 0;
   }
   .catalogo-select {
-    flex: 1 1 45%;
-    min-width: 0;
+    font-size: 0.78rem;
   }
   .cat-circle {
     width: 68px;
@@ -691,14 +643,45 @@ h1, .font-serif {
 
 @media (max-width: 600px) {
   .catalogo-filtros {
-    padding: 0.75rem;
-    gap: 0.6rem;
+    padding: 0.4rem 0.45rem;
+    gap: 0.3rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
   }
-  .catalogo-select,
-  .catalogo-switch,
+  .catalogo-filtros .search-wrap {
+    flex: 1.25 1 90px;
+    min-width: 90px !important;
+  }
+  .catalogo-filtros .search-wrap input {
+    padding-left: 2.2rem;
+    font-size: 0.78rem;
+  }
+  .catalogo-filtros .search-icon {
+    left: 0.7rem;
+    width: 14px;
+    height: 14px;
+  }
+  .catalogo-select {
+    flex: 1 1 80px;
+    min-width: 80px !important;
+    padding: 0.2rem 1.4rem 0.2rem 0.35rem;
+    font-size: 0.74rem;
+  }
+  .catalogo-switch {
+    flex: 0 0 30px;
+    gap: 0;
+  }
+  .catalogo-switch .form-check-label {
+    display: none;
+  }
+  .catalogo-switch .form-check-input {
+    margin-right: 0;
+  }
   .catalogo-filtros #limpiarFiltros {
-    flex: 1 1 100%;
-    width: 100%;
+    flex: 0 0 42px;
+    padding: 0.2rem 0.25rem;
+    font-size: 0.74rem;
   }
   .logo-minimercado {
     height: 36px;
@@ -724,6 +707,8 @@ h1, .font-serif {
   }
 }
 
+/* FIN BLOQUE: Carrusel de ofertas */
+/* INICIO BLOQUE: SOBRE NOSOTROS Y CONTACTO */
 /* ===== SOBRE NOSOTROS Y CONTACTO ===== */
 .seccion-inicio {
   margin-top: clamp(3rem, 6vw, 6rem);
@@ -914,4 +899,5 @@ h1, .font-serif {
     width: 100%;
   }
 }
->>>>>>> jeison
+
+/* FIN BLOQUE: SOBRE NOSOTROS Y CONTACTO */

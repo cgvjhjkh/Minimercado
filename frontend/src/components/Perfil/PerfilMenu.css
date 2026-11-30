@@ -1,25 +1,16 @@
-<<<<<<< HEAD
-=======
+/* INICIO BLOQUE: PerfilMenu */
 /* Paleta oficial y variables compartidas definidas en theme.css */
 
->>>>>>> jeison
 .perfil-dropdown {
   position: fixed;
   top: 60px;
   right: 24px;
   width: 280px;
-<<<<<<< HEAD
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, .16);
-=======
   background: var(--color-blanco);
   border: 1px solid var(--color-borde);
   border-radius: var(--radius);
   box-shadow: 0 16px 40px rgba(0,0,0,.16);
   color: var(--color-negro);
->>>>>>> jeison
   z-index: 2000;
   overflow: hidden;
 }
@@ -29,11 +20,7 @@
   align-items: center;
   gap: 10px;
   padding: 14px;
-<<<<<<< HEAD
-  border-bottom: 1px solid #f1f5f9;
-=======
   border-bottom: 1px solid var(--color-borde);
->>>>>>> jeison
 }
 
 .perfil-dropdown-datos {
@@ -48,17 +35,12 @@
   white-space: nowrap;
 }
 
-<<<<<<< HEAD
-.perfil-dropdown-datos small {
-  color: #64748b;
-=======
 .perfil-dropdown-datos strong {
   color: var(--color-negro);
 }
 
 .perfil-dropdown-datos small {
   color: var(--color-texto-suave);
->>>>>>> jeison
   font-size: .75rem;
 }
 
@@ -68,16 +50,6 @@
   gap: 10px;
   width: 100%;
   border: 0;
-<<<<<<< HEAD
-  background: #fff;
-  padding: 12px 14px;
-  text-align: left;
-  font-size: .88rem;
-}
-
-.perfil-item:hover {
-  background: #f8fafc;
-=======
   background: var(--color-blanco);
   color: var(--color-negro);
   padding: 12px 14px;
@@ -89,20 +61,14 @@
 .perfil-item:hover {
   background: var(--color-fondo);
   color: var(--color-primario);
->>>>>>> jeison
 }
 
 .perfil-avatar {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-<<<<<<< HEAD
-  background: #2563eb;
-  color: #fff;
-=======
   background: var(--color-primario);
   color: var(--color-blanco);
->>>>>>> jeison
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,15 +87,6 @@
   height: 42px;
   border: 0;
   border-radius: 50%;
-<<<<<<< HEAD
-  background-color: #2563eb;
-  color: #fff;
-  font-weight: 800;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, .2);
-  background-size: cover;
-  background-position: center;
-  cursor: pointer;
-=======
   background-color: var(--color-primario);
   color: var(--color-blanco);
   font-weight: 800;
@@ -143,7 +100,6 @@
 .perfil-trigger-flotante:hover {
   box-shadow: 0 8px 24px rgba(0,0,0,.2);
   transform: translateY(-1px);
->>>>>>> jeison
 }
 
 .perfil-avatar-lg {
@@ -153,22 +109,14 @@
 }
 
 .perfil-ayuda {
-<<<<<<< HEAD
-  color: #64748b;
-=======
   color: var(--color-texto-suave);
->>>>>>> jeison
   font-size: .75rem;
 }
 
 .perfil-modal-backdrop {
   position: fixed;
   inset: 0;
-<<<<<<< HEAD
-  background: rgba(15, 23, 42, .45);
-=======
   background: rgba(0,0,0,.45);
->>>>>>> jeison
   display: flex;
   align-items: center;
   justify-content: center;
@@ -177,23 +125,15 @@
 }
 
 .perfil-modal {
-<<<<<<< HEAD
-  background: #fff;
-  border-radius: 16px;
-=======
   background: var(--color-blanco);
   border-radius: var(--radius);
   color: var(--color-negro);
->>>>>>> jeison
   width: 100%;
   max-width: 480px;
   padding: 20px;
   max-height: 90vh;
   overflow: auto;
-<<<<<<< HEAD
-=======
   box-shadow: 0 20px 50px rgba(0,0,0,.16);
->>>>>>> jeison
 }
 
 .perfil-modal-head {
@@ -205,19 +145,12 @@
 
 .perfil-modal-head h5 {
   margin: 0;
-<<<<<<< HEAD
-=======
   color: var(--color-negro);
->>>>>>> jeison
 }
 
 .perfil-modal-head button {
   border: 0;
   background: none;
-<<<<<<< HEAD
-  font-size: 1.5rem;
-  line-height: 1;
-=======
   color: var(--color-texto-suave);
   font-size: 1.5rem;
   line-height: 1;
@@ -227,7 +160,6 @@
 
 .perfil-modal-head button:hover {
   color: var(--color-primario);
->>>>>>> jeison
 }
 
 .perfil-foto-row {
@@ -236,8 +168,6 @@
   gap: 14px;
   margin-bottom: 14px;
 }
-<<<<<<< HEAD
-=======
 
 /* Responsive: tablet y móvil */
 @media (max-width: 900px) {
@@ -255,4 +185,5 @@
     padding: 16px;
   }
 }
->>>>>>> jeison
+
+/* FIN BLOQUE: PerfilMenu */

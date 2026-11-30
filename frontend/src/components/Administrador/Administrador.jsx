@@ -5,6 +5,7 @@ import html from './Administrador.html?raw';
 import script from './Administrador.script.js?raw';
 import './Administrador.css';
 
+// INICIO FN: Administrador
 export default function Administrador() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -55,3 +56,4 @@ export default function Administrador() {
 
   return <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
+// FIN FN: Administrador

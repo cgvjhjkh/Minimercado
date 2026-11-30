@@ -1,3 +1,4 @@
+/* INICIO BLOQUE: CampanitaNotificaciones */
 .campanita {
   position: relative;
   display: inline-flex;
@@ -169,3 +170,5 @@
   border-radius: 50%;
   background: #3b82f6;
 }
+
+/* FIN BLOQUE: CampanitaNotificaciones */

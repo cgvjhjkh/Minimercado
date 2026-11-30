@@ -5,6 +5,7 @@ import { PAGINA_POR_ROL } from '../../lib/auth';
 
 // El backend redirige aquí después de Google OAuth con el JWT en la URL.
 // Solo guarda la sesión y envía al usuario a su pantalla según el rol.
+// INICIO FN: GoogleRetorno
 export default function GoogleRetorno() {
   const navigate = useNavigate();
   const [mensaje, setMensaje] = useState('Iniciando sesión con Google…');
@@ -51,3 +52,4 @@ export default function GoogleRetorno() {
     </main>
   );
 }
+// FIN FN: GoogleRetorno

@@ -7,6 +7,7 @@ const RAW_BASE = (
 ).replace(/\/$/, '');
 const API = `${RAW_BASE}/api`;
 
+// INICIO FN: leerUsuario
 function leerUsuario() {
   try {
     return JSON.parse(localStorage.getItem('usuario')) || null;
@@ -14,6 +15,7 @@ function leerUsuario() {
     return null;
   }
 }
+// FIN FN: leerUsuario
 
 const ESTILOS_TIPO = {
   pedido: { icono: 'bi-box-seam', color: '#193C76', fondo: '#dbeafe' },
@@ -24,6 +26,7 @@ const ESTILOS_TIPO = {
   sistema: { icono: 'bi-info-circle', color: '#475569', fondo: '#f1f5f9' }
 };
 
+// INICIO FN: fechaLegible
 function fechaLegible(valor) {
   if (!valor) return '';
   const fecha = new Date(valor);
@@ -32,7 +35,9 @@ function fechaLegible(valor) {
     day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
   });
 }
+// FIN FN: fechaLegible
 
+// INICIO FN: datosDe
 function datosDe(notificacion) {
   const datos = notificacion?.datos_adicionales;
   if (!datos) return null;
@@ -43,7 +48,9 @@ function datosDe(notificacion) {
     return null;
   }
 }
+// FIN FN: datosDe
 
+// INICIO FN: CampanitaNotificaciones
 export default function CampanitaNotificaciones({ rol }) {
   const usuario = leerUsuario();
   const idUsuario = Number(usuario?.id_usuario);
@@ -223,3 +230,4 @@ export default function CampanitaNotificaciones({ rol }) {
     </div>
   );
 }
+// FIN FN: CampanitaNotificaciones

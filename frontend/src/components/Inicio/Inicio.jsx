@@ -1,27 +1,10 @@
 import { useEffect, useRef } from 'react';
-<<<<<<< HEAD
-import { initAuthUI } from '../../lib/auth';
-import html from './Inicio.html?raw';
-import './Inicio.css';
-
-=======
 import * as bootstrap from 'bootstrap';
 import { API_BASE, leerSesion } from '../../lib/api';
 import { initAuthUI } from '../../lib/auth';
 import { getToken, setUser } from '../../lib/auth-token';
 import html from './Inicio.html?raw';
 import './Inicio.css';
-
-// Imágenes locales de respaldo: no dependen de servicios externos y mantienen
-// siempre la misma proporción dentro del carrusel.
-const IMAGENES_OFERTAS = [
-  '/img/limpieza.jpg',
-  '/img/frutas.jpg',
-  '/img/lacteos.jpg',
-  '/img/panaderia.jpg',
-  '/img/carnes.jpg',
-  '/img/bebidas.jpg',
-];
 
 const IMAGENES_CATEGORIAS = {
   Frutas: '/img/frutas.jpg',
@@ -44,6 +27,7 @@ const IMAGEN_POR_DEFECTO = '/img/frutas.jpg';
 let catalogoBD = [];
 let cargandoCatalogo = false;
 
+// INICIO FN: escaparHtml
 function escaparHtml(valor) {
   return String(valor == null ? '' : valor)
     .replace(/&/g, '&amp;')
@@ -52,18 +36,24 @@ function escaparHtml(valor) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+// FIN FN: escaparHtml
 
+// INICIO FN: formatearDescuento
 function formatearDescuento(valor) {
   const numero = Number(valor || 0);
   if (!Number.isFinite(numero)) return '0';
   return numero.toLocaleString('es-CO', { maximumFractionDigits: 0 });
 }
+// FIN FN: formatearDescuento
 
+// INICIO FN: numeroSeguro
 function numeroSeguro(valor) {
   const numero = Number(valor);
   return Number.isFinite(numero) ? numero : 0;
 }
+// FIN FN: numeroSeguro
 
+// INICIO FN: urlImagen
 function urlImagen(valor) {
   if (!valor) return IMAGEN_POR_DEFECTO;
   const texto = String(valor).trim();
@@ -71,7 +61,9 @@ function urlImagen(valor) {
   if (/^https?:\/\//i.test(texto) || texto.startsWith('/')) return texto;
   return `/img/${texto}`;
 }
+// FIN FN: urlImagen
 
+// INICIO FN: normalizarProducto
 function normalizarProducto(producto) {
   const precio = numeroSeguro(producto.precio_venta ?? producto.precio);
   const descuento = Math.min(100, Math.max(0, numeroSeguro(producto.descuento ?? producto.discount)));
@@ -92,11 +84,15 @@ function normalizarProducto(producto) {
     activo,
   };
 }
+// FIN FN: normalizarProducto
 
+// INICIO FN: productosVisibles
 function productosVisibles() {
   return catalogoBD.filter((producto) => producto.activo);
 }
+// FIN FN: productosVisibles
 
+// INICIO FN: tarjetaProducto
 function tarjetaProducto(producto) {
   const nombre = escaparHtml(producto.name);
   const categoria = escaparHtml(producto.cat);
@@ -126,7 +122,9 @@ function tarjetaProducto(producto) {
       </div>
     </div>`;
 }
+// FIN FN: tarjetaProducto
 
+// INICIO FN: renderizarCategorias
 function renderizarCategorias(visibles) {
   const grid = document.getElementById('categoriasGrid');
   if (!grid) return;
@@ -146,8 +144,10 @@ function renderizarCategorias(visibles) {
         </div>`).join('')
     : '<div class="col-12 text-muted">No hay categorías activas por ahora.</div>';
 }
+// FIN FN: renderizarCategorias
 
 // Las opciones del selector de categorías salen de los productos activos de MySQL.
+// INICIO FN: renderizarFiltroCategorias
 function renderizarFiltroCategorias(visibles) {
   const selector = document.getElementById('filtroCategoria');
   if (!selector) return;
@@ -163,7 +163,9 @@ function renderizarFiltroCategorias(visibles) {
 
   selector.value = nombres.includes(seleccionActual) ? seleccionActual : '';
 }
+// FIN FN: renderizarFiltroCategorias
 
+// INICIO FN: renderizarCatalogo
 function renderizarCatalogo() {
   const visibles = productosVisibles();
   renderizarFiltroCategorias(visibles);
@@ -209,7 +211,9 @@ function renderizarCatalogo() {
       : `${visibles.length} ${visibles.length === 1 ? 'producto disponible' : 'productos disponibles'}`;
   }
 }
+// FIN FN: renderizarCatalogo
 
+// INICIO FN: cargarProductos
 async function cargarProductos() {
   if (cargandoCatalogo) return;
   cargandoCatalogo = true;
@@ -232,7 +236,9 @@ async function cargarProductos() {
     cargandoCatalogo = false;
   }
 }
+// FIN FN: cargarProductos
 
+// INICIO FN: fechaLegible
 function fechaLegible(valor) {
   if (!valor) return '';
   const texto = String(valor).slice(0, 10);
@@ -240,7 +246,9 @@ function fechaLegible(valor) {
   if (Number.isNaN(fecha.getTime())) return texto;
   return fecha.toLocaleDateString('es-CO', { day: '2-digit', month: 'long', year: 'numeric' });
 }
+// FIN FN: fechaLegible
 
+// INICIO FN: vigenciaOferta
 function vigenciaOferta(promo) {
   const fin = promo.valido_hasta || promo.fecha_fin;
   const partes = [fin ? `Válida hasta el ${fechaLegible(fin)}` : 'Vigencia permanente'];
@@ -252,7 +260,9 @@ function vigenciaOferta(promo) {
 
   return partes.join(' · ');
 }
+// FIN FN: vigenciaOferta
 
+// INICIO FN: ofertasActivas
 function ofertasActivas(lista) {
   const hoy = new Date();
   hoy.setHours(0, 0, 0, 0);
@@ -281,10 +291,12 @@ function ofertasActivas(lista) {
     return true;
   });
 }
+// FIN FN: ofertasActivas
 
-// ===== CUENTA Y CONTACTO =====
+// INICIO BLOQUE: CUENTA Y CONTACTO
 
 // Acepta tanto rutas subidas (/uploads/...) como URLs externas (foto de Google).
+// INICIO FN: urlAvatar
 function urlAvatar(valor) {
   if (!valor) return '';
   const texto = String(valor).trim();
@@ -292,7 +304,9 @@ function urlAvatar(valor) {
   if (/^https?:\/\//i.test(texto) || texto.startsWith('/')) return texto;
   return `${API_BASE}/${texto.replace(/^\/+/, '')}`;
 }
+// FIN FN: urlAvatar
 
+// INICIO FN: sincronizarCuenta
 function sincronizarCuenta(usuario) {
   const foto = urlAvatar(usuario?.foto_perfil);
   const avatar = document.getElementById('cuentaAvatar');
@@ -315,7 +329,9 @@ function sincronizarCuenta(usuario) {
       : 'Cuenta';
   }
 }
+// FIN FN: sincronizarCuenta
 
+// INICIO FN: precargarContacto
 function precargarContacto(usuario) {
   if (!usuario) return;
   const nombre = document.getElementById('contactoNombre');
@@ -323,14 +339,18 @@ function precargarContacto(usuario) {
   if (nombre && !nombre.value) nombre.value = usuario.nombre_completo || '';
   if (correo && !correo.value) correo.value = usuario.correo || '';
 }
+// FIN FN: precargarContacto
 
+// INICIO FN: mostrarEstadoContacto
 function mostrarEstadoContacto(tipo, mensaje) {
   const estado = document.getElementById('contactoEstado');
   if (!estado) return;
   estado.className = `alert alert-${tipo} mt-3 mb-0`;
   estado.textContent = mensaje;
 }
+// FIN FN: mostrarEstadoContacto
 
+// INICIO FN: enviarContacto
 async function enviarContacto(evento) {
   evento.preventDefault();
   const formulario = evento.currentTarget;
@@ -385,8 +405,9 @@ async function enviarContacto(evento) {
     }
   }
 }
+// FIN FN: enviarContacto
 
->>>>>>> jeison
+// INICIO FN: Inicio
 export default function Inicio() {
   const iniciado = useRef(false);
 
@@ -397,8 +418,6 @@ export default function Inicio() {
     initAuthUI();
   }, []);
 
-<<<<<<< HEAD
-=======
   // La cuenta muestra la foto asociada al correo con el que se inició sesión
   // y el formulario de contacto se precarga con esos datos.
   useEffect(() => {
@@ -571,29 +590,41 @@ export default function Inicio() {
         carrusel = null;
       }
 
+      const controles = document.querySelectorAll(
+        '#ofertasCarousel .carousel-control-prev, #ofertasCarousel .carousel-control-next'
+      );
+
       if (!ofertas.length) {
+        controles.forEach((boton) => { boton.style.display = 'none'; });
         slides.innerHTML = `
           <div class="carousel-item active">
-            <img src="/img/limpieza.jpg" class="d-block w-100 imagen-oferta" alt="Oferta de la semana" />
-            <button type="button" class="btn btn-ink carousel-ver-ofertas" data-bs-toggle="modal" data-bs-target="#ofertasModal">Ver Ofertas</button>
+            <div class="ofertas-vacias">No hay ofertas activas por ahora.</div>
           </div>`;
+        indicadores.innerHTML = '';
         if (cuerpoModal) {
           cuerpoModal.innerHTML = '<p class="text-muted mb-0">No hay ofertas activas por ahora.</p>';
         }
         return;
       }
 
+      controles.forEach((boton) => { boton.style.display = ''; });
+
       slides.innerHTML = ofertas.map((promo, indice) => {
         const codigo = escaparHtml(promo.codigo || promo.nombre || `OFERTA ${indice + 1}`);
-        // La imagen que sube el administrador se muestra completa; si la promo
-        // no tiene imagen, se usa una local de respaldo para no dejar el slide vacío.
-        const imagen = escaparHtml(
-          promo.imagen || promo.imagen_url || IMAGENES_OFERTAS[indice % IMAGENES_OFERTAS.length]
-        );
+        const descripcion = escaparHtml(promo.descripcion || 'Promoción activa');
+        // Solo se muestra la imagen que cargó el administrador; no hay imágenes
+        // de respaldo definidas en el código.
+        const imagen = promo.imagen || promo.imagen_url || '';
+        const contenido = imagen
+          ? `<img src="${escaparHtml(imagen)}" class="d-block w-100 imagen-oferta" alt="Oferta ${codigo}" />`
+          : `<div class="oferta-sin-imagen">
+               <span class="titulo-oferta">${codigo}</span>
+               <span class="descripcion-oferta">${descripcion}</span>
+             </div>`;
 
         return `
           <div class="carousel-item${indice === 0 ? ' active' : ''}">
-            <img src="${imagen}" class="d-block w-100  imagen-oferta" alt="Oferta ${codigo}" />
+            ${contenido}
             <button type="button" class="btn btn-ink carousel-ver-ofertas" data-bs-toggle="modal" data-bs-target="#ofertasModal">Ver Ofertas</button>
           </div>`;
       }).join('');
@@ -610,14 +641,15 @@ export default function Inicio() {
               const codigo = escaparHtml(promo.codigo || promo.nombre || 'OFERTA');
               const descripcion = escaparHtml(promo.descripcion || 'Promoción especial de la semana');
               const vigencia = escaparHtml(vigenciaOferta(promo));
-              const imagen = escaparHtml(
-                promo.imagen || promo.imagen_url || IMAGENES_OFERTAS[indice % IMAGENES_OFERTAS.length]
-              );
+              const imagen = promo.imagen || promo.imagen_url || '';
+              const imagenHtml = imagen
+                ? `<img src="${escaparHtml(imagen)}" alt="" />`
+                : '';
 
               return `
                 <div class="col-12 col-md-6">
                   <div class="oferta-item">
-                    <img src="${imagen}" alt="" />
+                    ${imagenHtml}
                     <div class="oferta-item-texto">
                       <span class="badge-oferta">-${descuento}%</span>
                       <h6>${codigo}</h6>
@@ -653,6 +685,15 @@ export default function Inicio() {
       } catch (error) {
         if (error.name === 'AbortError') return;
         console.warn('No se pudieron cargar las ofertas del carrusel:', error);
+        const controles = document.querySelectorAll(
+          '#ofertasCarousel .carousel-control-prev, #ofertasCarousel .carousel-control-next'
+        );
+        controles.forEach((boton) => { boton.style.display = 'none'; });
+        slides.innerHTML = `
+          <div class="carousel-item active">
+            <div class="ofertas-vacias">No fue posible cargar las ofertas. Intenta nuevamente más tarde.</div>
+          </div>`;
+        indicadores.innerHTML = '';
         if (cuerpoModal) {
           cuerpoModal.innerHTML = '<p class="text-muted mb-0">No fue posible cargar las ofertas. Intenta nuevamente más tarde.</p>';
         }
@@ -675,6 +716,8 @@ export default function Inicio() {
     };
   }, []);
 
->>>>>>> jeison
   return <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
+// FIN FN: Inicio
+
+// FIN BLOQUE: CUENTA Y CONTACTO

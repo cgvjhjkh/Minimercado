@@ -1,7 +1,8 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <!-- SIDEBAR -->
-<nav class="sidebar">
+<!-- INICIO SECCION: sidebar responsive-sidebar -->
+<nav class="sidebar responsive-sidebar">
   <div class="brand">
     <div class="d-flex align-items-center gap-2 mb-1">
       <div style="width:32px;height:32px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;">
@@ -20,7 +21,11 @@
   <div class="p-2 pb-4">
     <a class="nav-link" onclick="handleLogout()"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
   </div>
-</nav>
+</nav><!-- HAMBURGER TOGGLE (solo en móviles y tablets) -->
+<!-- FIN SECCION: sidebar responsive-sidebar -->
+<div class="hamburger d-md-none" data-sidebar-toggle onclick="toggleSidebar('empleado')">
+  <span></span><span></span><span></span>
+</div>
 
 <!-- MAIN -->
 <div class="main">
@@ -41,11 +46,11 @@
     <!-- SECCIÓN OPERACIONES (INICIO) -->
     <div class="tab-section active" id="section-operaciones">
       <div class="row g-4 mb-4">
-        <!-- KPIs rápidos -->
-        <div class="col-6 col-md-3"><div style="background:#fff;border-radius:12px;border:1px solid #e8eff9;border-left:4px solid var(--purple);padding:16px;"><div style="font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;">Productos en Stock</div><div style="font-size:1.4rem;font-weight:800;color:var(--purple);" id="kpi-stock">--</div></div></div>
-        <div class="col-6 col-md-3"><div style="background:#fff;border-radius:12px;border:1px solid #e8eff9;border-left:4px solid #f59e0b;padding:16px;"><div style="font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;">Stock Bajo</div><div style="font-size:1.4rem;font-weight:800;color:#d97706;" id="kpi-bajo">--</div></div></div>
-        <div class="col-6 col-md-3"><div style="background:#fff;border-radius:12px;border:1px solid #e8eff9;border-left:4px solid #16a34a;padding:16px;"><div style="font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;">Pedidos Pendientes</div><div style="font-size:1.4rem;font-weight:800;color:#16a34a;" id="kpi-pedidos">--</div></div></div>
-        <div class="col-6 col-md-3"><div style="background:#fff;border-radius:12px;border:1px solid #e8eff9;border-left:4px solid #dc2626;padding:16px;"><div style="font-size:.72rem;font-weight:700;color:#64748b;text-transform:uppercase;">Reportes Daño Hoy</div><div style="font-size:1.4rem;font-weight:800;color:#dc2626;" id="kpi-danos">--</div></div></div>
+        <!-- KPIs rápidos: cada card lleva a su sección -->
+        <div class="col-6 col-md-3"><button type="button" class="kpi-card" style="border-left-color:var(--purple);" onclick="irKPI('inventario')" aria-label="Ver todos los productos del inventario"><span class="kpi-label">Productos en Stock</span><span class="kpi-valor" style="color:var(--purple);" id="kpi-stock">--</span><span class="kpi-ir"><i class="bi bi-arrow-up-right"></i></span></button></div>
+        <div class="col-6 col-md-3"><button type="button" class="kpi-card" style="border-left-color:#f59e0b;" onclick="irKPI('stock-bajo')" aria-label="Ver productos con stock bajo"><span class="kpi-label">Stock Bajo</span><span class="kpi-valor" style="color:#d97706;" id="kpi-bajo">--</span><span class="kpi-ir"><i class="bi bi-arrow-up-right"></i></span></button></div>
+        <div class="col-6 col-md-3"><button type="button" class="kpi-card" style="border-left-color:#16a34a;" onclick="irKPI('picking')" aria-label="Ver pedidos pendientes"><span class="kpi-label">Pedidos Pendientes</span><span class="kpi-valor" style="color:#16a34a;" id="kpi-pedidos">--</span><span class="kpi-ir"><i class="bi bi-arrow-up-right"></i></span></button></div>
+        <div class="col-6 col-md-3"><button type="button" class="kpi-card" style="border-left-color:#dc2626;" onclick="irKPI('danos')" aria-label="Ver reportes de daños"><span class="kpi-label">Reportes Daño Hoy</span><span class="kpi-valor" style="color:#dc2626;" id="kpi-danos">--</span><span class="kpi-ir"><i class="bi bi-arrow-up-right"></i></span></button></div>
       </div>
       <div class="row g-4">
         <div class="col-lg-5">
@@ -113,6 +118,7 @@
     </div>
 
     <!-- SECCIÓN INVENTARIO -->
+    <!-- INICIO SECCION: section-inventario -->
     <div class="tab-section" id="section-inventario">
       <div class="d-flex align-items-center justify-content-between mb-3">
         <h5 style="font-size:.95rem;font-weight:800;color:#122c58;">Estado del Inventario</h5>
@@ -124,6 +130,10 @@
           </select>
         </div>
       </div>
+      <div id="invFiltroActivo" class="d-none align-items-center gap-2 mb-3">
+        <span class="badge" style="background:#fef9c3;color:#a16207;font-size:.75rem;">Stock bajo (menos de 50 unidades)</span>
+        <button type="button" class="btn btn-sm btn-link p-0 text-muted" style="font-size:.78rem;" onclick="limpiarFiltroInventario()"><i class="bi bi-x-circle me-1"></i>Quitar filtro</button>
+      </div>
       <div class="panel-card inventory-table">
         <div class="table-responsive">
           <table class="table">
@@ -133,8 +143,10 @@
         </div>
       </div>
     </div>
+    <!-- FIN SECCION: section-inventario -->
 
     <!-- SECCIÓN PICKING (standalone) -->
+    <!-- INICIO SECCION: section-picking -->
     <div class="tab-section" id="section-picking">
       <h5 style="font-size:.95rem;font-weight:800;color:#122c58;margin-bottom:16px;">Preparación de Pedidos</h5>
       <div class="row g-4">
@@ -154,8 +166,10 @@
         </div>
       </div>
     </div>
+    <!-- FIN SECCION: section-picking -->
 
     <!-- SECCIÓN DAÑOS -->
+    <!-- INICIO SECCION: section-danos -->
     <div class="tab-section" id="section-danos">
       <div class="row g-4">
         <div class="col-lg-5">
@@ -218,14 +232,17 @@
         </div>
       </div>
     </div>
+    <!-- FIN SECCION: section-danos -->
 
     <!-- HISTORIAL -->
+    <!-- INICIO SECCION: section-historial -->
     <div class="tab-section" id="section-historial">
       <h5 style="font-size:.95rem;font-weight:800;color:#122c58;margin-bottom:16px;">Historial de Actividad</h5>
       <div class="panel-card">
         <div class="panel-body" id="historialLista" style="max-height:500px;overflow-y:auto;"></div>
       </div>
     </div>
+    <!-- FIN SECCION: section-historial -->
 
   </div>
 </div>

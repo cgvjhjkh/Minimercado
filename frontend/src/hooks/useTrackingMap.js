@@ -13,12 +13,8 @@ const CENTRO_MEDELLIN = [6.2442, -75.5812];
 const OSM_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const CARTO_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
 
-// ============================================================
-//  Mapa Leaflet + GPS del repartidor.
-//  - Sigue la ubicación real (watchPosition) y la envía al backend.
-//  - Dibuja el destino del pedido y calcula la ruta (OSRM).
-//  - Recupera la ruta histórica guardada por pedido.
-// ============================================================
+// INICIO BLOQUE: Mapa Leaflet + GPS del repartidor.
+// INICIO FN: useTrackingMap
 export function useTrackingMap({ idRepartidor, pedido = null, onMetricas, onGps, onUbicacion, onAviso }) {
   const contenedorRef = useRef(null);
   const mapaRef = useRef(null);
@@ -568,3 +564,6 @@ export function useTrackingMap({ idRepartidor, pedido = null, onMetricas, onGps,
     verRuta
   };
 }
+// FIN FN: useTrackingMap
+
+// FIN BLOQUE: Mapa Leaflet + GPS del repartidor.

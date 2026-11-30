@@ -1,15 +1,15 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-<<<<<<< HEAD
-=======
 // Definir API_BASE fuera del componente (available en Vite)
->>>>>>> jeison
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export const SocketContext = createContext(null);
 
+// INICIO FN: useSocket
 export const useSocket = () => useContext(SocketContext);
+// FIN FN: useSocket
 
+// INICIO FN: SocketProvider
 export const SocketProvider = ({ rol, id_usuario, children }) => {
   const [connected, setConnected] = useState(false);
   const [noLeidos, setNoLeidos] = useState(0);
@@ -61,3 +61,4 @@ export const SocketProvider = ({ rol, id_usuario, children }) => {
     </SocketContext.Provider>
   );
 };
+// FIN FN: SocketProvider

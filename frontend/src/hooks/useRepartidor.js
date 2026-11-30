@@ -8,11 +8,8 @@ import {
   ESTADOS_FINALES
 } from '../lib/repartidorApi';
 
-// ============================================================
-//  Estado y acciones del repartidor contra la API real.
-//  Mantiene pedidos activos, historial, estadísticas y
-//  disponibilidad sincronizados por WebSocket.
-// ============================================================
+// INICIO BLOQUE: Estado y acciones del repartidor contra la API real.
+// INICIO FN: useRepartidor
 export function useRepartidor(idRepartidor) {
   const usuario = useMemo(() => leerUsuario() || {}, []);
   const [pedidos, setPedidos] = useState([]);
@@ -197,3 +194,6 @@ export function useRepartidor(idRepartidor) {
     actualizarPerfil
   };
 }
+// FIN FN: useRepartidor
+
+// FIN BLOQUE: Estado y acciones del repartidor contra la API real.

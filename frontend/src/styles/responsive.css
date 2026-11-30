@@ -1,0 +1,684 @@
+/* ==========================================================================
+   responsive.css — Capa global de adaptación para todos los módulos.
+   Se importa después de theme.css. Las reglas dentro de media queries usan
+   selectores con `body` para ganar specificity sobre los CSS lazy de cada
+   pantalla, sin editar los componentes del repartidor.
+   ========================================================================== */
+
+:root {
+  --resp-gap: clamp(0.75rem, 1.5vw, 1.5rem);
+  --resp-pad: clamp(0.875rem, 2vw, 1.5rem);
+  --panel-ancho: min(380px, calc(100vw - 24px));
+}
+
+/* INICIO BLOQUE: Base fluida */
+/* ---------- Base fluida ---------- */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+.row {
+  --bs-gutter-x: var(--resp-gap);
+}
+
+.row > [class*='col-'] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.row > [class*='col-'] > .card,
+.row > [class*='col-'] > .stat-card,
+.row > [class*='col-'] > .panel-card,
+.row > [class*='col-'] > .order-card,
+.row > [class*='col-'] > .product-card,
+.row > [class*='col-'] > .checkout-section,
+.row > [class*='col-'] > .profile-card,
+.row > [class*='col-'] > .formulario-contacto,
+.row > [class*='col-'] > .mapa-contacto {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.card-body,
+.panel-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* FIN BLOQUE: Base fluida */
+/* INICIO BLOQUE: Tarjetas uniformes */
+/* ---------- Tarjetas uniformes ---------- */
+body .card,
+body .stat-card,
+body .panel-card,
+body .order-card,
+body .checkout-section,
+body .profile-card,
+body .product-card,
+body .formulario-contacto,
+body .mapa-contacto,
+body .nosotros-destacado,
+body .nosotros-valor {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: var(--radius);
+}
+
+body .card-body,
+body .panel-body,
+body .content,
+body .stat-card,
+body .checkout-section,
+body .profile-card {
+  padding: var(--resp-pad) !important;
+}
+
+body .card-title,
+body .stat-card .label,
+body .stat-card .value,
+body .order-card,
+body .step-label,
+body .campanita-titulo,
+body .campanita-mensaje,
+body .chat-contacto-nombre,
+body .chat-contacto-preview,
+body .rp-driver-name {
+  overflow-wrap: anywhere;
+}
+
+/* FIN BLOQUE: Tarjetas uniformes */
+/* INICIO BLOQUE: Formularios */
+/* ---------- Formularios ---------- */
+form {
+  max-width: 100%;
+}
+
+body .form-control,
+body .form-select,
+body .input-group-text,
+body textarea.form-control {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.form-label,
+.form-check-label,
+.field-group label {
+  margin-bottom: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.input-group {
+  max-width: 100%;
+}
+
+body .input-group > .form-control,
+body .input-group > .form-select {
+  flex: 1 1 180px;
+}
+
+.form-check,
+.password-requirements {
+  max-width: 100%;
+}
+
+/* FIN BLOQUE: Formularios */
+/* INICIO BLOQUE: Tablas dentro de tarjetas */
+/* ---------- Tablas dentro de tarjetas ---------- */
+body .table-card,
+body .picking-table,
+body .table-responsive {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+body .table th,
+body .table td {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* FIN BLOQUE: Tablas dentro de tarjetas */
+/* INICIO BLOQUE: Barra superior */
+/* ---------- Barra superior ---------- */
+body .topbar,
+body .rp-topbar {
+  gap: clamp(0.5rem, 1.2vw, 0.875rem) !important;
+  padding: clamp(0.5rem, 1.4vw, 0.75rem) clamp(0.875rem, 2vw, 1.5rem) !important;
+}
+
+body .topbar .page-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body .user-pill > span:last-child {
+  max-width: min(42vw, 200px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body .acciones-modulo-contenido {
+  gap: clamp(0.5rem, 1.4vw, 0.875rem);
+}
+
+/* FIN BLOQUE: Barra superior */
+/* INICIO BLOQUE: Paneles flotantes (notificaciones, chat, perfil) */
+/* ---------- Paneles flotantes (notificaciones, chat, perfil) ---------- */
+body .campanita-panel,
+body .chat-panel,
+body .perfil-dropdown {
+  width: var(--panel-ancho) !important;
+  max-width: calc(100vw - 24px) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2) !important;
+}
+
+body .campanita-cabecera,
+body .chat-cabecera {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+body .campanita-item,
+body .chat-contacto {
+  padding: 0.875rem 1rem;
+}
+
+body .campanita-mensaje,
+body .chat-contacto-preview,
+body .chat-burbuja span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* FIN BLOQUE: Paneles flotantes (notificaciones, chat, perfil) */
+/* INICIO BLOQUE: Modales */
+/* ---------- Modales ---------- */
+.modal-dialog {
+  margin: 0.75rem auto;
+}
+
+.modal-content {
+  max-height: calc(100vh - 1.5rem);
+}
+
+@supports (height: 100dvh) {
+  .modal-content {
+    max-height: calc(100dvh - 1.5rem);
+  }
+}
+
+.modal-body {
+  overflow-y: auto;
+}
+
+body .modal-footer {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+body .modal-footer > .btn {
+  flex: 1 1 auto;
+}
+
+/* FIN BLOQUE: Modales */
+/* INICIO BLOQUE: Toasts */
+/* ---------- Toasts ---------- */
+body .toast-container {
+  max-width: calc(100vw - 24px);
+}
+
+/* ==========================================================================
+   Tablet
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  body .topbar,
+  body .rp-topbar {
+    flex-wrap: wrap !important;
+    padding-left: clamp(0.875rem, 2vw, 1.5rem) !important;
+  }
+
+  /* El overlay debe cubrir el contenido, nunca el menú que se acaba de abrir. */
+  body .sidebar,
+  body .modulo-drawer.sidebar {
+    z-index: 1200 !important;
+  }
+
+  body .content {
+    padding: clamp(1rem, 2.6vw, 1.25rem) !important;
+  }
+
+  body .table-card,
+  body .picking-table {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    border-radius: var(--radius-sm) !important;
+  }
+
+  body .table-card table,
+  body .picking-table table,
+  body .table-responsive > table {
+    min-width: 520px;
+  }
+
+  body .campanita-panel,
+  body .chat-panel {
+    position: fixed !important;
+    top: 64px !important;
+    right: 12px !important;
+    left: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto;
+    max-height: calc(100vh - 76px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 2200 !important;
+  }
+
+  @supports (height: 100dvh) {
+    body .campanita-panel,
+    body .chat-panel {
+      max-height: calc(100dvh - 76px);
+    }
+  }
+
+  body .campanita-lista,
+  body .chat-contactos,
+  body .chat-mensajes {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+  }
+
+  body .chat-formulario {
+    flex: 0 0 auto;
+  }
+
+  body .repartidor-page .rp-layout {
+    display: flex !important;
+    flex-direction: column;
+    gap: var(--resp-gap) !important;
+    padding: var(--resp-gap) !important;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body .repartidor-page .rp-side,
+  body .repartidor-page .rp-main {
+    width: 100%;
+  }
+
+  body .repartidor-page .rp-orders-panel {
+    max-height: none !important;
+  }
+
+  body .repartidor-page .rp-map-card {
+    height: clamp(320px, 55vw, 440px) !important;
+    min-height: 300px !important;
+  }
+
+  body .monitor-page .mon-topbar {
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  body .monitor-page .mon-statusbar {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  body .monitor-page .mon-statusbar .mon-status-item:nth-child(3) {
+    display: flex;
+  }
+}
+
+/* ==========================================================================
+   Tablet pequeña / móvil grande
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  body .d-flex:not(.flex-nowrap):not(.btn-group):not(.input-group):not(.navbar-nav) {
+    flex-wrap: wrap;
+  }
+
+  body .hero-banner {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body .producto-img-wrap,
+  body .product-card img {
+    height: clamp(130px, 26vw, 170px);
+  }
+
+  body .carousel-ofertas .carousel-control-prev,
+  body .carousel-ofertas .carousel-control-next {
+    width: 34px;
+    height: 34px;
+  }
+
+  body .carousel-ver-ofertas {
+    right: 0.75rem;
+    bottom: 1.75rem;
+    font-size: 0.82rem;
+  }
+
+  body .nosotros-layout > [class*='col-'] {
+    flex: 1 1 100%;
+  }
+
+  body .contacto-layout > [class*='col-'] {
+    flex: 1 1 100%;
+  }
+
+  body .contacto-layout .mapa-contacto iframe {
+    height: clamp(260px, 48vw, 360px);
+    min-height: 0;
+  }
+
+  body .table-card table,
+  body .picking-table table {
+    min-width: 480px;
+    font-size: 0.85rem;
+  }
+
+  /* Inventario: filtros apilados y palabras completas, sin letras encimadas. */
+  body #section-inventario > .d-flex:first-child,
+  body #section-inventario .d-flex.gap-2 {
+    width: 100%;
+  }
+
+  body #section-inventario .d-flex.gap-2 > .form-control,
+  body #section-inventario .d-flex.gap-2 > .form-select {
+    flex: 1 1 100%;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  body #section-inventario .table-responsive > table {
+    min-width: 640px;
+  }
+
+  body #section-inventario .table th,
+  body #section-inventario .table td {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    vertical-align: middle;
+  }
+}
+
+/* ==========================================================================
+   Celular
+   ========================================================================== */
+@media (max-width: 575.98px) {
+  body .content,
+  body .rp-layout {
+    padding: 1rem !important;
+  }
+
+  body .topbar,
+  body .rp-topbar {
+    padding-left: 0.875rem !important;
+    padding-right: 0.875rem !important;
+  }
+
+  /* En celular, menú + notificaciones + chat + perfil comparten una sola fila. */
+  body .topbar:not(.rp-topbar) {
+    flex-wrap: nowrap !important;
+  }
+
+  body .topbar:has(#campanita-root) > .d-flex:has(#campanita-root) {
+    display: none !important;
+  }
+
+  body .topbar .page-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    font-size: 0.92rem;
+  }
+
+  body .topbar .acciones-modulo-contenido {
+    flex: 0 0 auto;
+    gap: 0.5rem !important;
+  }
+
+  body .topbar .user-pill {
+    flex: 0 0 auto;
+    padding: 5px !important;
+  }
+
+  body .topbar .user-pill > span:last-child {
+    display: none;
+  }
+
+  body .topbar .search-wrap,
+  body .search-top {
+    flex: 1 1 100%;
+    max-width: none !important;
+    width: 100%;
+  }
+
+  body .btn:not(.btn-sm):not(.icon-btn):not(.btn-close):not(.carousel-control-prev):not(.carousel-control-next) {
+    min-height: 44px;
+  }
+
+  body .card-body,
+  body .panel-body,
+  body .stat-card,
+  body .checkout-section,
+  body .profile-card,
+  body .formulario-contacto {
+    padding: 1rem !important;
+  }
+
+  body .stat-card .value {
+    font-size: 1.25rem;
+  }
+
+  body .modal-dialog {
+    margin: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+
+  body .modal-content {
+    max-height: calc(100vh - 1rem);
+    border-radius: var(--radius-sm) !important;
+  }
+
+  @supports (height: 100dvh) {
+    body .modal-content {
+      max-height: calc(100dvh - 1rem);
+    }
+  }
+
+  body .modal-header,
+  body .modal-footer {
+    padding: 0.75rem 1rem;
+  }
+
+  body .campanita-panel,
+  body .chat-panel {
+    top: 58px !important;
+    right: 8px !important;
+    left: 8px !important;
+    max-height: calc(100vh - 68px);
+    border-radius: 12px !important;
+  }
+
+  @supports (height: 100dvh) {
+    body .campanita-panel,
+    body .chat-panel {
+      max-height: calc(100dvh - 68px);
+    }
+  }
+
+  body .perfil-dropdown {
+    top: 58px !important;
+    right: 8px !important;
+    width: calc(100% - 16px) !important;
+    max-width: none !important;
+    max-height: calc(100vh - 68px);
+    overflow-y: auto;
+  }
+
+  @supports (height: 100dvh) {
+    body .perfil-dropdown {
+      max-height: calc(100dvh - 68px);
+    }
+  }
+
+  body .campanita-cabecera strong,
+  body .campanita-leer-todas {
+    font-size: 0.82rem;
+  }
+
+  body .campanita-leer-todas {
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 999px;
+  }
+
+  body .campanita-icono {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  body .chat-cabecera strong {
+    font-size: 0.86rem;
+  }
+
+  body .chat-burbuja {
+    max-width: 92%;
+  }
+
+  body .perfil-modal {
+    max-height: calc(100vh - 24px);
+  }
+
+  @supports (height: 100dvh) {
+    body .perfil-modal {
+      max-height: calc(100dvh - 24px);
+    }
+  }
+
+  body .toast-container {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+  }
+
+  body .toast {
+    width: 100%;
+    max-width: none;
+  }
+
+  body .repartidor-page .rp-kpis {
+    gap: 0.625rem;
+  }
+
+  body .repartidor-page .rp-kpi {
+    padding: 0.75rem;
+  }
+
+  body .repartidor-page .rp-val {
+    font-size: 1.15rem;
+  }
+
+  body .repartidor-page .rp-tab {
+    font-size: 0.68rem;
+    padding: 0.5rem 0.25rem;
+  }
+
+  body .repartidor-page .rp-acciones,
+  body .acciones-modulo-contenido {
+    gap: 0.5rem !important;
+  }
+
+  body .monitor-page .mon-sidebar,
+  body .monitor-page .mon-destination {
+    left: 10px;
+    right: 10px;
+    width: auto;
+  }
+}
+
+/* ==========================================================================
+   Celulares estrechos
+   ========================================================================== */
+@media (max-width: 380px) {
+  body .card-body,
+  body .panel-body,
+  body .content {
+    padding: 0.875rem !important;
+  }
+
+  body .stat-card {
+    padding: 0.875rem !important;
+  }
+
+  body .stat-card .value {
+    font-size: 1.15rem;
+  }
+
+  body .user-pill > span:last-child {
+    max-width: 110px;
+  }
+
+  body .topbar .page-title {
+    max-width: calc(100vw - 165px);
+    font-size: 0.86rem;
+  }
+
+  body .campanita-panel,
+  body .chat-panel,
+  body .perfil-dropdown {
+    left: 6px !important;
+    right: 6px !important;
+  }
+
+  body .repartidor-page .rp-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  body .repartidor-page .rp-kpi .rp-lab {
+    font-size: 0.56rem;
+  }
+}
+
+/* FIN BLOQUE: Toasts */
+/* INICIO BLOQUE: Accesibilidad: menos movimiento */
+/* ---------- Accesibilidad: menos movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .campanita-panel,
+  .chat-panel,
+  .perfil-dropdown,
+  .modal-content {
+    scroll-behavior: auto;
+  }
+}
+
+/* FIN BLOQUE: Accesibilidad: menos movimiento */

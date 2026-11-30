@@ -1,31 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-<<<<<<< HEAD
-import { API_BASE, actualizarPerfil } from '../../lib/api';
-=======
 import { API_BASE, actualizarPerfil, cambiarContrasena } from '../../lib/api';
->>>>>>> jeison
 import { getToken, getUser } from '../../lib/auth-token';
 import './PerfilMenu.css';
 
 // Convierte la ruta relativa guardada en BD a una URL usable por el navegador.
+// INICIO FN: urlFoto
 const urlFoto = (foto) => {
   if (!foto) return '';
   if (foto.startsWith('http')) return foto;
   return `${API_BASE}${foto}`;
 };
+// FIN FN: urlFoto
 
+// INICIO FN: inicialDe
 const inicialDe = (usuario) =>
   (usuario?.nombre_completo || '?').trim().charAt(0).toUpperCase();
+
+// El perfil se abre desde la foto de cada módulo, incluido el chip del repartidor.
+const TRIGGER_PERFIL =
+  '.user-pill, .app-topbar .avatar-sm, .rp-driver-chip, .rp-avatar';
 
 export default function PerfilMenu() {
   const [usuario, setUsuario] = useState(getUser);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [modalAbierto, setModalAbierto] = useState(false);
-<<<<<<< HEAD
-  const [form, setForm] = useState({
-    nombre_completo: '',
-=======
   const [passModalAbierto, setPassModalAbierto] = useState(false);
   const [passForm, setPassForm] = useState({
     contrasena_actual: '',
@@ -39,7 +38,6 @@ export default function PerfilMenu() {
   const [form, setForm] = useState({
     nombre_completo: '',
     correo: '',
->>>>>>> jeison
     telefono: '',
     doc_identidad: '',
     fecha_nacimiento: '',
@@ -51,27 +49,33 @@ export default function PerfilMenu() {
   const [sinTrigger, setSinTrigger] = useState(false);
   const fileRef = useRef(null);
 
-  // El .user-pill que ya existe en cada topbar abre el menú.
+  // El topbar de cada módulo abre el menú. Se detecta con delegación porque
+  // las pantallas se cargan de forma perezosa después de montar este componente.
   useEffect(() => {
-    const triggers = document.querySelectorAll(
-      '.user-pill, .app-topbar .avatar-sm'
-    );
+    const comprobarTrigger = () => {
+      setSinTrigger(document.querySelectorAll(TRIGGER_PERFIL).length === 0);
+    };
 
-    // Si la pantalla no tiene topbar propio (p. ej. Empleado), mostramos
-    // un botón flotante para que el perfil siga siendo accesible.
-    if (!triggers.length) {
-      setSinTrigger(true);
-      return undefined;
-    }
+    comprobarTrigger();
+    const observer = new MutationObserver(comprobarTrigger);
+    observer.observe(document.body, { childList: true, subtree: true });
+    const temporizador = window.setInterval(comprobarTrigger, 500);
 
+    return () => {
+      observer.disconnect();
+      window.clearInterval(temporizador);
+    };
+  }, []);
+
+  useEffect(() => {
     const onClick = (event) => {
+      if (!event.target.closest(TRIGGER_PERFIL)) return;
       event.preventDefault();
       setMenuAbierto((abierto) => !abierto);
     };
 
-    triggers.forEach((trigger) => trigger.addEventListener('click', onClick));
-    return () =>
-      triggers.forEach((trigger) => trigger.removeEventListener('click', onClick));
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
   }, []);
 
   // Cierra el menú al hacer clic fuera.
@@ -80,8 +84,7 @@ export default function PerfilMenu() {
 
     const onDocumentClick = (event) => {
       if (event.target.closest('.perfil-dropdown')) return;
-      if (event.target.closest('.user-pill')) return;
-      if (event.target.closest('.app-topbar .avatar-sm')) return;
+      if (event.target.closest(TRIGGER_PERFIL)) return;
       if (event.target.closest('.perfil-trigger-flotante')) return;
       setMenuAbierto(false);
     };
@@ -119,7 +122,7 @@ export default function PerfilMenu() {
     const foto = urlFoto(usuario?.foto_perfil);
 
     document
-      .querySelectorAll('#topbarAvatar, #topbarAvatarR, .user-pill .avatar')
+      .querySelectorAll('#topbarAvatar, #topbarAvatarR, .user-pill .avatar, .rp-avatar')
       .forEach((elemento) => {
         if (foto) {
           elemento.style.backgroundImage = `url("${foto}")`;
@@ -148,10 +151,7 @@ export default function PerfilMenu() {
   const abrirModal = () => {
     setForm({
       nombre_completo: usuario?.nombre_completo || '',
-<<<<<<< HEAD
-=======
       correo: usuario?.correo || '',
->>>>>>> jeison
       telefono: usuario?.telefono || '',
       doc_identidad: usuario?.doc_identidad || '',
       fecha_nacimiento: (usuario?.fecha_nacimiento || '').slice(0, 10),
@@ -200,8 +200,6 @@ export default function PerfilMenu() {
     }
   };
 
-<<<<<<< HEAD
-=======
   const abrirPassModal = () => {
     setMenuAbierto(false);
     setPassForm({ contrasena_actual: '', nueva_contrasena: '', confirmar: '' });
@@ -245,7 +243,6 @@ export default function PerfilMenu() {
     }
   };
 
->>>>>>> jeison
   const cerrarSesion = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');
@@ -288,15 +285,11 @@ export default function PerfilMenu() {
             <i className="bi bi-person-gear" /> Ver / editar mi perfil
           </button>
 
-<<<<<<< HEAD
-          <button type="button" className="perfil-item text-danger" onClick={cerrarSesion}>
-=======
           <button type="button" className="perfil-item" onClick={abrirPassModal}>
             <i className="bi bi-key" /> Cambiar contraseña
           </button>
 
           <button type="button" className="perfil-item text-primary" onClick={cerrarSesion}>
->>>>>>> jeison
             <i className="bi bi-box-arrow-right" /> Cerrar sesión
           </button>
         </div>
@@ -317,6 +310,7 @@ export default function PerfilMenu() {
               </button>
             </div>
 
+            {/* INICIO FORM: formulario-1 */}
             <form onSubmit={guardar}>
               <div className="perfil-foto-row">
                 <div
@@ -360,9 +354,6 @@ export default function PerfilMenu() {
               />
 
               <label className="form-label">Correo</label>
-<<<<<<< HEAD
-              <input className="form-control mb-2" value={usuario?.correo || ''} disabled />
-=======
               <input
                 type="email"
                 className="form-control mb-2"
@@ -376,7 +367,6 @@ export default function PerfilMenu() {
               <div className="perfil-ayuda mb-2">
                 Este correo se usa para iniciar sesión y para mostrarte tu foto de perfil.
               </div>
->>>>>>> jeison
 
               <div className="row g-2">
                 <div className="col-6">
@@ -411,11 +401,7 @@ export default function PerfilMenu() {
                 }
               />
 
-<<<<<<< HEAD
-              {error && <div className="alert alert-danger py-2 mb-2">{error}</div>}
-=======
               {error && <div className="alert alert-info py-2 mb-2">{error}</div>}
->>>>>>> jeison
 
               <div className="d-flex justify-content-end gap-2 mt-3">
                 <button
@@ -430,11 +416,10 @@ export default function PerfilMenu() {
                 </button>
               </div>
             </form>
+            {/* FIN FORM: formulario-1 */}
           </div>
         </div>
       )}
-<<<<<<< HEAD
-=======
 
       {passModalAbierto && (
         <div
@@ -451,6 +436,7 @@ export default function PerfilMenu() {
               </button>
             </div>
 
+            {/* INICIO FORM: formulario-1 */}
             <form onSubmit={guardarContrasena}>
               <label className="form-label">Contraseña actual</label>
               <div className="input-group mb-2">
@@ -524,11 +510,12 @@ export default function PerfilMenu() {
                 </button>
               </div>
             </form>
+            {/* FIN FORM: formulario-1 */}
           </div>
         </div>
       )}
->>>>>>> jeison
     </>,
     document.body
   );
 }
+// FIN FN: inicialDe

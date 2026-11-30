@@ -1,16 +1,14 @@
-// ============================================================
-//  Panel del empleado conectado a la API real (/api/empleado).
-//  Las acciones de daño y empacado avisan al administrador desde
-//  el backend, que persiste la notificación y la emite por Socket.io.
-// ============================================================
+// INICIO BLOQUE: Panel del empleado conectado a la API real (/api/empleado).
 
 let inventario = [];
 let pedidos = [];
 let danosHistorial = [];
 let activityLog = [];
 let currentAjusteId = null;
+let filtroInventario = '';   // '', 'stock-bajo'
 
-// ---------- Cliente HTTP ----------
+// INICIO BLOQUE: Cliente HTTP
+// INICIO FN: apiRequest
 async function apiRequest(path, options = {}) {
   const init = {
     method: options.method || 'GET',
@@ -38,7 +36,9 @@ async function apiRequest(path, options = {}) {
   }
   return data || {};
 }
+// FIN FN: apiRequest
 
+// INICIO FN: idUsuarioActual
 function idUsuarioActual() {
   const sesion = window.usuarioActual || {};
   let id = Number(sesion.id_usuario);
@@ -49,7 +49,9 @@ function idUsuarioActual() {
   }
   return Number.isFinite(id) && id > 0 ? id : null;
 }
+// FIN FN: idUsuarioActual
 
+// INICIO FN: esc
 function esc(valor) {
   return String(valor == null ? '' : valor)
     .replace(/&/g, '&amp;')
@@ -58,8 +60,11 @@ function esc(valor) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+// FIN FN: esc
 
-// ---------- Carga de datos ----------
+// FIN BLOQUE: Cliente HTTP
+// INICIO BLOQUE: Carga de datos
+// INICIO FN: normalizarInventario
 function normalizarInventario(filas) {
   return (filas || []).map((p) => ({
     id: p.id_producto,
@@ -70,7 +75,9 @@ function normalizarInventario(filas) {
     ubic: p.ubicacion || 'Sin ubicación'
   }));
 }
+// FIN FN: normalizarInventario
 
+// INICIO FN: normalizarPedidos
 function normalizarPedidos(filas) {
   return (filas || []).map((p) => ({
     id: String(p.id_pedido),
@@ -87,7 +94,9 @@ function normalizarPedidos(filas) {
     }))
   }));
 }
+// FIN FN: normalizarPedidos
 
+// INICIO FN: normalizarDanos
 function normalizarDanos(filas) {
   const hoy = new Date().toLocaleDateString('es-CO');
   return (filas || []).map((d) => {
@@ -107,7 +116,9 @@ function normalizarDanos(filas) {
     };
   });
 }
+// FIN FN: normalizarDanos
 
+// INICIO FN: cargarDatos
 async function cargarDatos() {
   try {
     const [respInventario, respPedidos, respDanos] = await Promise.all([
@@ -125,7 +136,9 @@ async function cargarDatos() {
     console.error('Error cargando datos del empleado:', error);
   }
 }
+// FIN FN: cargarDatos
 
+// INICIO FN: recargarInventario
 async function recargarInventario() {
   const data = await apiRequest('/empleado/inventario');
   inventario = normalizarInventario(data.inventario);
@@ -133,7 +146,9 @@ async function recargarInventario() {
   renderInventario();
   updateKPIs();
 }
+// FIN FN: recargarInventario
 
+// INICIO FN: recargarPedidos
 async function recargarPedidos() {
   const data = await apiRequest('/empleado/pedidos');
   pedidos = normalizarPedidos(data.pedidos);
@@ -141,14 +156,18 @@ async function recargarPedidos() {
   renderPedidosLista();
   updateKPIs();
 }
+// FIN FN: recargarPedidos
 
+// INICIO FN: recargarDanos
 async function recargarDanos() {
   const data = await apiRequest('/empleado/danos?limit=50');
   danosHistorial = normalizarDanos(data.danos);
   renderDanosHistorial();
   updateKPIs();
 }
+// FIN FN: recargarDanos
 
+// INICIO FN: actualizarVistas
 function actualizarVistas() {
   aplicarSesionUsuario();
   poblarSelects();
@@ -158,9 +177,42 @@ function actualizarVistas() {
   renderDanosSection();
   renderHistorial();
 }
+// FIN FN: actualizarVistas
 
-// ---------- NAV ----------
+// FIN BLOQUE: Carga de datos
+// INICIO BLOQUE: NAV
+// Las cards del inicio llevan a la sección correspondiente. "Stock Bajo"
+// abre el inventario ya filtrado para mostrar solo esos productos.
+// INICIO FN: irKPI
+function irKPI(destino) {
+  const seccion = destino === 'stock-bajo' ? 'inventario' : destino;
+  const enlace = [...document.querySelectorAll('.sidebar .nav-link')].find((b) =>
+    b.getAttribute('onclick') === `goSection('${seccion}',this)`
+  );
+  goSection(seccion, enlace);
+
+  if (destino === 'stock-bajo') {
+    const busqueda = document.getElementById('inv-search');
+    const categoria = document.getElementById('inv-cat');
+    if (busqueda) busqueda.value = '';
+    if (categoria) categoria.value = '';
+    filtroInventario = 'stock-bajo';
+    renderInventario();
+  }
+}
+// FIN FN: irKPI
+
+// INICIO FN: limpiarFiltroInventario
+function limpiarFiltroInventario() {
+  filtroInventario = '';
+  renderInventario();
+}
+// FIN FN: limpiarFiltroInventario
+
+// INICIO FN: goSection
 function goSection(name, el) {
+  // Entrar por el menú siempre muestra el inventario completo.
+  filtroInventario = '';
   document.querySelectorAll('.tab-section').forEach((s) => s.classList.remove('active'));
   document.querySelectorAll('.sidebar .nav-link').forEach((b) => b.classList.remove('active'));
   document.getElementById('section-' + name).classList.add('active');
@@ -180,8 +232,11 @@ function goSection(name, el) {
   if (name === 'historial') renderHistorial();
   if (name === 'operaciones') { updateKPIs(); renderPickingSelect(); renderPicking(); }
 }
+// FIN FN: goSection
 
-// ---------- TOAST / LOG ----------
+// FIN BLOQUE: NAV
+// INICIO BLOQUE: TOAST / LOG
+// INICIO FN: showToast
 function showToast(msg, type = 'success') {
   const id = 't' + Date.now();
   const color = type === 'success' ? '#193C76' : type === 'danger' ? '#dc2626' : '#f59e0b';
@@ -193,7 +248,9 @@ function showToast(msg, type = 'success') {
     `<div id="${id}" class="toast show text-white border-0 mb-2" style="background:${color};border-radius:12px;min-width:280px;"><div class="d-flex align-items-center gap-2 p-3"><i class="bi ${icon} fs-5"></i><span style="font-size:.9rem;font-weight:700;">${esc(msg)}</span><button class="btn-close btn-close-white ms-auto" onclick="document.getElementById('${id}').remove()"></button></div></div>`);
   setTimeout(() => { const t = document.getElementById(id); if (t) t.remove(); }, 4000);
 }
+// FIN FN: showToast
 
+// INICIO FN: logActivity
 function logActivity(msg) {
   activityLog.unshift({
     msg,
@@ -201,8 +258,11 @@ function logActivity(msg) {
   });
   renderHistorial();
 }
+// FIN FN: logActivity
 
-// ---------- KPIs ----------
+// FIN BLOQUE: TOAST / LOG
+// INICIO BLOQUE: KPIs
+// INICIO FN: updateKPIs
 function updateKPIs() {
   const texto = (id, valor) => {
     const el = document.getElementById(id);
@@ -213,8 +273,11 @@ function updateKPIs() {
   texto('kpi-pedidos', pedidos.filter((p) => !p.empacado).length);
   texto('kpi-danos', danosHistorial.filter((d) => d.today).length);
 }
+// FIN FN: updateKPIs
 
-// ---------- BUSCAR PRODUCTO ----------
+// FIN BLOQUE: KPIs
+// INICIO BLOQUE: BUSCAR PRODUCTO
+// INICIO FN: buscarProducto
 function buscarProducto() {
   const campo = document.getElementById('buscar-prod');
   const res = document.getElementById('buscar-results');
@@ -229,7 +292,9 @@ function buscarProducto() {
     `<div style="padding:8px 12px;cursor:pointer;font-size:.85rem;font-weight:600;border-bottom:1px solid #f1f5fc;" onmousedown="selectProduct('${esc(p.id)}')" onmouseover="this.style.background='#f1f5fc'" onmouseout="this.style.background=''">${esc(p.name)} <span style="color:#94a3b8;font-weight:400;">(Stock: ${p.stock})</span></div>`
   ).join('');
 }
+// FIN FN: buscarProducto
 
+// INICIO FN: selectProduct
 function selectProduct(id) {
   const prod = inventario.find((p) => String(p.id) === String(id));
   if (!prod) return;
@@ -237,8 +302,11 @@ function selectProduct(id) {
   document.getElementById('buscar-results').style.display = 'none';
   document.getElementById('entrada-prod').value = prod.id;
 }
+// FIN FN: selectProduct
 
-// ---------- ENTRADA ----------
+// FIN BLOQUE: BUSCAR PRODUCTO
+// INICIO BLOQUE: ENTRADA
+// INICIO FN: registrarEntrada
 async function registrarEntrada() {
   const prodId = document.getElementById('entrada-prod').value;
   const qty = parseInt(document.getElementById('entrada-qty').value);
@@ -263,8 +331,11 @@ async function registrarEntrada() {
     showToast(error.message, 'danger');
   }
 }
+// FIN FN: registrarEntrada
 
-// ---------- PICKING ----------
+// FIN BLOQUE: ENTRADA
+// INICIO BLOQUE: PICKING
+// INICIO FN: renderPickingSelect
 function renderPickingSelect() {
   const sel = document.getElementById('pickingSelect');
   if (!sel) return;
@@ -273,7 +344,9 @@ function renderPickingSelect() {
   ).join('');
   renderPicking();
 }
+// FIN FN: renderPickingSelect
 
+// INICIO FN: renderPicking
 function renderPicking() {
   const sel = document.getElementById('pickingSelect');
   const body = document.getElementById('pickingBody');
@@ -321,11 +394,15 @@ function renderPicking() {
       ? '<div class="text-center text-muted py-2 fw-bold"><i class="bi bi-check2-circle me-1"></i>Este pedido ya fue empacado y notificado al administrador.</div>'
       : `<button class="btn-print" onclick="imprimirEtiqueta('${esc(pedido.id)}')"><i class="bi bi-printer-fill"></i>Empacar e Imprimir Etiqueta de Despacho</button>`}`;
 }
+// FIN FN: renderPicking
 
+// INICIO FN: obtenerPedido
 function obtenerPedido(id) {
   return pedidos.find((p) => String(p.id) === String(id));
 }
+// FIN FN: obtenerPedido
 
+// INICIO FN: toggleItem
 async function toggleItem(pedidoId, idx) {
   const pedido = obtenerPedido(pedidoId);
   const item = pedido?.items?.[idx];
@@ -347,7 +424,9 @@ async function toggleItem(pedidoId, idx) {
     showToast(error.message, 'danger');
   }
 }
+// FIN FN: toggleItem
 
+// INICIO FN: empacarPedido
 async function empacarPedido(pedidoId) {
   const pedido = obtenerPedido(pedidoId);
   if (!pedido) return;
@@ -378,21 +457,33 @@ async function empacarPedido(pedidoId) {
     showToast(error.message, 'danger');
   }
 }
+// FIN FN: empacarPedido
 
+// INICIO FN: imprimirEtiqueta
 function imprimirEtiqueta(pedidoId) {
   empacarPedido(pedidoId);
 }
+// FIN FN: imprimirEtiqueta
 
-// ---------- INVENTARIO ----------
+// FIN BLOQUE: PICKING
+// INICIO BLOQUE: INVENTARIO
+// INICIO FN: renderInventario
 function renderInventario() {
   const tabla = document.getElementById('inventarioTable');
   if (!tabla) return;
   const q = (document.getElementById('inv-search') || { value: '' }).value.toLowerCase();
   const cat = (document.getElementById('inv-cat') || { value: '' }).value;
-  const list = inventario.filter((p) =>
-    (!q || p.name.toLowerCase().includes(q) || String(p.id).toLowerCase().includes(q)) &&
-    (!cat || p.cat === cat)
-  );
+  const list = inventario.filter((p) => {
+    if (filtroInventario === 'stock-bajo' && p.stock >= 50) return false;
+    return (!q || p.name.toLowerCase().includes(q) || String(p.id).toLowerCase().includes(q)) &&
+      (!cat || p.cat === cat);
+  });
+
+  const chip = document.getElementById('invFiltroActivo');
+  if (chip) {
+    chip.classList.toggle('d-none', filtroInventario !== 'stock-bajo');
+    chip.classList.toggle('d-flex', filtroInventario === 'stock-bajo');
+  }
 
   tabla.innerHTML = list.map((p) => {
     const rowClass = p.stock <= 0 ? 'status-row-bad' : p.stock < 50 ? 'status-row-warn' : 'status-row-ok';
@@ -412,7 +503,9 @@ function renderInventario() {
     </tr>`;
   }).join('') || '<tr><td colspan="7" class="text-center text-muted py-4">Sin productos</td></tr>';
 }
+// FIN FN: renderInventario
 
+// INICIO FN: openAjuste
 function openAjuste(id) {
   const p = inventario.find((x) => String(x.id) === String(id));
   if (!p) return;
@@ -422,7 +515,9 @@ function openAjuste(id) {
   document.getElementById('ajusteValor').value = p.stock;
   new bootstrap.Modal(document.getElementById('ajusteModal')).show();
 }
+// FIN FN: openAjuste
 
+// INICIO FN: guardarAjuste
 async function guardarAjuste() {
   const val = parseInt(document.getElementById('ajusteValor').value);
   if (isNaN(val) || val < 0) { showToast('Valor no válido', 'danger'); return; }
@@ -440,8 +535,11 @@ async function guardarAjuste() {
     showToast(error.message, 'danger');
   }
 }
+// FIN FN: guardarAjuste
 
-// ---------- DAÑOS ----------
+// FIN BLOQUE: INVENTARIO
+// INICIO BLOQUE: DAÑOS
+// INICIO FN: renderDanosSection
 function renderDanosSection() {
   const sel = document.getElementById('dano-prod');
   if (!sel) return;
@@ -450,7 +548,9 @@ function renderDanosSection() {
   ).join('');
   renderDanosHistorial();
 }
+// FIN FN: renderDanosSection
 
+// INICIO FN: reportarDano
 async function reportarDano() {
   const prodId = document.getElementById('dano-prod').value;
   const qty = parseInt(document.getElementById('dano-qty').value);
@@ -489,7 +589,9 @@ async function reportarDano() {
     showToast(error.message, 'danger');
   }
 }
+// FIN FN: reportarDano
 
+// INICIO FN: renderDanosHistorial
 function renderDanosHistorial() {
   const tb = document.getElementById('danosHistorial');
   if (!tb) return;
@@ -505,8 +607,11 @@ function renderDanosHistorial() {
       <td style="font-size:.78rem;color:#94a3b8;padding:10px 14px;">${esc(d.date)}</td>
     </tr>`).join('');
 }
+// FIN FN: renderDanosHistorial
 
-// ---------- PEDIDOS LISTA / DETALLE ----------
+// FIN BLOQUE: DAÑOS
+// INICIO BLOQUE: PEDIDOS LISTA / DETALLE
+// INICIO FN: renderPedidosLista
 function renderPedidosLista() {
   const el = document.getElementById('pedidosLista');
   if (!el) return;
@@ -520,7 +625,9 @@ function renderPedidosLista() {
     </div>`;
   }).join('') || '<div class="text-center text-muted py-4" style="font-size:.85rem;">Sin pedidos pendientes</div>';
 }
+// FIN FN: renderPedidosLista
 
+// INICIO FN: showPickingDetalle
 function showPickingDetalle(id) {
   const pedido = obtenerPedido(id);
   const el = document.getElementById('pickingDetalle');
@@ -547,16 +654,23 @@ function showPickingDetalle(id) {
       ? '<div class="text-center text-muted py-2 fw-bold"><i class="bi bi-check2-circle me-1"></i>Este pedido ya fue empacado y notificado al administrador.</div>'
       : `<button class="btn-print" onclick="imprimirDesdeDetalle('${esc(pedido.id)}')"><i class="bi bi-printer-fill"></i>Empacar e Imprimir Etiqueta</button>`}`;
 }
+// FIN FN: showPickingDetalle
 
+// INICIO FN: toggleItemDetalle
 function toggleItemDetalle(pedidoId, idx) {
   toggleItem(pedidoId, idx).then(() => showPickingDetalle(pedidoId));
 }
+// FIN FN: toggleItemDetalle
 
+// INICIO FN: imprimirDesdeDetalle
 function imprimirDesdeDetalle(pedidoId) {
   empacarPedido(pedidoId);
 }
+// FIN FN: imprimirDesdeDetalle
 
-// ---------- HISTORIAL ----------
+// FIN BLOQUE: PEDIDOS LISTA / DETALLE
+// INICIO BLOQUE: HISTORIAL
+// INICIO FN: renderHistorial
 function renderHistorial() {
   const el = document.getElementById('historialLista');
   if (!el) return;
@@ -571,25 +685,35 @@ function renderHistorial() {
       <div style="font-size:.75rem;color:#94a3b8;">${esc(a.time)}</div>
     </div>`).join('');
 }
+// FIN FN: renderHistorial
 
-// ---------- UTILS ----------
+// FIN BLOQUE: HISTORIAL
+// INICIO BLOQUE: UTILS
+// INICIO FN: cambiarNum
 function cambiarNum(id, delta) {
   const el = document.getElementById(id);
   const v = parseInt(el.value) || 0;
   el.value = Math.max(1, v + delta);
 }
+// FIN FN: cambiarNum
 
+// INICIO FN: handleLogout
 function handleLogout() {
   new bootstrap.Modal(document.getElementById('logoutModal')).show();
 }
+// FIN FN: handleLogout
 
+// INICIO FN: confirmLogout
 function confirmLogout() {
   localStorage.removeItem('token');
   localStorage.removeItem('usuario');
   window.location.href = '/';
 }
+// FIN FN: confirmLogout
 
-// ---------- SESIÓN ----------
+// FIN BLOQUE: UTILS
+// INICIO BLOQUE: SESIÓN
+// INICIO FN: aplicarSesionUsuario
 function aplicarSesionUsuario() {
   const usuario = window.usuarioActual ||
     (() => { try { return JSON.parse(localStorage.getItem('usuario')); } catch { return null; } })();
@@ -601,7 +725,9 @@ function aplicarSesionUsuario() {
   const topbarUserName = document.getElementById('topbarUserName');
   if (topbarUserName) topbarUserName.textContent = primerNombre || 'Empleado';
 }
+// FIN FN: aplicarSesionUsuario
 
+// INICIO FN: poblarSelects
 function poblarSelects() {
   const s = document.getElementById('entrada-prod');
   if (!s) return;
@@ -609,11 +735,16 @@ function poblarSelects() {
     `<option value="${esc(p.id)}">${esc(p.name)}</option>`
   ).join('');
 }
+// FIN FN: poblarSelects
 
-// ---------- INIT ----------
+// FIN BLOQUE: SESIÓN
+// INICIO BLOQUE: INIT
 aplicarSesionUsuario();
 poblarSelects();
 updateKPIs();
 renderPickingSelect();
 renderDanosSection();
 cargarDatos();
+
+// FIN BLOQUE: INIT
+// FIN BLOQUE: Panel del empleado conectado a la API real (/api/empleado).

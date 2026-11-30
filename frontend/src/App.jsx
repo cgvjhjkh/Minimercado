@@ -1,113 +1,87 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { PAGINA_POR_ROL } from './lib/auth';
-<<<<<<< HEAD
-import PerfilMenu from './components/Perfil/PerfilMenu.jsx';
-import { SocketProvider } from './context/SocketContext';
-
-=======
 import { leerSesion } from './lib/api';
 import PerfilMenu from './components/Perfil/PerfilMenu.jsx';
+import AccionesModulo from './components/Acciones/AccionesModulo.jsx';
 import { SocketProvider } from './context/SocketContext';
 
 // Carga perezosa: cada pantalla trae solo su propio CSS
->>>>>>> jeison
+// INICIO FN: Inicio
 const Inicio = lazy(() => import('./components/Inicio/Inicio.jsx'));
+// FIN FN: Inicio
+// INICIO FN: Cliente
 const Cliente = lazy(() => import('./components/Cliente/Cliente.jsx'));
+// FIN FN: Cliente
+// INICIO FN: Empleado
 const Empleado = lazy(() => import('./components/Empleado/Empleado.jsx'));
+// FIN FN: Empleado
+// INICIO FN: Administrador
 const Administrador = lazy(() => import('./components/Administrador/Administrador.jsx'));
+// FIN FN: Administrador
+// INICIO FN: Repartidor
 const Repartidor = lazy(() => import('./components/Repartidor/Repartidor.jsx'));
-<<<<<<< HEAD
+// FIN FN: Repartidor
+// INICIO FN: MapaMonitor
 const MapaMonitor = lazy(() => import('./components/Repartidor/MapaMonitor.jsx'));
-
-function leerUsuario() {
-  try {
-    return JSON.parse(localStorage.getItem('usuario'));
-  } catch {
-    return null;
-  }
-}
-
-const normalizarRol = (rol) => (rol === 'administrador' ? 'admin' : rol);
-
-function RutaProtegida({ rol, roles, children }) {
-  const usuario = leerUsuario();
-  if (!usuario) return <Navigate to="/" replace />;
-  const rolActual = normalizarRol(usuario.rol);
-  const permitidos = (roles || [rol]).map(normalizarRol);
-  if (!permitidos.includes(rolActual)) {
-    return <Navigate to={PAGINA_POR_ROL[usuario.rol] || '/'} replace />;
-  }
-  window.usuarioActual = usuario;
-  return children;
-}
-
-export default function App() {
-  const usuario = leerUsuario();
-  const rol = usuario ? (usuario.rol === 'administrador' ? 'admin' : usuario.rol) : null;
-  const id_usuario = usuario ? usuario.id_usuario : null;
-
-=======
+// FIN FN: MapaMonitor
+// INICIO FN: GoogleRetorno
 const GoogleRetorno = lazy(() => import('./components/Auth/GoogleRetorno.jsx'));
+// FIN FN: GoogleRetorno
 
+// INICIO FN: normalizarRol
 const normalizarRol = (rol) => (rol === 'administrador' ? 'admin' : rol);
+// FIN FN: normalizarRol
 
 // Guardia de sesión: sin sesión válida -> inicio; con otro rol -> su propia pantalla
-function RutaProtegida({ rol, children }) {
+// INICIO FN: RutaProtegida
+function RutaProtegida({ rol, roles, children }) {
   const usuario = leerSesion();
   if (!usuario) return <Navigate to="/" replace />;
   // Contraseña temporal pendiente: el inicio muestra el modal de cambio obligatorio.
   if (usuario.debe_cambiar_contrasena) return <Navigate to="/" replace />;
-  if (normalizarRol(usuario.rol) !== rol) {
+
+  const permitidos = (roles || [rol]).map(normalizarRol);
+  if (!permitidos.includes(normalizarRol(usuario.rol))) {
     return <Navigate to={PAGINA_POR_ROL[usuario.rol] || '/'} replace />;
   }
+
   window.usuarioActual = usuario; // lo leen los scripts de cada pantalla
 
   return (
     <>
       {children}
+      <AccionesModulo />
       <PerfilMenu />
     </>
   );
 }
+// FIN FN: RutaProtegida
 
-// Obtener datos de sesión una vez al inicio
-const usuarioInicial = leerSesion();
-
+// INICIO FN: App
 export default function App() {
->>>>>>> jeison
   return (
     <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Inicio />} />
-<<<<<<< HEAD
-        <Route path="/cliente" element={<RutaProtegida rol="cliente"><Cliente /></RutaProtegida>} />
-        <Route path="/empleado" element={<RutaProtegida rol="empleado"><Empleado /></RutaProtegida>} />
-        <Route path="/administrador" element={<RutaProtegida rol="admin"><Administrador /><PerfilMenu /></RutaProtegida>} />
-        <Route path="/repartidor" element={<RutaProtegida rol="repartidor"><Repartidor /></RutaProtegida>} />
-        <Route path="/repartidor/mapa" element={<RutaProtegida roles={['repartidor', 'admin']}><MapaMonitor /></RutaProtegida>} />
-
-=======
         <Route path="/auth/google/retorno" element={<GoogleRetorno />} />
         <Route path="/cliente" element={<RutaProtegida rol="cliente"><Cliente /></RutaProtegida>} />
         <Route path="/empleado" element={<RutaProtegida rol="empleado"><Empleado /></RutaProtegida>} />
         <Route path="/administrador" element={<RutaProtegida rol="admin"><Administrador /></RutaProtegida>} />
         <Route path="/repartidor" element={<RutaProtegida rol="repartidor"><Repartidor /></RutaProtegida>} />
+        <Route path="/repartidor/mapa" element={<RutaProtegida roles={['repartidor', 'admin']}><MapaMonitor /></RutaProtegida>} />
 
         {/* Compatibilidad con los enlaces antiguos *.html */}
->>>>>>> jeison
         <Route path="/index.html" element={<Navigate to="/" replace />} />
         <Route path="/cliente.html" element={<Navigate to="/cliente" replace />} />
         <Route path="/empleado.html" element={<Navigate to="/empleado" replace />} />
         <Route path="/administrador.html" element={<Navigate to="/administrador" replace />} />
         <Route path="/repartidor.html" element={<Navigate to="/repartidor" replace />} />
-<<<<<<< HEAD
         <Route path="/mapa.html" element={<Navigate to="/repartidor/mapa" replace />} />
-=======
->>>>>>> jeison
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
   );
 }
+// FIN FN: App

@@ -1,3 +1,4 @@
+/* INICIO BLOQUE: Administrador */
 /* Paleta oficial y variables compartidas definidas en theme.css */
 /* --sidebar-w se conserva porque define el layout del menú lateral */
 :root{--sidebar-w:230px;}
@@ -78,3 +79,5 @@ a.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.0
   .stat-card{padding:14px;}
   .table-card .table-header{padding:12px 14px;}
 }
+
+/* FIN BLOQUE: Administrador */

@@ -1,4 +1,4 @@
-// ========== DATA ==========
+// INICIO BLOQUE: DATA
 let products = [];
 let promos = [];
 let productosCargados = false;
@@ -29,6 +29,7 @@ let editingUser = null, editingProd = null, editingPromo = null, deleteCallback 
 
 // Avisa al inicio y a la pantalla del cliente de que el catálogo de MySQL cambió.
 // localStorage sincroniza otras pestañas; el evento cubre la misma ventana.
+// INICIO FN: notificarProductosActualizados
 function notificarProductosActualizados() {
   try {
     localStorage.setItem('productos:actualizados', String(Date.now()));
@@ -37,16 +38,20 @@ function notificarProductosActualizados() {
   // El contador de stock bajo del dashboard depende de los productos.
   cargarResumen(true);
 }
+// FIN FN: notificarProductosActualizados
 
 // Avisa al inicio de que cambiaron las ofertas del carrusel.
+// INICIO FN: notificarPromocionesActualizadas
 function notificarPromocionesActualizadas() {
   try {
     localStorage.setItem('promociones:actualizadas', String(Date.now()));
   } catch (_) { /* almacenamiento no disponible */ }
   window.dispatchEvent(new Event('promociones:actualizadas'));
 }
+// FIN FN: notificarPromocionesActualizadas
 
 // fetch con el JWT del administrador para los endpoints reales del panel.
+// INICIO FN: apiAdmin
 async function apiAdmin(url, opciones = {}) {
   const token = localStorage.getItem('token');
   const headers = { ...(opciones.headers || {}) };
@@ -65,10 +70,13 @@ async function apiAdmin(url, opciones = {}) {
   }
   return data;
 }
+// FIN FN: apiAdmin
 
+// INICIO FN: dinero
 function dinero(valor) {
   return '$' + Number(valor || 0).toLocaleString('es-CO');
 }
+// FIN FN: dinero
 
 // El estado de MySQL se convierte a las etiquetas que usa el panel.
 const ESTADOS_UI = {
@@ -80,13 +88,16 @@ const UI_A_ESTADO = {
   'En Camino': 'en_camino', 'Entregado': 'entregado', 'Cancelado': 'cancelado',
 };
 
-// ===== RUTA Y FILTROS =====
+// FIN BLOQUE: DATA
+// INICIO BLOQUE: RUTA Y FILTROS
 // La URL es la fuente de verdad: /administrador?tab=productos&filtro=stock-bajo
 let filtroProductos = '';   // '', 'stock-bajo', 'agotados'
 let filtroPedidos = '';     // '', 'pendientes'
 let aplicandoRuta = false;
 
-// ========== NAV ==========
+// FIN BLOQUE: RUTA Y FILTROS
+// INICIO BLOQUE: NAV
+// INICIO FN: irA
 function irA(tab, filtro = '') {
   if (typeof window.adminNavegar === 'function') {
     window.adminNavegar(tab, filtro); // React Router actualiza la URL
@@ -98,25 +109,54 @@ function irA(tab, filtro = '') {
   if (filtro) params.set('filtro', filtro);
   window.location.href = `/administrador?${params.toString()}`;
 }
+// FIN FN: irA
 
 // La llama el componente React cada vez que cambia la URL.
+// INICIO FN: aplicarRutaAdmin
 function aplicarRutaAdmin(tab = 'dashboard', filtro = '') {
   filtroProductos = tab === 'productos' ? filtro : '';
   filtroPedidos = tab === 'pedidos' ? filtro : '';
+
+  // El desplegable debe reflejar el filtro que viene de la URL; si no hay
+  // filtro, se limpia para no dejar una selección anterior visible.
+  const selectorPedidos = document.getElementById('pedidoFilter');
+  if (selectorPedidos && filtroPedidos !== 'entregados') selectorPedidos.value = '';
+
   aplicandoRuta = true;
   goSection(tab);
   aplicandoRuta = false;
 }
+// FIN FN: aplicarRutaAdmin
 
+// INICIO FN: limpiarFiltroProductos
 function limpiarFiltroProductos() {
   irA('productos');
 }
+// FIN FN: limpiarFiltroProductos
 
+// Si el usuario cambia el desplegable a mano, se respeta su elección y se
+// quita el filtro que venía de la URL (por ejemplo "entregados").
+// INICIO FN: cambiarFiltroPedidos
+function cambiarFiltroPedidos() {
+  if (filtroPedidos) {
+    filtroPedidos = '';
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('filtro') && typeof window.adminNavegar === 'function') {
+      window.adminNavegar('pedidos');
+    }
+  }
+  renderPedidos();
+}
+// FIN FN: cambiarFiltroPedidos
+
+// INICIO FN: ponerTexto
 function ponerTexto(id, valor) {
   const elemento = document.getElementById(id);
   if (elemento) elemento.textContent = valor;
 }
+// FIN FN: ponerTexto
 
+// INICIO FN: actualizarContadoresDashboard
 function actualizarContadoresDashboard() {
   const datos = resumen || {};
   ponerTexto('ventasHoyValue', dinero(datos.ventasHoy?.monto ?? 0));
@@ -128,7 +168,9 @@ function actualizarContadoresDashboard() {
   ponerTexto('clientesNuevosValue', Number(datos.clientesNuevos ?? 0));
   ponerTexto('clientesNuevosDelta', 'Últimos 30 días');
 }
+// FIN FN: actualizarContadoresDashboard
 
+// INICIO FN: cargarResumen
 async function cargarResumen(forzar = false) {
   if (resumenCargando) return;
   if (resumen && !forzar) {
@@ -149,7 +191,9 @@ async function cargarResumen(forzar = false) {
     resumenCargando = false;
   }
 }
+// FIN FN: cargarResumen
 
+// INICIO FN: cargarPedidos
 async function cargarPedidos(forzar = false) {
   if (pedidosCargando) return;
   if (pedidosCargados && !forzar) return;
@@ -177,13 +221,17 @@ async function cargarPedidos(forzar = false) {
     pedidosCargando = false;
   }
 }
+// FIN FN: cargarPedidos
 
 // Recarga todo el panel cuando entran datos nuevos (pedidos, productos, etc.).
+// INICIO FN: recargarDatosAdmin
 function recargarDatosAdmin() {
   cargarResumen(true);
   cargarPedidos(true);
 }
+// FIN FN: recargarDatosAdmin
 
+// INICIO FN: goSection
 function goSection(name, el) {
   // Navegación manual (sidebar, botones): limpia filtros y refleja la URL.
   if (!aplicandoRuta) {
@@ -221,8 +269,11 @@ function goSection(name, el) {
   if(name==='reportes') { renderReportes(); cargarResumen(); }
   if(name==='dashboard') { renderDashProducts(); cargarResumen(); }
 }
+// FIN FN: goSection
 
-// ========== TOAST ==========
+// FIN BLOQUE: NAV
+// INICIO BLOQUE: TOAST
+// INICIO FN: showToast
 function showToast(msg, type='success') {
   const id = 'toast-' + Date.now();
   const color = type==='success'?'var(--color-exito)':type==='danger'?'var(--color-primario)':'var(--color-primario)';
@@ -231,15 +282,20 @@ function showToast(msg, type='success') {
     `<div id="${id}" class="toast show align-items-center text-white border-0 mb-2" style="background:${color};border-radius:12px;min-width:280px;"><div class="d-flex align-items-center gap-2 p-3"><i class="bi ${icon} fs-5"></i><span style="font-size:.9rem;font-weight:700;">${msg}</span><button class="btn-close btn-close-white ms-auto" onclick="document.getElementById('${id}').remove()"></button></div></div>`);
   setTimeout(()=>{ const t=document.getElementById(id);if(t)t.remove(); },3500);
 }
+// FIN FN: showToast
 
-// ========== PRODUCTS ==========
+// FIN BLOQUE: TOAST
+// INICIO BLOQUE: PRODUCTS
+// INICIO FN: renderDashProducts
 function renderDashProducts() {
   const tb = document.getElementById('dashProductsTable');
   tb.innerHTML = `<thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Stock</th><th>Precio</th></tr></thead>
   <tbody>${products.slice(0,5).map(p=>`<tr><td class="text-muted">${p.id}</td><td><strong>${p.name}</strong></td><td><span class="badge bg-light text-secondary border">${p.cat}</span></td><td><span class="${p.stock<50?'text-danger':'text-success'} fw-bold">${p.stock}</span></td><td><strong>$${p.price.toLocaleString('es-CO')}</strong></td></tr>`).join('')}</tbody>`;
   actualizarContadoresDashboard();
 }
+// FIN FN: renderDashProducts
 
+// INICIO FN: renderProducts
 function renderProducts() {
   const q = (document.getElementById('prodSearch')?.value || '').toLowerCase();
   const catF = document.getElementById('prodCatFilter')?.value || '';
@@ -285,7 +341,9 @@ function renderProducts() {
       </td>
     </tr>`).join('') : '<tr><td colspan="9" class="text-center text-muted py-4">No hay productos que coincidan con el filtro</td></tr>';
 }
+// FIN FN: renderProducts
 
+// INICIO FN: openProductModal
 function openProductModal(id=null) {
   editingProd = id;
   document.getElementById('prodModalTitle').textContent = id ? 'Editar Producto' : 'Nuevo Producto';
@@ -308,8 +366,12 @@ function openProductModal(id=null) {
   }
   new bootstrap.Modal(document.getElementById('productModal')).show();
 }
+// FIN FN: openProductModal
+// INICIO FN: editProduct
 function editProduct(id) { openProductModal(id); }
+// FIN FN: editProduct
 
+// INICIO FN: saveProduct
 async function saveProduct() {
   const nombre = document.getElementById('p-nombre').value.trim();
   const precio = parseInt(document.getElementById('p-precio').value, 10);
@@ -371,7 +433,9 @@ async function saveProduct() {
   if (modal) modal.hide();
   renderProducts();
 }
+// FIN FN: saveProduct
 
+// INICIO FN: toggleProductoEstado
 async function toggleProductoEstado(id, actualActivo) {
   try {
     const respuesta = await fetch(`/api/productos/${id}`, {
@@ -401,8 +465,11 @@ async function toggleProductoEstado(id, actualActivo) {
     showToast('No se pudo actualizar el estado: ' + error.message, 'danger');
   }
 }
+// FIN FN: toggleProductoEstado
 
-// ========== USERS (datos reales de MySQL) ==========
+// FIN BLOQUE: PRODUCTS
+// INICIO BLOQUE: USERS (datos reales de MySQL)
+// INICIO FN: escaparHtml
 function escaparHtml(valor) {
   return String(valor == null ? '' : valor)
     .replace(/&/g, '&amp;')
@@ -411,19 +478,25 @@ function escaparHtml(valor) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+// FIN FN: escaparHtml
 
+// INICIO FN: etiquetaRol
 function etiquetaRol(rol) {
   return ({ cliente:'Cliente', empleado:'Empleado', repartidor:'Repartidor', admin:'Administrador' })[rol] || rol || '—';
 }
+// FIN FN: etiquetaRol
 
+// INICIO FN: colorRol
 function colorRol(rol) {
   if (rol === 'admin') return 'background:var(--color-acento);color:var(--color-negro);';
   if (rol === 'empleado') return 'background:var(--color-acento);color:var(--color-negro);';
   if (rol === 'repartidor') return 'background:var(--color-primario);color:var(--color-blanco);';
   return 'background:var(--color-gris-suave);color:var(--color-negro);';
 }
+// FIN FN: colorRol
 
 // fetch con el JWT que guarda el login en localStorage.
+// INICIO FN: apiUsuarios
 async function apiUsuarios(url, opciones = {}) {
   const token = localStorage.getItem('token');
   const headers = { 'Content-Type': 'application/json', ...(opciones.headers || {}) };
@@ -441,7 +514,9 @@ async function apiUsuarios(url, opciones = {}) {
   }
   return data;
 }
+// FIN FN: apiUsuarios
 
+// INICIO FN: apiPromociones
 async function apiPromociones(url, opciones = {}) {
   const token = localStorage.getItem('token');
   const headers = { ...(opciones.headers || {}) };
@@ -463,10 +538,12 @@ async function apiPromociones(url, opciones = {}) {
   }
   return data;
 }
+// FIN FN: apiPromociones
 
 /**
  * Fetch productos from the API
  */
+// INICIO FN: apiProductos
 async function apiProductos(url, opciones = {}) {
   const token = localStorage.getItem('token');
   const headers = { 'Content-Type': 'application/json', ...(opciones.headers || {}) };
@@ -484,10 +561,12 @@ async function apiProductos(url, opciones = {}) {
   }
   return data;
 }
+// FIN FN: apiProductos
 
 /**
  * Fetch productos from the API and load them
  */
+// INICIO FN: cargarProductos
 async function cargarProductos(forzar = false) {
   if (productosCargados && !forzar) return;
   productosCargando = true;
@@ -519,9 +598,11 @@ async function cargarProductos(forzar = false) {
     productosCargando = false;
   }
 }
+// FIN FN: cargarProductos
 
 // La función renderProducts ya existe y usa el array 'products'
 
+// INICIO FN: cargarUsuarios
 async function cargarUsuarios(forzar = false) {
   const tbody = document.getElementById('usersTable');
   if (!tbody) return;
@@ -564,7 +645,9 @@ async function cargarUsuarios(forzar = false) {
     cargandoUsuarios = false;
   }
 }
+// FIN FN: cargarUsuarios
 
+// INICIO FN: renderUsers
 function renderUsers() {
   const tbody = document.getElementById('usersTable');
   if (!tbody || !usuariosCargados) return;
@@ -606,7 +689,9 @@ function renderUsers() {
     </tr>`;
   }).join('') : '<tr><td colspan="6" class="text-center text-muted py-4">No se encontraron usuarios</td></tr>';
 }
+// FIN FN: renderUsers
 
+// INICIO FN: toggleUserBD
 async function toggleUserBD(id, activo) {
   const usuario = usuarios.find(x => x.id === id);
   if (!usuario) return;
@@ -632,7 +717,9 @@ async function toggleUserBD(id, activo) {
     renderUsers();
   }
 }
+// FIN FN: toggleUserBD
 
+// INICIO FN: prepararRolesUsuario
 function prepararRolesUsuario(rolActual) {
   const select = document.getElementById('u-rol');
   select.innerHTML = `
@@ -649,7 +736,9 @@ function prepararRolesUsuario(rolActual) {
     select.appendChild(opcion);
   }
 }
+// FIN FN: prepararRolesUsuario
 
+// INICIO FN: openUserModal
 function openUserModal() {
   editingUser = null;
   document.getElementById('userModalTitle').textContent = 'Nuevo Usuario';
@@ -663,7 +752,9 @@ function openUserModal() {
   document.getElementById('u-pass-help').textContent = 'Déjala vacía para generar una contraseña temporal. Enviamos la contraseña y un código de verificación al correo del usuario; lo exigiremos en su primer cambio.';
   new bootstrap.Modal(document.getElementById('userModal')).show();
 }
+// FIN FN: openUserModal
 
+// INICIO FN: editUser
 async function editUser(id) {
   if (!usuariosCargados) await cargarUsuarios(true);
   const u = usuarios.find(x => x.id === id);
@@ -684,7 +775,9 @@ async function editUser(id) {
   document.getElementById('u-pass-help').textContent = 'Déjala vacía para conservar la contraseña actual.';
   new bootstrap.Modal(document.getElementById('userModal')).show();
 }
+// FIN FN: editUser
 
+// INICIO FN: toggleUserPassword
 function toggleUserPassword() {
   const input = document.getElementById('u-password');
   const icon = document.getElementById('u-password-icon');
@@ -692,7 +785,9 @@ function toggleUserPassword() {
   input.type = mostrar ? 'text' : 'password';
   icon.className = mostrar ? 'bi bi-eye-slash' : 'bi bi-eye';
 }
+// FIN FN: toggleUserPassword
 
+// INICIO FN: copiarContrasenaTemp
 async function copiarContrasenaTemp() {
   const input = document.getElementById('tempPasswordValue');
   if (!input || !input.value) return;
@@ -705,7 +800,9 @@ async function copiarContrasenaTemp() {
     showToast('Contraseña copiada al portapapeles');
   }
 }
+// FIN FN: copiarContrasenaTemp
 
+// INICIO FN: saveUser
 async function saveUser() {
   const nombre_completo = document.getElementById('u-nombre').value.trim();
   const correo = document.getElementById('u-email').value.trim();
@@ -756,7 +853,9 @@ async function saveUser() {
     boton.innerHTML = textoOriginal;
   }
 }
+// FIN FN: saveUser
 
+// INICIO FN: reenviarCodigoInicial
 async function reenviarCodigoInicial(id) {
   try {
     const data = await apiUsuarios(`${API_USUARIOS}/${id}/reenviar-codigo`, { method: 'POST' });
@@ -765,12 +864,18 @@ async function reenviarCodigoInicial(id) {
     showToast(error.message, 'danger');
   }
 }
+// FIN FN: reenviarCodigoInicial
 
-// ========== PEDIDOS ==========
+// FIN BLOQUE: USERS (datos reales de MySQL)
+// INICIO BLOQUE: PEDIDOS
+// INICIO FN: renderPedidos
 function renderPedidos() {
   const selector = document.getElementById('pedidoFilter');
   const tbody = document.getElementById('pedidosTable');
   if (!selector || !tbody) return;
+
+  // La card "Pedidos Completados" abre esta sección con el filtro puesto.
+  if (filtroPedidos === 'entregados') selector.value = 'Entregado';
 
   const f = selector.value;
   const list = pedidos.filter((p) => {
@@ -801,7 +906,9 @@ function renderPedidos() {
       </td>
     </tr>`).join('') : `<tr><td colspan="7" class="text-center text-muted py-4">${pedidos.length ? 'No hay pedidos con este filtro' : 'Aún no hay pedidos registrados'}</td></tr>`;
 }
+// FIN FN: renderPedidos
 
+// INICIO FN: updatePedidoStatus
 async function updatePedidoStatus(id, nuevoEstadoUI) {
   const estado = UI_A_ESTADO[nuevoEstadoUI];
   if (!estado) return;
@@ -828,8 +935,11 @@ async function updatePedidoStatus(id, nuevoEstadoUI) {
     showToast('No se pudo actualizar el pedido: ' + error.message, 'danger');
   }
 }
+// FIN FN: updatePedidoStatus
 
-// ========== ASIGNACION ==========
+// FIN BLOQUE: PEDIDOS
+// INICIO BLOQUE: ASIGNACION
+// INICIO FN: renderAsignacion
 function renderAsignacion() {
   const tbody = document.getElementById('asignTable');
   if (!tbody) return;
@@ -861,7 +971,9 @@ function renderAsignacion() {
       <td><button class="btn btn-sm text-white fw-bold" style="background:var(--color-primario);border-radius:8px;" onclick="asignarPedido(${p.idNumero})">Asignar</button></td>
     </tr>`).join('');
 }
+// FIN FN: renderAsignacion
 
+// INICIO FN: asignarPedido
 async function asignarPedido(id) {
   const selector = document.getElementById('rep-' + id);
   if (!selector || !selector.value) {
@@ -882,8 +994,11 @@ async function asignarPedido(id) {
     showToast('No se pudo asignar el pedido: ' + error.message, 'danger');
   }
 }
+// FIN FN: asignarPedido
 
-// ========== PROMOCIONES ==========
+// FIN BLOQUE: ASIGNACION
+// INICIO BLOQUE: PROMOCIONES
+// INICIO FN: cargarPromos
 async function cargarPromos() {
   if (promosCargados) return;
   promosCargando = true;
@@ -913,8 +1028,11 @@ async function cargarPromos() {
     promosCargando = false;
   }
 }
+// FIN FN: cargarPromos
 
-// ========== MENSAJES DE CONTACTO ==========
+// FIN BLOQUE: PROMOCIONES
+// INICIO BLOQUE: MENSAJES DE CONTACTO
+// INICIO FN: cargarMensajes
 async function cargarMensajes(forzar = false) {
   if ((mensajesCargados && !forzar) || mensajesCargando) return;
   mensajesCargando = true;
@@ -933,7 +1051,9 @@ async function cargarMensajes(forzar = false) {
     mensajesCargando = false;
   }
 }
+// FIN FN: cargarMensajes
 
+// INICIO FN: fechaMensaje
 function fechaMensaje(valor) {
   const fecha = new Date(valor);
   if (Number.isNaN(fecha.getTime())) return String(valor || '').slice(0, 16).replace('T', ' ');
@@ -941,7 +1061,9 @@ function fechaMensaje(valor) {
     day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
   });
 }
+// FIN FN: fechaMensaje
 
+// INICIO FN: actualizarBadgeMensajes
 function actualizarBadgeMensajes() {
   const sinLeer = mensajes.filter((m) => !m.leido).length;
   ['mensajesBadge', 'chatBadge'].forEach((id) => {
@@ -951,7 +1073,9 @@ function actualizarBadgeMensajes() {
     badge.classList.toggle('d-none', sinLeer === 0);
   });
 }
+// FIN FN: actualizarBadgeMensajes
 
+// INICIO FN: renderMensajes
 function renderMensajes() {
   const tabla = document.getElementById('mensajesTable');
   if (!tabla) return;
@@ -975,13 +1099,17 @@ function renderMensajes() {
       </td>
     </tr>`).join('') : '<tr><td colspan="6" class="text-center py-4 text-muted">No hay mensajes con este filtro.</td></tr>';
 }
+// FIN FN: renderMensajes
 
+// INICIO FN: actualizarBotonMensaje
 function actualizarBotonMensaje() {
   const boton = document.getElementById('mensajeMarcarBtn');
   if (!boton || !mensajeSeleccionado) return;
   boton.textContent = mensajeSeleccionado.leido ? 'Marcar como pendiente' : 'Marcar como leído';
 }
+// FIN FN: actualizarBotonMensaje
 
+// INICIO FN: verMensaje
 function verMensaje(id) {
   const mensaje = mensajes.find((m) => Number(m.id_contacto) === Number(id));
   if (!mensaje) return;
@@ -1001,7 +1129,9 @@ function verMensaje(id) {
   new bootstrap.Modal(document.getElementById('mensajeModal')).show();
   if (!mensaje.leido) marcarMensaje(mensaje.id_contacto, true);
 }
+// FIN FN: verMensaje
 
+// INICIO FN: marcarMensaje
 async function marcarMensaje(id, leido = true) {
   try {
     await apiAdmin(`/api/contacto/${id}/leido`, {
@@ -1022,16 +1152,22 @@ async function marcarMensaje(id, leido = true) {
     return false;
   }
 }
+// FIN FN: marcarMensaje
 
+// INICIO FN: marcarLeidoDirecto
 async function marcarLeidoDirecto(id) {
   await marcarMensaje(id, true);
 }
+// FIN FN: marcarLeidoDirecto
 
+// INICIO FN: marcarMensajeLeido
 async function marcarMensajeLeido() {
   if (!mensajeSeleccionado) return;
   await marcarMensaje(mensajeSeleccionado.id_contacto, !mensajeSeleccionado.leido);
 }
+// FIN FN: marcarMensajeLeido
 
+// INICIO FN: renderPromos
 function renderPromos() {
   const q = (document.getElementById('promoSearch')?.value || '').toLowerCase();
   const list = promos.filter((p) => {
@@ -1057,7 +1193,9 @@ function renderPromos() {
       </td>
     </tr>`).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">No hay promociones que coincidan con el filtro</td></tr>';
 }
+// FIN FN: renderPromos
 
+// INICIO FN: openPromoModal
 function openPromoModal(promo = null) {
   editingPromo = promo;
   document.getElementById('promoModalTitle').textContent = promo ? 'Editar Promoción' : 'Nueva Promoción';
@@ -1082,13 +1220,17 @@ function openPromoModal(promo = null) {
 
   new bootstrap.Modal(document.getElementById('promoModal')).show();
 }
+// FIN FN: openPromoModal
 
+// INICIO FN: editPromo
 function editPromo(id) {
   const promo = promos.find(x => x.id === id);
   if (!promo) { showToast('Promoción no encontrada', 'danger'); return; }
   openPromoModal(promo);
 }
+// FIN FN: editPromo
 
+// INICIO FN: savePromo
 async function savePromo() {
   const code=document.getElementById('promo-code').value.trim().toUpperCase();
   const desc=document.getElementById('promo-desc').value.trim();
@@ -1128,7 +1270,9 @@ async function savePromo() {
     showToast(`No se pudo ${editingPromo ? 'actualizar' : 'crear'} la promoción: ` + error.message, 'danger');
   }
 }
+// FIN FN: savePromo
 
+// INICIO FN: togglePromo
 async function togglePromo(id) {
   const p = promos.find(x => x.id === id);
   if (!p) return;
@@ -1147,8 +1291,11 @@ async function togglePromo(id) {
   renderPromos();
   notificarPromocionesActualizadas();
 }
+// FIN FN: togglePromo
 
-// ========== DELETE ==========
+// FIN BLOQUE: MENSAJES DE CONTACTO
+// INICIO BLOQUE: DELETE
+// INICIO FN: confirmDelete
 function confirmDelete(type, id) {
   document.getElementById('deleteMsg').textContent = `¿Seguro que deseas eliminar este ${type}? Esta acción no se puede deshacer.`;
 
@@ -1218,8 +1365,11 @@ function confirmDelete(type, id) {
   document.getElementById('confirmDeleteBtn').onclick = deleteCallback;
   new bootstrap.Modal(document.getElementById('deleteModal')).show();
 }
+// FIN FN: confirmDelete
 
-// ========== REPORTES ==========
+// FIN BLOQUE: DELETE
+// INICIO BLOQUE: REPORTES
+// INICIO FN: renderReportes
 function renderReportes() {
   const top = resumen?.topProductos || [];
   const contenedorTop = document.getElementById('topProductsChart');
@@ -1259,7 +1409,9 @@ function renderReportes() {
 
   renderResumenMes();
 }
+// FIN FN: renderReportes
 
+// INICIO FN: renderResumenMes
 function renderResumenMes() {
   const datos = resumen?.resumenMes || {};
   ponerTexto('ventasMesValue', dinero(datos.ventas ?? 0));
@@ -1267,7 +1419,9 @@ function renderResumenMes() {
   ponerTexto('ticketPromedioValue', dinero(datos.ticketPromedio ?? 0));
   ponerTexto('clientesMesValue', Number(datos.clientesNuevos ?? 0));
 }
+// FIN FN: renderResumenMes
 
+// INICIO FN: renderGraficoVentas
 function renderGraficoVentas() {
   const chart = document.getElementById('chart');
   const labels = document.getElementById('chartLabels');
@@ -1302,8 +1456,10 @@ function renderGraficoVentas() {
   ponerTexto('mejorDiaValue', mejor ? `${mejor.etiqueta} (${dinero(mejor.total)})` : '—');
   ponerTexto('promedioDiarioValue', dinero(serie.reduce((suma, dia) => suma + dia.total, 0) / 7));
 }
+// FIN FN: renderGraficoVentas
 
-// ========== CHART TOOLTIPS ==========
+// FIN BLOQUE: REPORTES
+// INICIO BLOQUE: CHART TOOLTIPS
 // Delegación: las barras se dibujan con datos reales, después de este script.
 document.addEventListener('mouseover', (evento) => {
   const barra = evento.target.closest && evento.target.closest('.mini-chart .bar');
@@ -1323,14 +1479,20 @@ document.addEventListener('mouseout', (evento) => {
   }
 });
 
+// INICIO FN: handleLogout
 function handleLogout() { new bootstrap.Modal(document.getElementById('logoutModal')).show(); }
+// FIN FN: handleLogout
+// INICIO FN: confirmLogout
 function confirmLogout() {
   localStorage.removeItem('usuario');
   localStorage.removeItem('token');
   window.location.href = '/';
 }
+// FIN FN: confirmLogout
 
-// ============ SESIÓN: MOSTRAR DATOS DEL USUARIO ============
+// FIN BLOQUE: CHART TOOLTIPS
+// INICIO BLOQUE: SESIÓN: MOSTRAR DATOS DEL USUARIO
+// INICIO FN: aplicarSesionUsuario
 function aplicarSesionUsuario(usuario = window.usuarioActual) {
   if (!usuario) return;
   const inicial = (usuario.nombre_completo || '?').trim().charAt(0).toUpperCase();
@@ -1350,6 +1512,7 @@ function aplicarSesionUsuario(usuario = window.usuarioActual) {
   const topbarUserName = document.getElementById('topbarUserName');
   if (topbarUserName) topbarUserName.textContent = primerNombre || 'Admin';
 }
+// FIN FN: aplicarSesionUsuario
 
 // El menú de perfil avisa cuando se guardan cambios.
 window.addEventListener('perfil:actualizado', (evento) => {
@@ -1380,3 +1543,5 @@ aplicarRutaAdmin(
   parametrosIniciales.get('tab') || 'dashboard',
   parametrosIniciales.get('filtro') || ''
 );
+
+// FIN BLOQUE: SESIÓN: MOSTRAR DATOS DEL USUARIO

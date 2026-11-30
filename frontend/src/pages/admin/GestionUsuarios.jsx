@@ -11,6 +11,7 @@ import {
 } from 'react-bootstrap';
 import { authFetch } from '../../lib/api';
 
+// INICIO FN: GestionUsuarios
 const GestionUsuarios = () => {
   const [usuarios, setUsuarios] = useState([]);
   const [total, setTotal] = useState(0);
@@ -143,5 +144,6 @@ const GestionUsuarios = () => {
     </Container>
   );
 };
+// FIN FN: GestionUsuarios
 
 export default GestionUsuarios;

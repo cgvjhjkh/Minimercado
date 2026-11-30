@@ -1,7 +1,4 @@
-// ============================================================
-//  Utilidades compartidas del módulo de repartidor:
-//  cliente HTTP, socket, estados, formato y normalización.
-// ============================================================
+// INICIO BLOQUE: Utilidades compartidas del módulo de repartidor:
 import { io } from 'socket.io-client';
 
 // En desarrollo Vite reenvía /api y /socket.io al backend (3000).
@@ -25,26 +22,35 @@ export const ESTADOS_FINALES = ['entregado', 'cancelado'];
 // El repartidor no puede establecer estos estados (solo admin/empleado).
 export const ESTADOS_SOLO_ADMIN = ['preparando', 'cancelado'];
 
+// INICIO FN: estadoInfo
 export function estadoInfo(id) {
   return ESTADOS.find((e) => e.id === id) || ESTADOS[0];
 }
+// FIN FN: estadoInfo
 
+// INICIO FN: estadoLabel
 export function estadoLabel(id) {
   return estadoInfo(id).label;
 }
+// FIN FN: estadoLabel
 
+// INICIO FN: fmtMoney
 export function fmtMoney(value) {
   const n = Number(value) || 0;
   return '$' + n.toLocaleString('es-CO', { maximumFractionDigits: 0 });
 }
+// FIN FN: fmtMoney
 
+// INICIO FN: fmtFecha
 export function fmtFecha(value) {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' });
 }
+// FIN FN: fmtFecha
 
+// INICIO FN: fmtHora
 export function fmtHora(value = new Date()) {
   return value.toLocaleTimeString('es-CO', {
     hour: '2-digit',
@@ -52,7 +58,9 @@ export function fmtHora(value = new Date()) {
     second: '2-digit'
   });
 }
+// FIN FN: fmtHora
 
+// INICIO FN: haversine
 export function haversine(a, b) {
   if (!a || !b) return 0;
   const R = 6371000;
@@ -63,7 +71,9 @@ export function haversine(a, b) {
   const x = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(x));
 }
+// FIN FN: haversine
 
+// INICIO FN: escapar
 export function escapar(value) {
   return String(value == null ? '' : value)
     .replace(/&/g, '&amp;')
@@ -72,7 +82,9 @@ export function escapar(value) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+// FIN FN: escapar
 
+// INICIO FN: parseResponse
 async function parseResponse(res) {
   let data = null;
   try {
@@ -87,12 +99,16 @@ async function parseResponse(res) {
 
   return data || { success: true };
 }
+// FIN FN: parseResponse
 
+// INICIO FN: apiGet
 export async function apiGet(path) {
   const res = await fetch(API + path, { headers: { Accept: 'application/json' } });
   return parseResponse(res);
 }
+// FIN FN: apiGet
 
+// INICIO FN: apiSend
 export async function apiSend(method, path, body) {
   const init = { method, headers: { Accept: 'application/json' } };
   if (body !== undefined) {
@@ -103,8 +119,10 @@ export async function apiSend(method, path, body) {
   const res = await fetch(API + path, init);
   return parseResponse(res);
 }
+// FIN FN: apiSend
 
 // Normaliza la fila de MySQL al modelo que usan los componentes.
+// INICIO FN: normalizarPedido
 export function normalizarPedido(p) {
   const lat = p.destino_lat !== null && p.destino_lat !== undefined && p.destino_lat !== ''
     ? Number(p.destino_lat)
@@ -131,7 +149,9 @@ export function normalizarPedido(p) {
     tiempo: p.tiempo_estimado_llegada || null
   };
 }
+// FIN FN: normalizarPedido
 
+// INICIO FN: leerUsuario
 export function leerUsuario() {
   try {
     return JSON.parse(localStorage.getItem('usuario')) || null;
@@ -139,9 +159,14 @@ export function leerUsuario() {
     return null;
   }
 }
+// FIN FN: leerUsuario
 
+// INICIO FN: crearSocket
 export function crearSocket() {
   return io(RAW_BASE || window.location.origin, {
     auth: { token: localStorage.getItem('token') || undefined }
   });
 }
+// FIN FN: crearSocket
+
+// FIN BLOQUE: Utilidades compartidas del módulo de repartidor:
