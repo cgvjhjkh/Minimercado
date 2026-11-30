@@ -12,11 +12,13 @@ const authRoutes = require('./routes/auth');
 const adminUsuariosRoutes = require('./routes/adminUsuarios');
 const adminRoutes = require('./routes/admin');
 const clienteRoutes = require('./routes/cliente');
-const empleadoRoutes = require('./routes/empleado');
-const repartidorRoutes = require('./routes/repartidor');
+const crearRouterEmpleado = require('./routes/empleado');
+const crearRouterRepartidor = require('./routes/repartidor');
 const productoRoutes = require('./routes/productos');
 const promocionesRoutes = require('./routes/promociones');
 const contactoRoutes = require('./routes/contacto');
+const notificacionesRoutes = require('./routes/notificaciones');
+const crearRouterChat = require('./routes/chat');
 
 const app = express();
 const server = http.createServer(app);
@@ -27,9 +29,7 @@ const io = new Server(server, {
     }
 });
 
-// ============================================================================
-// Middlewares globales
-// ============================================================================
+// INICIO BLOQUE: Middlewares globales
 app.use(cors({
     origin: process.env.CORS_ORIGIN || '*',
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -37,9 +37,8 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '1mb' }));
 
-// ============================================================================
-// Rutas de la API
-// ============================================================================
+// FIN BLOQUE: Middlewares globales
+// INICIO BLOQUE: Rutas de la API
 app.get('/api/health', (req, res) => {
     res.json({
         success: true,
@@ -54,32 +53,30 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin/usuarios', adminUsuariosRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/cliente', clienteRoutes);
-app.use('/api/empleado', empleadoRoutes);
-app.use('/api/repartidor', repartidorRoutes);
+// Estos routers ya incluyen el segmento /empleado o /repartidor en sus rutas.
+app.use('/api', crearRouterEmpleado(io));
+app.use('/api', crearRouterRepartidor(io));
 app.use('/api/productos', productoRoutes);
 app.use('/api/promociones', promocionesRoutes);
 app.use('/api/contacto', contactoRoutes);
+app.use('/api/notificaciones', notificacionesRoutes);
+app.use('/api/chat', crearRouterChat(io));
 
 // 404 específico para la API (evita devolver el index.html en rutas /api).
 app.use('/api', (req, res) => {
     res.status(404).json({ success: false, error: 'Ruta de API no encontrada.' });
 });
 
-// ============================================================================
-// WebSocket
-// ============================================================================
+// FIN BLOQUE: Rutas de la API
+// INICIO BLOQUE: WebSocket
 registerSocketEvents(io);
 
-// ============================================================================
-// Archivos subidos por los usuarios (fotos de perfil)
-// ============================================================================
+// FIN BLOQUE: WebSocket
+// INICIO BLOQUE: Archivos subidos por los usuarios (fotos de perfil)
 const uploadsPath = path.join(__dirname, '..', 'uploads');
 app.use('/uploads', express.static(uploadsPath));
 
-// ============================================================================
-// Frontend (build de producción)
-// Si existe frontend/dist se sirve desde aquí. En desarrollo se usa Vite.
-// ============================================================================
+// INICIO BLOQUE: Frontend (build de producción)
 const distPath = path.join(__dirname, '..', '..', 'frontend', 'dist');
 if (fs.existsSync(distPath)) {
     app.use(express.static(distPath));
@@ -88,9 +85,8 @@ if (fs.existsSync(distPath)) {
     });
 }
 
-// ============================================================================
-// Manejo centralizado de errores
-// ============================================================================
+// FIN BLOQUE: Archivos subidos por los usuarios (fotos de perfil)
+// INICIO BLOQUE: Manejo centralizado de errores
 app.use((error, req, res, next) => {
     console.error('❌ Error no controlado:', error);
 
@@ -101,9 +97,8 @@ app.use((error, req, res, next) => {
     res.status(500).json({ success: false, error: 'Error interno del servidor.' });
 });
 
-// ============================================================================
-// Arranque
-// ============================================================================
+// FIN BLOQUE: Manejo centralizado de errores
+// INICIO BLOQUE: Arranque
 const PORT = process.env.PORT || 3000;
 
 server.listen(PORT, async () => {
@@ -113,3 +108,6 @@ server.listen(PORT, async () => {
         console.log('✅ Base de datos conectada.');
     }
 });
+
+// FIN BLOQUE: Arranque
+// FIN BLOQUE: Frontend (build de producción)

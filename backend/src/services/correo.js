@@ -11,10 +11,13 @@ const SMTP_SECURE = String(process.env.SMTP_SECURE || '').toLowerCase() === 'tru
 
 let transporter = null;
 
+// INICIO FN: correoConfigurado
 function correoConfigurado() {
     return Boolean(SMTP_HOST && SMTP_FROM);
 }
+// FIN FN: correoConfigurado
 
+// INICIO FN: obtenerTransporter
 function obtenerTransporter() {
     if (transporter) return transporter;
 
@@ -30,6 +33,7 @@ function obtenerTransporter() {
 
     return transporter;
 }
+// FIN FN: obtenerTransporter
 
  function escaparHtml(valor) {
     return String(valor ?? '')
@@ -44,6 +48,7 @@ function obtenerTransporter() {
  * Envía el código de 6 dígitos para recuperar la contraseña.
  * Lanza un error con code = 'SMTP_NO_CONFIGURADO' cuando no hay credenciales.
  */
+// INICIO FN: enviarCodigoRecuperacion
 async function enviarCodigoRecuperacion({ correo, nombre, codigo }) {
     if (!correoConfigurado()) {
         const error = new Error('El envío de correos no está configurado en el servidor.');
@@ -82,12 +87,14 @@ async function enviarCodigoRecuperacion({ correo, nombre, codigo }) {
         `
     });
 }
+// FIN FN: enviarCodigoRecuperacion
 
 /**
  * Envía la contraseña temporal y el código de 6 dígitos que exige el primer
  * cambio de contraseña de una cuenta creada por el administrador.
  * Lanza un error con code = 'SMTP_NO_CONFIGURADO' cuando no hay credenciales.
  */
+// INICIO FN: enviarCodigoVerificacionInicial
 async function enviarCodigoVerificacionInicial({ correo, nombre, codigo, contrasenaTemporal }) {
     if (!correoConfigurado()) {
         const error = new Error('El envío de correos no está configurado en el servidor.');
@@ -132,12 +139,14 @@ async function enviarCodigoVerificacionInicial({ correo, nombre, codigo, contras
         `
     });
 }
+// FIN FN: enviarCodigoVerificacionInicial
 
 /**
  * Reenvía al correo de la tienda un mensaje escrito desde el formulario
  * público de contacto. No lanza si SMTP está caído: el mensaje ya quedó
  * guardado en MySQL y el usuario debe recibir confirmación igualmente.
  */
+// INICIO FN: enviarMensajeContacto
 async function enviarMensajeContacto({ nombre, correo, telefono, asunto, mensaje }) {
     if (!correoConfigurado()) return false;
 
@@ -176,6 +185,7 @@ async function enviarMensajeContacto({ nombre, correo, telefono, asunto, mensaje
 
     return true;
 }
+// FIN FN: enviarMensajeContacto
 
 module.exports = {
     correoConfigurado,

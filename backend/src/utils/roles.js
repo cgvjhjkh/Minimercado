@@ -1,14 +1,13 @@
 const { normalizarRol } = require('../config/permissions');
 
-// ============================================================================
-// Adaptador de roles para la base de datos
-// ----------------------------------------------------------------------------
+// INICIO BLOQUE: Adaptador de roles para la base de datos
 // Algunos esquemas usan "administrador" y otros "admin". Esta función lee la
 // definición real de la columna usuario.rol y devuelve el valor que la BD
 // acepta, evitando errores de ENUM en MySQL en modo estricto.
 // ============================================================================
 const cacheRoles = new Map();
 
+// INICIO FN: obtenerValoresEnum
 async function obtenerValoresEnum(connection) {
     if (cacheRoles.has('rol')) return cacheRoles.get('rol');
 
@@ -30,7 +29,9 @@ async function obtenerValoresEnum(connection) {
         return null;
     }
 }
+// FIN FN: obtenerValoresEnum
 
+// INICIO FN: resolverRolDB
 async function resolverRolDB(connection, rol) {
     const normalizado = normalizarRol(rol);
     const valores = await obtenerValoresEnum(connection);
@@ -44,5 +45,8 @@ async function resolverRolDB(connection, rol) {
 
     return normalizado;
 }
+// FIN FN: resolverRolDB
 
 module.exports = { resolverRolDB };
+
+// FIN BLOQUE: Adaptador de roles para la base de datos

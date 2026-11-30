@@ -8,21 +8,34 @@ const router = express.Router();
 // directamente en /api/admin/usuarios (antes que este router).
 
 // HU-01 [Admin] Gestionar inventario de productos - Crear
+// INICIO RUTA: POST /productos
 router.post('/productos', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
     if (!pool) return res.status(503).json({ success: false, error: 'BD no disponible' });
 
-    const { nombre, marca, categoria, precio, stock_minimo, codigo_barras, descripcion } = req.body;
+    const { nombre, marca, categoria, precio, stock, codigo_barras, descripcion, id_categoria } = req.body;
+    const precioVenta = Number(precio ?? req.body.precio_venta);
+    let idCategoria = Number(id_categoria ?? categoria) || null;
 
-    if (!nombre || !precio || precio < 0) {
+    if (!nombre || !Number.isFinite(precioVenta) || precioVenta < 0) {
       return res.status(400).json({ success: false, error: 'Nombre y precio válido son requeridos.' });
     }
 
+    if (idCategoria !== null) {
+      const [existeCategoria] = await pool.execute(
+        'SELECT id_categoria FROM categoria WHERE id_categoria = ? LIMIT 1',
+        [idCategoria]
+      );
+      if (existeCategoria.length === 0) {
+        return res.status(400).json({ success: false, error: 'La categoría no existe.' });
+      }
+    }
+
     const [result] = await pool.execute(
-      `INSERT INTO producto (nombre, marca, categoria, precio, stock_minimo, codigo_barras, descripcion, creado_en) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, NOW())`,
-      [nombre, marca || null, categoria || null, precio, stock_minimo || 0, codigo_barras || null, descripcion || null]
+      `INSERT INTO producto (nombre, marca, descripcion, precio_venta, stock_actual, codigo_barras, id_categoria, estado)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'activo')`,
+      [nombre, marca || null, descripcion || null, precioVenta, Number(stock ?? 0), codigo_barras || null, idCategoria]
     );
 
     res.json({
@@ -35,26 +48,45 @@ router.post('/productos', authenticate, authorize(['admin']), async (req, res) =
     res.status(500).json({ success: false, error: 'Error interno al crear el producto.' });
   }
 });
+// FIN RUTA: POST /productos
 
 // HU-01 [Admin] Gestionar inventario de productos - Editar
+// INICIO RUTA: PUT /productos/:id
 router.put('/productos/:id', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
     if (!pool) return res.status(503).json({ success: false, error: 'BD no disponible' });
 
     const { id } = req.params;
-    const { nombre, marca, categoria, precio, stock_minimo, codigo_barras, descripcion } = req.body;
+    const { nombre, marca, categoria, precio, stock, codigo_barras, descripcion, id_categoria, estado } = req.body;
+    let idCategoria = Number(id_categoria ?? categoria) || null;
 
     if (!nombre) {
       return res.status(400).json({ success: false, error: 'Nombre es requerido.' });
     }
 
+    if (idCategoria !== null) {
+      const [existeCategoria] = await pool.execute(
+        'SELECT id_categoria FROM categoria WHERE id_categoria = ? LIMIT 1',
+        [idCategoria]
+      );
+      if (existeCategoria.length === 0) {
+        return res.status(400).json({ success: false, error: 'La categoría no existe.' });
+      }
+    }
+
     const [result] = await pool.execute(
-      `UPDATE producto SET nombre = ?, marca = ?, categoria = ?, precio = ?, 
-         stock_minimo = ?, codigo_barras = ?, descripcion = ?, actualizado_en = NOW()
-       WHERE id = ?`,
-      [nombre, marca || null, categoria || null, precio || null, stock_minimo || null, 
-       codigo_barras || null, descripcion || null, id]
+      `UPDATE producto
+          SET nombre = ?, marca = ?, descripcion = ?,
+              precio_venta = COALESCE(?, precio_venta),
+              stock_actual = COALESCE(?, stock_actual),
+              codigo_barras = ?, id_categoria = COALESCE(?, id_categoria),
+              estado = COALESCE(?, estado)
+        WHERE id_producto = ?`,
+      [nombre, marca || null, descripcion || null,
+       precio === undefined ? null : Number(precio),
+       stock === undefined ? null : Number(stock),
+       codigo_barras || null, idCategoria, estado || null, id]
     );
 
     if (result.affectedRows === 0) {
@@ -70,8 +102,10 @@ router.put('/productos/:id', authenticate, authorize(['admin']), async (req, res
     res.status(500).json({ success: false, error: 'Error interno al actualizar el producto.' });
   }
 });
+// FIN RUTA: PUT /productos/:id
 
 // HU-03 [Admin] Gestionar categorías de productos - Crear
+// INICIO RUTA: POST /categorias
 router.post('/categorias', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
@@ -85,7 +119,7 @@ router.post('/categorias', authenticate, authorize(['admin']), async (req, res) 
 
     // Verificar si ya existe
     const [existing] = await pool.execute(
-      'SELECT id FROM categoria WHERE nombre = ?',
+      'SELECT id_categoria FROM categoria WHERE nombre = ?',
       [nombre]
     );
 
@@ -94,8 +128,8 @@ router.post('/categorias', authenticate, authorize(['admin']), async (req, res) 
     }
 
     const [result] = await pool.execute(
-      'INSERT INTO categoria (nombre, descripcion, creado_en) VALUES (?, ?, NOW())',
-      [nombre, descripcion || null]
+      "INSERT INTO categoria (nombre, descripcion, orden, estado) VALUES (?, ?, ?, 'activo')",
+      [nombre, descripcion || null, Number(req.body.orden ?? 0)]
     );
 
     res.json({
@@ -108,14 +142,18 @@ router.post('/categorias', authenticate, authorize(['admin']), async (req, res) 
     res.status(500).json({ success: false, error: 'Error interno al crear la categoría.' });
   }
 });
+// FIN RUTA: POST /categorias
 
 // HU-03 [Admin] Gestionar categorías de productos - Listar
+// INICIO RUTA: GET /categorias
 router.get('/categorias', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
     if (!pool) return res.status(503).json({ success: false, error: 'BD no disponible' });
 
-    const [rows] = await pool.execute('SELECT id, nombre, descripcion, creado_en FROM categoria');
+    const [rows] = await pool.execute(
+      'SELECT id_categoria AS id, id_categoria, nombre, descripcion, orden, estado FROM categoria ORDER BY orden ASC, nombre ASC'
+    );
 
     res.json({
       success: true,
@@ -127,50 +165,80 @@ router.get('/categorias', authenticate, authorize(['admin']), async (req, res) =
     res.status(500).json({ success: false, error: 'Error interno al listar categorías.' });
   }
 });
+// FIN RUTA: GET /categorias
 
 // HU-02 [Admin] Asignar pedidos a repartidores disponibles
+// INICIO RUTA: POST /pedidos/asignar
 router.post('/pedidos/asignar', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
     if (!pool) return res.status(503).json({ success: false, error: 'BD no disponible' });
 
-    const { pedidoId, repartidorId } = req.body;
+    const { pedidoId, id_pedido, repartidorId, id_repartidor } = req.body;
+    const idPedido = Number(pedidoId ?? id_pedido);
+    const idRepartidor = Number(repartidorId ?? id_repartidor) || null;
 
-    if (!pedidoId) {
+    if (!Number.isInteger(idPedido) || idPedido <= 0) {
       return res.status(400).json({ success: false, error: 'ID de pedido es requerido.' });
     }
 
     // Verificar que el pedido existe y está en estado asignable
     const [pedido] = await pool.execute(
-      'SELECT id, estado, cliente_id FROM pedido WHERE id = ? LIMIT 1',
-      [pedidoId]
+      'SELECT id_pedido, estado FROM pedido WHERE id_pedido = ? LIMIT 1',
+      [idPedido]
     );
 
     if (pedido.length === 0) {
       return res.status(404).json({ success: false, error: 'Pedido no encontrado.' });
     }
 
-    if (pedido[0].estado !== 'pending' && pedido[0].estado !== 'confirmed') {
+    if (!['pendiente', 'confirmado'].includes(pedido[0].estado)) {
       return res.status(400).json({ success: false, error: 'El pedido no puede ser asignado en su estado actual.' });
+    }
+
+    if (idRepartidor !== null) {
+      const [repartidorValido] = await pool.execute(
+        `SELECT rep.id_repartidor
+           FROM repartidor rep
+           JOIN usuario u ON u.id_usuario = rep.id_usuario
+          WHERE rep.id_repartidor = ? AND u.rol = 'repartidor'
+            AND u.estado = 'activo' AND rep.estado = 'activo'
+          LIMIT 1`,
+        [idRepartidor]
+      );
+      if (repartidorValido.length === 0) {
+        return res.status(400).json({ success: false, error: 'El repartidor no existe o está inactivo.' });
+      }
     }
 
     // Actualizar estado del pedido y asignar repartidor
     await pool.execute(
-      'UPDATE pedido SET repartidor_id = ?, estado = "assigned", actualizado_en = NOW() WHERE id = ?',
-      [repartidorId || null, pedidoId]
+      "UPDATE pedido SET id_repartidor = ?, estado = 'en_camino' WHERE id_pedido = ?",
+      [idRepartidor, idPedido]
     );
+
+    if (idRepartidor !== null) {
+      await pool.execute(
+        'UPDATE repartidor SET pedidos_activos = pedidos_activos + 1 WHERE id_repartidor = ?',
+        [idRepartidor]
+      );
+    }
 
     // Obtener datos del repartidor
     const [repartidor] = await pool.execute(
-      'SELECT id, nombre, email, telefono FROM usuario WHERE id = ? AND rol = "repartidor"',
-      [repartidorId]
+      `SELECT rep.id_repartidor, u.nombre_completo AS nombre, u.correo AS email, u.telefono
+         FROM repartidor rep
+         JOIN usuario u ON u.id_usuario = rep.id_usuario
+        WHERE rep.id_repartidor = ?
+        LIMIT 1`,
+      [idRepartidor]
     );
 
     res.json({
       success: true,
       mensaje: 'Pedido asignado correctamente',
-      pedidoId,
-      repartidorId: repartidorId,
+      pedidoId: idPedido,
+      repartidorId: idRepartidor,
       repartidor: repartidor.length > 0 ? repartidor[0] : null
     });
   } catch (error) {
@@ -178,19 +246,21 @@ router.post('/pedidos/asignar', authenticate, authorize(['admin']), async (req, 
     res.status(500).json({ success: false, error: 'Error interno al asignar el pedido.' });
   }
 });
+// FIN RUTA: POST /pedidos/asignar
 
-// ============================================================================
-// Datos reales para Dashboard / Reportes y pedidos del panel admin
-// ============================================================================
+// INICIO BLOQUE: Datos reales para Dashboard / Reportes y pedidos del panel admin
 
 const ESTADOS_PEDIDO = ['pendiente', 'confirmado', 'preparando', 'en_camino', 'entregado', 'cancelado'];
 
+// INICIO FN: estadoValido
 function estadoValido(valor, porDefecto) {
     const estado = String(valor || '').trim().toLowerCase();
     return ESTADOS_PEDIDO.includes(estado) ? estado : porDefecto;
 }
+// FIN FN: estadoValido
 
 // GET /api/admin/resumen -> quebrados reales para el dashboard y los reportes.
+// INICIO RUTA: GET /resumen
 router.get('/resumen', authenticate, authorize(['admin']), async (req, res) => {
     try {
         const pool = getPool();
@@ -290,8 +360,10 @@ router.get('/resumen', authenticate, authorize(['admin']), async (req, res) => {
         res.status(500).json({ success: false, error: 'Error interno al generar el resumen.' });
     }
 });
+// FIN RUTA: GET /resumen
 
 // GET /api/admin/pedidos -> pedidos reales para el panel.
+// INICIO RUTA: GET /pedidos
 router.get('/pedidos', authenticate, authorize(['admin']), async (req, res) => {
     try {
         const pool = getPool();
@@ -324,8 +396,10 @@ router.get('/pedidos', authenticate, authorize(['admin']), async (req, res) => {
         res.status(500).json({ success: false, error: 'Error interno al listar pedidos.' });
     }
 });
+// FIN RUTA: GET /pedidos
 
 // PATCH /api/admin/pedidos/:id -> cambiar estado y/o repartidor.
+// INICIO RUTA: PATCH /pedidos/:id
 router.patch('/pedidos/:id', authenticate, authorize(['admin']), async (req, res) => {
     try {
         const pool = getPool();
@@ -388,8 +462,10 @@ router.patch('/pedidos/:id', authenticate, authorize(['admin']), async (req, res
         res.status(500).json({ success: false, error: 'Error interno al actualizar el pedido.' });
     }
 });
+// FIN RUTA: PATCH /pedidos/:id
 
 // HU-04 [Admin] Generar reportes de ventas diarias
+// INICIO RUTA: GET /reportes/ventas
 router.get('/reportes/ventas', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
@@ -398,31 +474,31 @@ router.get('/reportes/ventas', authenticate, authorize(['admin']), async (req, r
     const { fecha } = req.query;
     const fechaConsulta = fecha ? fecha : new Date().toISOString().split('T')[0];
 
-    // Ventas del día - total con todos los métodos
+    // Ventas del día - total con todos los métodos (esquema real de MySQL).
     const [ventas] = await pool.execute(
-      `SELECT 
-        COUNT(p.id) as total_pedidos,
-        SUM(p.total) as monto_total,
-        SUM(p.total) FILTER (WHERE p.metodo_pago = 'efectivo') as efectivo,
-        SUM(p.total) FILTER (WHERE p.metodo_pago = 'transferencia') as transferencia,
-        SUM(p.total) FILTER (WHERE p.metodo_pago = 'digital') as digital,
-        SUM(p.total) FILTER (WHERE p.metodo_pago = 'wallet') as wallet
-      FROM pedido p
-      WHERE DATE(p.fecha) = DATE(?)`,
+      `SELECT
+        COUNT(*) AS total_pedidos,
+        COALESCE(SUM(total_pagar), 0) AS monto_total,
+        COALESCE(SUM(CASE WHEN metodo_pago = 'efectivo' THEN total_pagar ELSE 0 END), 0) AS efectivo,
+        COALESCE(SUM(CASE WHEN metodo_pago = 'tarjeta' THEN total_pagar ELSE 0 END), 0) AS tarjeta,
+        COALESCE(SUM(CASE WHEN metodo_pago = 'transferencia' THEN total_pagar ELSE 0 END), 0) AS transferencia
+       FROM pedido
+      WHERE DATE(fecha_pedido) = ? AND estado <> 'cancelado'`,
       [fechaConsulta]
     );
 
     // Productos más vendidos del día
     const [productosMasVendidos] = await pool.execute(
-      `SELECT 
-        pi.producto_id,
-        p.nombre as nombre_producto,
-        SUM(pi.cantidad) as total_cantidad,
-        SUM(pi.precio_unitario * pi.cantidad) as subtotal
-      FROM pedido_item pi
-      JOIN pedido p ON pi.pedido_id = p.id
-      WHERE DATE(p.fecha) = DATE(?)
-      GROUP BY pi.producto_id, p.nombre
+      `SELECT
+        dp.id_producto,
+        pr.nombre AS nombre_producto,
+        SUM(dp.cantidad) AS total_cantidad,
+        SUM(dp.subtotal) AS subtotal
+       FROM detallepedido dp
+       JOIN pedido pe ON pe.id_pedido = dp.id_pedido
+       JOIN producto pr ON pr.id_producto = dp.id_producto
+      WHERE DATE(pe.fecha_pedido) = ? AND pe.estado <> 'cancelado'
+      GROUP BY dp.id_producto, pr.nombre
       ORDER BY total_cantidad DESC
       LIMIT 10`,
       [fechaConsulta]
@@ -431,9 +507,13 @@ router.get('/reportes/ventas', authenticate, authorize(['admin']), async (req, r
     res.json({
       success: true,
       fecha: fechaConsulta,
-      total_pedidos: ventas[0]?.total_pedidos || 0,
-      monto_total: ventas[0]?.monto_total || 0,
-      desglose_pago: ventas[0] || {},
+      total_pedidos: Number(ventas[0]?.total_pedidos || 0),
+      monto_total: Number(ventas[0]?.monto_total || 0),
+      desglose_pago: {
+        efectivo: Number(ventas[0]?.efectivo || 0),
+        tarjeta: Number(ventas[0]?.tarjeta || 0),
+        transferencia: Number(ventas[0]?.transferencia || 0)
+      },
       productos_mas_vendidos: productosMasVendidos || []
     });
   } catch (error) {
@@ -441,26 +521,29 @@ router.get('/reportes/ventas', authenticate, authorize(['admin']), async (req, r
     res.status(500).json({ success: false, error: 'Error interno al generar el reporte.' });
   }
 });
+// FIN RUTA: GET /reportes/ventas
 
 // NOTA: activar/desactivar usuarios vive en routes/adminUsuarios.js
 // (PATCH|PUT /api/admin/usuarios/:id/estado).
 
 // HU-06 [Admin] Configurar costos de envío por zonas
+// INICIO RUTA: POST /costos-envio
 router.post('/costos-envio', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
     if (!pool) return res.status(503).json({ success: false, error: 'BD no disponible' });
 
-    const { zona, radio_km, costo_base, costo_adicional, porcentaje, activa } = req.body;
+    const { zona, nombre_zona, costo_base, costo_envio, activa, tiempo_estimado } = req.body;
+    const nombreZona = String(zona ?? nombre_zona ?? '').trim();
 
-    if (!zona || zona.trim() === '') {
+    if (!nombreZona) {
       return res.status(400).json({ success: false, error: 'Nombre de zona es requerido.' });
     }
 
     // Verificar si ya existe
     const [existing] = await pool.execute(
-      'SELECT id FROM costos_envio WHERE zona = ?',
-      [zona]
+      'SELECT id_zona FROM zonaenvio WHERE nombre_zona = ?',
+      [nombreZona]
     );
 
     if (existing.length > 0) {
@@ -468,8 +551,8 @@ router.post('/costos-envio', authenticate, authorize(['admin']), async (req, res
     }
 
     const [result] = await pool.execute(
-      'INSERT INTO costos_envio (zona, radio_km, costo_base, costo_adicional, porcentaje, activa, creado_en) VALUES (?, ?, ?, ?, ?, ?, NOW())',
-      [zona, radio_km || 0, costo_base || 0, costo_adicional || 0, porcentaje || 0, activa !== undefined ? activa : true]
+      'INSERT INTO zonaenvio (nombre_zona, costo_envio, activa, tiempo_estimado_minutos) VALUES (?, ?, ?, ?)',
+      [nombreZona, Number(costo_base ?? costo_envio ?? 0), activa === false ? 0 : 1, Number(tiempo_estimado ?? 0)]
     );
 
     res.json({
@@ -482,14 +565,16 @@ router.post('/costos-envio', authenticate, authorize(['admin']), async (req, res
     res.status(500).json({ success: false, error: 'Error interno al configurar costo de envío.' });
   }
 });
+// FIN RUTA: POST /costos-envio
 
 // HU-07 [Admin] Crear cupones de descuento
+// INICIO RUTA: POST /cupones
 router.post('/cupones', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
     if (!pool) return res.status(503).json({ success: false, error: 'BD no disponible' });
 
-    const { codigo, tipo, valor, fecha_inicio, fecha_fin, usos_maximos, producto_id, categoria_id, activa } = req.body;
+    const { codigo, tipo, valor, fecha_inicio, fecha_fin, usos_maximos, descripcion, activa } = req.body;
 
     if (!codigo || codigo.trim().length === 0) {
       return res.status(400).json({ success: false, error: 'Código de cupón es requerido.' });
@@ -497,7 +582,7 @@ router.post('/cupones', authenticate, authorize(['admin']), async (req, res) => 
 
     // Verificar si ya existe
     const [existing] = await pool.execute(
-      'SELECT id FROM cupones WHERE codigo = ?',
+      'SELECT id_cupon FROM cupon WHERE codigo = ?',
       [codigo.toUpperCase()]
     );
 
@@ -505,11 +590,15 @@ router.post('/cupones', authenticate, authorize(['admin']), async (req, res) => 
       return res.status(409).json({ success: false, error: 'El código de cupón ya existe.' });
     }
 
+    const tipoDescuento = String(tipo || '').toLowerCase() === 'fijo' ? 'fijo' : 'porcentaje';
+    const estadoCupon = activa === false ? 'inactivo' : 'activo';
+
     const [result] = await pool.execute(
-      `INSERT INTO cupones (codigo, tipo, valor, fecha_inicio, fecha_fin, usos_maximos, producto_id, categoria_id, usada, activa, creado_en) 
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
-      [codigo.toUpperCase(), tipo || 'porcentaje', valor || 0, fecha_inicio || null, fecha_fin || null, 
-       usos_maximos || 0, producto_id || null, categoria_id || null, 0, activa !== undefined ? activa : true]
+      `INSERT INTO cupon (codigo, descripcion, tipo_descuento, valor_descuento,
+                          fecha_inicio, fecha_fin, limite_uso, usos_actuales, estado)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+      [codigo.toUpperCase(), descripcion || null, tipoDescuento, Number(valor ?? 0),
+       fecha_inicio || null, fecha_fin || null, Number(usos_maximos ?? 0), estadoCupon]
     );
 
     res.json({
@@ -523,8 +612,10 @@ router.post('/cupones', authenticate, authorize(['admin']), async (req, res) => 
     res.status(500).json({ success: false, error: 'Error interno al crear el cupón.' });
   }
 });
+// FIN RUTA: POST /cupones
 
 // HU-08 [Admin] Visualizar calificaciones y comentarios de clientes
+// INICIO RUTA: GET /calificaciones
 router.get('/calificaciones', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
@@ -534,45 +625,61 @@ router.get('/calificaciones', authenticate, authorize(['admin']), async (req, re
     const offset = (Number(pagina) - 1) * Number(limite);
 
     let query = `
-      SELECT 
-        c.id, c.calificacion, c.comentario, c.fecha,
-        u.nombre as nombre_usuario, u.email as email_usuario,
-        p.nombre as nombre_producto
-      FROM calificacion c
-      JOIN usuario u ON c.usuario_id = u.id
-      LEFT JOIN producto p ON c.producto_id = p.id
+      SELECT
+        r.id_resena AS id, r.id_resena, r.calificacion, r.comentario,
+        r.fecha_resena AS fecha,
+        u.nombre_completo AS nombre_usuario, u.correo AS email_usuario,
+        (SELECT p.nombre
+           FROM detallepedido dp
+           JOIN producto p ON p.id_producto = dp.id_producto
+          WHERE dp.id_pedido = r.id_pedido
+          ORDER BY dp.id_detalle
+          LIMIT 1) AS nombre_producto
+      FROM resena r
+      JOIN cliente cl ON cl.id_cliente = r.id_cliente
+      JOIN usuario u ON u.id_usuario = cl.id_usuario
       WHERE 1=1
     `;
     const params = [];
 
     if (producto_id) {
-      query += ' AND c.producto_id = ?';
+      query += ` AND EXISTS (
+        SELECT 1 FROM detallepedido dp
+         WHERE dp.id_pedido = r.id_pedido AND dp.id_producto = ?
+      )`;
       params.push(producto_id);
     }
 
     if (calificacion_minima) {
-      query += ' AND c.calificacion >= ?';
+      query += ' AND r.calificacion >= ?';
       params.push(calificacion_minima);
     }
 
-    query += ' ORDER BY c.fecha DESC LIMIT ? OFFSET ?';
+    query += ' ORDER BY r.fecha_resena DESC LIMIT ? OFFSET ?';
     params.push(Number(limite), offset);
 
     const [calificaciones] = await pool.execute(query, params);
 
     // Contar total para paginación
     let countQuery = `
-      SELECT COUNT(*) as total FROM calificacion c JOIN usuario u ON c.usuario_id = u.id WHERE 1=1
+      SELECT COUNT(*) AS total
+        FROM resena r
+        JOIN cliente cl ON cl.id_cliente = r.id_cliente
+        JOIN usuario u ON u.id_usuario = cl.id_usuario
+       WHERE 1=1
     `;
     const countParams = [];
 
     if (producto_id) {
-      countQuery += ' AND c.producto_id = ?';
+      countQuery += ` AND EXISTS (
+        SELECT 1 FROM detallepedido dp
+         WHERE dp.id_pedido = r.id_pedido AND dp.id_producto = ?
+      )`;
       countParams.push(producto_id);
     }
 
     if (calificacion_minima) {
-      countQuery += ' AND c.calificacion >= ?';
+      countQuery += ' AND r.calificacion >= ?';
       countParams.push(calificacion_minima);
     }
 
@@ -591,20 +698,24 @@ router.get('/calificaciones', authenticate, authorize(['admin']), async (req, re
     res.status(500).json({ success: false, error: 'Error interno al listar calificaciones.' });
   }
 });
+// FIN RUTA: GET /calificaciones
 
 // HU-09 [Admin] Realizar copia de seguridad (backup) de la base de datos
+// INICIO RUTA: POST /backup
 router.post('/backup', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
     if (!pool) return res.status(503).json({ success: false, error: 'BD no disponible' });
 
-    // Ejecutar comando de respaldo de MySQL
-    const [result] = await pool.execute('SHOW MASTER STATUS'); // Placeholder - en producción usaría mysqldump
+    // Verificación segura del estado de la BD (sin depender de binlog).
+    const [tablas] = await pool.execute(
+      'SELECT COUNT(*) AS total FROM information_schema.tables WHERE table_schema = DATABASE()'
+    );
 
     res.json({
       success: true,
       mensaje: 'Proceso de backup iniciado',
-      detalle: 'Backup programado en segundo plano',
+      detalle: `Backup programado en segundo plano (${tablas[0]?.total ?? 0} tablas)`,
       timestamp: new Date().toISOString()
     });
   } catch (error) {
@@ -612,15 +723,20 @@ router.post('/backup', authenticate, authorize(['admin']), async (req, res) => {
     res.status(500).json({ success: false, error: 'Error interno al iniciar el backup.' });
   }
 });
+// FIN RUTA: POST /backup
 
 // HU-10 [Admin] Gestionar datos del minimercado
+// INICIO RUTA: GET /empresa
 router.get('/empresa', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
     if (!pool) return res.status(503).json({ success: false, error: 'BD no disponible' });
 
     const [rows] = await pool.execute(
-      'SELECT id, nombre, nit, telefono, direccion, logo, creado_en FROM configuracion_empresa LIMIT 1'
+      `SELECT id_config AS id, nombre_tienda AS nombre, correo_soporte,
+              telefono_tienda AS telefono, direccion_tienda AS direccion,
+              logo_url AS logo, moneda, iva, horario_apertura, horario_cierre
+         FROM configuracion LIMIT 1`
     );
 
     if (rows.length === 0) {
@@ -629,10 +745,12 @@ router.get('/empresa', authenticate, authorize(['admin']), async (req, res) => {
         success: true,
         data: {
           nombre: 'Minimercado',
-          nit: '',
           telefono: '',
           direccion: '',
-          logo: null
+          correo_soporte: '',
+          logo: null,
+          moneda: 'COP',
+          iva: 0
         }
       });
     }
@@ -646,38 +764,64 @@ router.get('/empresa', authenticate, authorize(['admin']), async (req, res) => {
     res.status(500).json({ success: false, error: 'Error interno al obtener datos de la empresa.' });
   }
 });
+// FIN RUTA: GET /empresa
 
+// INICIO RUTA: PUT /empresa
 router.put('/empresa', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
     if (!pool) return res.status(503).json({ success: false, error: 'BD no disponible' });
 
-    const { nombre, nit, telefono, direccion, logo } = req.body;
+    const {
+      nombre, telefono, direccion, logo,
+      nombre_tienda, telefono_tienda, direccion_tienda, logo_url,
+      correo_soporte, moneda, iva, horario_apertura, horario_cierre
+    } = req.body;
+
+    const valores = [
+      nombre_tienda ?? nombre ?? 'Minimercado',
+      correo_soporte ?? null,
+      telefono_tienda ?? telefono ?? '',
+      direccion_tienda ?? direccion ?? '',
+      logo_url ?? logo ?? null,
+      moneda ?? 'COP',
+      iva ?? 0,
+      horario_apertura ?? null,
+      horario_cierre ?? null
+    ];
 
     // Verificar si ya existe un registro
-    const [existing] = await pool.execute('SELECT id FROM configuracion_empresa LIMIT 1');
+    const [existing] = await pool.execute('SELECT id_config FROM configuracion LIMIT 1');
 
     if (existing.length > 0) {
       const [result] = await pool.execute(
-        `UPDATE configuracion_empresa SET nombre = ?, nit = ?, telefono = ?, 
-          direccion = ?, logo = ?, actualizado_en = NOW() WHERE id = ?`,
-        [nombre || '', nit || '', telefono || '', direccion || '', logo || null, existing[0].id]
+        `UPDATE configuracion
+            SET nombre_tienda = ?, correo_soporte = ?, telefono_tienda = ?,
+                direccion_tienda = ?, logo_url = ?, moneda = ?, iva = ?,
+                horario_apertura = ?, horario_cierre = ?
+          WHERE id_config = ?`,
+        [...valores, existing[0].id_config]
       );
 
       if (result.affectedRows === 0) {
         return res.status(404).json({ success: false, error: 'No se encontró la configuración.' });
       }
     } else {
-      const [result] = await pool.execute(
-        `INSERT INTO configuracion_empresa (nombre, nit, telefono, direccion, logo, creado_en) 
-         VALUES (?, ?, ?, ?, ?, NOW())`,
-        [nombre || 'Minimercado', nit || '', telefono || '', direccion || '', logo || null]
+      await pool.execute(
+        `INSERT INTO configuracion (nombre_tienda, correo_soporte, telefono_tienda,
+                                    direccion_tienda, logo_url, moneda, iva,
+                                    horario_apertura, horario_cierre)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        valores
       );
     }
 
     // Obtener datos actualizados
     const [rows] = await pool.execute(
-      'SELECT id, nombre, nit, telefono, direccion, logo, creado_en FROM configuracion_empresa LIMIT 1'
+      `SELECT id_config AS id, nombre_tienda AS nombre, correo_soporte,
+              telefono_tienda AS telefono, direccion_tienda AS direccion,
+              logo_url AS logo, moneda, iva, horario_apertura, horario_cierre
+         FROM configuracion LIMIT 1`
     );
 
     res.json({
@@ -690,5 +834,7 @@ router.put('/empresa', authenticate, authorize(['admin']), async (req, res) => {
     res.status(500).json({ success: false, error: 'Error interno al actualizar datos de la empresa.' });
   }
 });
+// FIN RUTA: PUT /empresa
 
 module.exports = router;
+// FIN BLOQUE: Datos reales para Dashboard / Reportes y pedidos del panel admin

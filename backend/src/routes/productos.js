@@ -25,6 +25,7 @@ const upload = multer({ storage });
 // depender de una migración manual. Si la BD no permite ALTER, la API sigue
 // funcionando y el frontend simplemente no muestra porcentajes de oferta.
 let estadoColumnaDescuento = null;
+// INICIO FN: asegurarColumnaDescuento
 async function asegurarColumnaDescuento() {
   if (estadoColumnaDescuento !== null) return estadoColumnaDescuento;
   try {
@@ -41,16 +42,20 @@ async function asegurarColumnaDescuento() {
   }
   return estadoColumnaDescuento;
 }
+// FIN FN: asegurarColumnaDescuento
 
+// INICIO FN: descuentoValido
 function descuentoValido(valor) {
   const numero = Number(valor ?? 0);
   if (!Number.isFinite(numero)) return 0;
   return Math.min(100, Math.max(0, numero));
 }
+// FIN FN: descuentoValido
 
 /**
  * Helper: convierte el nombre de categoría ("Alimentos") a su id_categoria
  */
+// INICIO FN: resolverIdCategoria
 async function resolverIdCategoria(categoriaInput, idCategoriaInput) {
   if (idCategoriaInput && !Number.isNaN(Number(idCategoriaInput))) {
     return Number(idCategoriaInput);
@@ -73,10 +78,12 @@ async function resolverIdCategoria(categoriaInput, idCategoriaInput) {
   );
   return creada.insertId;
 }
+// FIN FN: resolverIdCategoria
 
 /**
  * GET /api/productos - Listar productos activos con stock y foto
  */
+// INICIO RUTA: GET /
 router.get('/', async (req, res) => {
   try {
     const conDescuento = await asegurarColumnaDescuento();
@@ -117,9 +124,11 @@ router.get('/', async (req, res) => {
     res.status(500).json({ success: false, error: error.message });
   }
 });
+// FIN RUTA: GET /
 /**
  * POST /api/productos - Crear producto con stock y foto
  */
+// INICIO RUTA: POST /
 router.post('/', upload.single('foto'), async (req, res) => {
   try {
     const nombre = req.body.nombre ? String(req.body.nombre).trim() : '';
@@ -204,10 +213,12 @@ router.post('/', upload.single('foto'), async (req, res) => {
     res.status(500).json({ success: false, error: error.message });
   }
 });
+// FIN RUTA: POST /
 
 /**
  * PUT /api/productos/:id - Actualizar producto (incluye stock y foto)
  */
+// INICIO RUTA: PUT /:id
 router.put('/:id', upload.single('foto'), async (req, res) => {
   try {
     const { id } = req.params;
@@ -329,10 +340,12 @@ router.put('/:id', upload.single('foto'), async (req, res) => {
     res.status(500).json({ success: false, error: error.message });
   }
 });
+// FIN RUTA: PUT /:id
 
 /**
  * DELETE /api/productos/:id - Desactivar producto (soft delete)
  */
+// INICIO RUTA: DELETE /:id
 router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
@@ -346,5 +359,6 @@ router.delete('/:id', async (req, res) => {
     res.status(500).json({ success: false, error: error.message });
   }
 });
+// FIN RUTA: DELETE /:id
 
 module.exports = router;

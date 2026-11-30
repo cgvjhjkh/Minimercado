@@ -4,6 +4,7 @@ const { getPool } = require('../config/db');
 const { authenticate, authorize } = require('../middleware/auth');
 
 // GET /api/admin/usuarios - Traer todos los usuarios (solo admin)
+// INICIO RUTA: GET /usuarios
 router.get('/usuarios', authenticate, authorize(['admin']), async (req, res) => {
   try {
     const pool = getPool();
@@ -36,5 +37,6 @@ router.get('/usuarios', authenticate, authorize(['admin']), async (req, res) => 
     });
   }
 });
+// FIN RUTA: GET /usuarios
 
 module.exports = router;

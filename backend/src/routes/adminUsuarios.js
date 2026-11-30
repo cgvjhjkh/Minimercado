@@ -25,6 +25,7 @@ const CAMPOS_PUBLICOS = `
 `;
 
 // Contraseña temporal: 12 caracteres, siempre con letra y número.
+// INICIO FN: generarContrasenaTemporal
 function generarContrasenaTemporal() {
     const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
     const numeros = '23456789';
@@ -42,28 +43,38 @@ function generarContrasenaTemporal() {
     }
     return caracteres.join('');
 }
+// FIN FN: generarContrasenaTemporal
 
+// INICIO FN: normalizarRol
 function normalizarRol(valor) {
     const rol = String(valor || '').trim().toLowerCase();
     return rol === 'administrador' ? 'admin' : rol;
 }
+// FIN FN: normalizarRol
 
+// INICIO FN: correoValido
 function correoValido(correo) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 }
+// FIN FN: correoValido
 
+// INICIO FN: limpiar
 function limpiar(valor) {
     return typeof valor === 'string' ? valor.trim() : '';
 }
+// FIN FN: limpiar
 
+// INICIO FN: sinPool
 function sinPool(res) {
     return res.status(503).json({
         success: false,
         error: 'Base de datos no disponible. Verifica que MySQL esté encendido y el archivo .env.'
     });
 }
+// FIN FN: sinPool
 
 // Crea la fila correspondiente en cliente / empleado / repartidor si no existe.
+// INICIO FN: asegurarPerfilRol
 async function asegurarPerfilRol(conn, idUsuario, rol) {
     if (rol === 'cliente') {
         const [rows] = await conn.execute(
@@ -106,17 +117,19 @@ async function asegurarPerfilRol(conn, idUsuario, rol) {
         }
     }
 }
+// FIN FN: asegurarPerfilRol
 
+// INICIO FN: contarAdminsActivos
 async function contarAdminsActivos(conn) {
     const [rows] = await conn.execute(
         "SELECT COUNT(*) AS total FROM usuario WHERE rol = 'admin' AND estado = 'activo'"
     );
     return Number(rows[0].total);
 }
+// FIN FN: contarAdminsActivos
 
-// ============================================================
-// GET /api/admin/usuarios  -> lista real desde MySQL
-// ============================================================
+// INICIO BLOQUE: GET /api/admin/usuarios  -> lista real desde MySQL
+// INICIO RUTA: GET /
 router.get('/', async (req, res) => {
     const pool = getPool();
     if (!pool) return sinPool(res);
@@ -138,10 +151,11 @@ router.get('/', async (req, res) => {
         res.status(500).json({ success: false, error: 'No se pudo leer la tabla usuario: ' + error.message });
     }
 });
+// FIN RUTA: GET /
 
-// ============================================================
-// POST /api/admin/usuarios  -> crear usuario con contraseña encriptada
-// ============================================================
+// FIN BLOQUE: GET /api/admin/usuarios  -> lista real desde MySQL
+// INICIO BLOQUE: POST /api/admin/usuarios  -> crear usuario con contraseña encriptada
+// INICIO RUTA: POST /
 router.post('/', async (req, res) => {
     const pool = getPool();
     if (!pool) return sinPool(res);
@@ -251,10 +265,11 @@ router.post('/', async (req, res) => {
         conn.release();
     }
 });
+// FIN RUTA: POST /
 
-// ============================================================
-// PUT /api/admin/usuarios/:id  -> editar datos (contraseña opcional)
-// ============================================================
+// FIN BLOQUE: POST /api/admin/usuarios  -> crear usuario con contraseña encriptada
+// INICIO BLOQUE: PUT /api/admin/usuarios/:id  -> editar datos (contraseña opcional)
+// INICIO RUTA: PUT /:id
 router.put('/:id', async (req, res) => {
     const pool = getPool();
     if (!pool) return sinPool(res);
@@ -396,11 +411,10 @@ router.put('/:id', async (req, res) => {
         conn.release();
     }
 });
+// FIN RUTA: PUT /:id
 
-// ============================================================
-// POST /api/admin/usuarios/:id/reenviar-codigo
-// Reenvía el código de verificación del primer cambio de contraseña.
-// ============================================================
+// INICIO BLOQUE: POST /api/admin/usuarios/:id/reenviar-codigo
+// INICIO RUTA: POST /:id/reenviar-codigo
 router.post('/:id/reenviar-codigo', async (req, res) => {
     const pool = getPool();
     if (!pool) return sinPool(res);
@@ -456,11 +470,10 @@ router.post('/:id/reenviar-codigo', async (req, res) => {
         });
     }
 });
+// FIN RUTA: POST /:id/reenviar-codigo
 
-// ============================================================
-// PATCH /api/admin/usuarios/:id/estado  -> activar / desactivar
-// (también acepta PUT por compatibilidad con el panel anterior)
-// ============================================================
+// INICIO BLOQUE: PATCH /api/admin/usuarios/:id/estado  -> activar / desactivar
+// INICIO FN: cambiarEstado
 async function cambiarEstado(req, res) {
     const pool = getPool();
     if (!pool) return sinPool(res);
@@ -532,13 +545,18 @@ async function cambiarEstado(req, res) {
         conn.release();
     }
 }
+// FIN FN: cambiarEstado
 
+// INICIO RUTA: PATCH /:id/estado
 router.patch('/:id/estado', cambiarEstado);
+// FIN RUTA: PATCH /:id/estado
+// INICIO RUTA: PUT /:id/estado
 router.put('/:id/estado', cambiarEstado);
+// FIN RUTA: PUT /:id/estado
 
-// ============================================================
-// DELETE /api/admin/usuarios/:id
-// ============================================================
+// FIN BLOQUE: PUT /api/admin/usuarios/:id  -> editar datos (contraseña opcional)
+// INICIO BLOQUE: DELETE /api/admin/usuarios/:id
+// INICIO RUTA: DELETE /:id
 router.delete('/:id', async (req, res) => {
     const pool = getPool();
     if (!pool) return sinPool(res);
@@ -595,5 +613,10 @@ router.delete('/:id', async (req, res) => {
         conn.release();
     }
 });
+// FIN RUTA: DELETE /:id
 
 module.exports = router;
+
+// FIN BLOQUE: DELETE /api/admin/usuarios/:id
+// FIN BLOQUE: POST /api/admin/usuarios/:id/reenviar-codigo
+// FIN BLOQUE: PATCH /api/admin/usuarios/:id/estado  -> activar / desactivar

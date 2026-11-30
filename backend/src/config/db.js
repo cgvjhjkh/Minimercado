@@ -1,9 +1,7 @@
 require('dotenv').config({ quiet: true });
 const mysql = require('mysql2/promise');
 
-// ============================================================================
-// Conexión centralizada a MySQL
-// ----------------------------------------------------------------------------
+// INICIO BLOQUE: Conexión centralizada a MySQL
 // Un único pool reutilizable por toda la aplicación. La configuración sale de
 // variables de entorno (.env) para no exponer credenciales en el código.
 // ============================================================================
@@ -24,25 +22,30 @@ let pool = null;
 let lastError = null;
 
 // Devuelve el pool actual (null si la BD no está disponible -> modo demo)
+// INICIO FN: getPool
 function getPool() {
     return pool;
 }
+// FIN FN: getPool
 
+// INICIO FN: isDBReady
 function isDBReady() {
     return Boolean(pool);
 }
+// FIN FN: isDBReady
 
+// INICIO FN: getLastDBError
 function getLastDBError() {
     return lastError;
 }
+// FIN FN: getLastDBError
 
+// INICIO FN: sleep
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// FIN FN: sleep
 
-// ----------------------------------------------------------------------------
-// Conexión con reintentos y espera exponencial.
-// Cada intento crea un pool temporal; si falla se cierra para no dejar
-// conexiones colgando.
-// ----------------------------------------------------------------------------
+// INICIO BLOQUE: Conexión con reintentos y espera exponencial.
+// INICIO FN: connectWithRetry
 async function connectWithRetry({
     retries = Number(process.env.DB_CONNECT_RETRIES ?? 5),
     delayMs = Number(process.env.DB_CONNECT_RETRY_DELAY_MS ?? 2000)
@@ -82,7 +85,9 @@ async function connectWithRetry({
     console.log('⚠️ El servidor seguirá funcionando en modo demo sin base de datos');
     return false;
 }
+// FIN FN: connectWithRetry
 
+// INICIO FN: initDB
 async function initDB(options) {
     if (pool) return true;
 
@@ -116,6 +121,36 @@ async function initDB(options) {
             )
         `);
 
+        // El módulo de rastreo guarda el pedido asociado a cada ubicación.
+        const [columnaPedido] = await pool.execute(
+            `SELECT COUNT(*) AS existe
+              FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'ubicacion_repartidor'
+               AND COLUMN_NAME = 'id_pedido'`
+        );
+        if (Number(columnaPedido[0]?.existe || 0) === 0) {
+            await pool.execute(
+                'ALTER TABLE ubicacion_repartidor ADD COLUMN id_pedido INT DEFAULT NULL AFTER id_repartidor'
+            );
+        }
+
+        // Reportes de daños del módulo de empleado.
+        await pool.execute(`
+            CREATE TABLE IF NOT EXISTS reporte_dano (
+                id_reporte INT AUTO_INCREMENT PRIMARY KEY,
+                id_producto INT NOT NULL,
+                id_empleado INT DEFAULT NULL,
+                id_usuario INT DEFAULT NULL,
+                cantidad INT NOT NULL,
+                motivo VARCHAR(150) NOT NULL,
+                observaciones TEXT DEFAULT NULL,
+                fecha_reporte DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_reporte_dano_producto (id_producto),
+                INDEX idx_reporte_dano_fecha (fecha_reporte)
+            )
+        `);
+
         // Columna que marca contraseñas asignadas por el admin y pendientes de cambio.
         const [columna] = await pool.execute(
             `SELECT COUNT(*) AS existe
@@ -146,7 +181,47 @@ async function initDB(options) {
             )
         `);
 
-        console.log('✅ Tablas de rastreo, contacto y columnas de contraseña listas');
+        // Chat entre cliente, repartidor, empleado y administrador.
+        await pool.execute(`
+            CREATE TABLE IF NOT EXISTS mensajes_chat (
+                id_mensaje INT AUTO_INCREMENT PRIMARY KEY,
+                id_emisor INT NOT NULL,
+                id_receptor INT NOT NULL,
+                contenido TEXT NOT NULL,
+                leido TINYINT(1) NOT NULL DEFAULT 0,
+                creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_chat_participantes (id_emisor, id_receptor),
+                INDEX idx_chat_leido (id_receptor, leido)
+            )
+        `);
+
+        const [columnaPedidoChat] = await pool.execute(
+            `SELECT COUNT(*) AS existe
+              FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'mensajes_chat'
+               AND COLUMN_NAME = 'id_pedido'`
+        );
+        if (Number(columnaPedidoChat[0]?.existe || 0) === 0) {
+            await pool.execute(
+                'ALTER TABLE mensajes_chat ADD COLUMN id_pedido INT DEFAULT NULL AFTER id_receptor'
+            );
+        }
+
+        const [indicePedidoChat] = await pool.execute(
+            `SELECT COUNT(*) AS existe
+              FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE()
+               AND TABLE_NAME = 'mensajes_chat'
+               AND INDEX_NAME = 'idx_chat_pedido'`
+        );
+        if (Number(indicePedidoChat[0]?.existe || 0) === 0) {
+            await pool.execute(
+                'CREATE INDEX idx_chat_pedido ON mensajes_chat (id_pedido, creado_en)'
+            ).catch(() => {});
+        }
+
+        console.log('✅ Tablas de rastreo, contacto, chat y columnas de contraseña listas');
         return true;
     } catch (error) {
         console.error('❌ Error preparando tablas de rastreo:', error.message);
@@ -154,6 +229,7 @@ async function initDB(options) {
         return true;
     }
 }
+// FIN FN: initDB
 
 module.exports = {
     initDB,
@@ -162,3 +238,6 @@ module.exports = {
     getLastDBError,
     dbConfig
 };
+
+// FIN BLOQUE: Conexión centralizada a MySQL
+// FIN BLOQUE: Conexión con reintentos y espera exponencial.

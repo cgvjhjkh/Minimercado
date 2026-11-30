@@ -2,14 +2,13 @@ const { getPool } = require('../config/db');
 const { normalizarRol, permisosPorRol, tienePermiso } = require('../config/permissions');
 const { verificarToken } = require('../utils/jwt');
 
-// ============================================================================
-// Middlewares de autenticación y autorización
-// ----------------------------------------------------------------------------
+// INICIO BLOQUE: Middlewares de autenticación y autorización
 // authenticate -> valida el JWT y deja el usuario en req.user / res.locals.
 // authorize    -> exige uno o varios roles.
 // requirePermission -> exige un permiso concreto del mapa de permisos.
 // ============================================================================
 
+// INICIO FN: extraerToken
 function extraerToken(req) {
     const header = req.headers.authorization || '';
     if (header.toLowerCase().startsWith('bearer ')) {
@@ -21,11 +20,15 @@ function extraerToken(req) {
     const match = cookies.match(/(?:^|;\s*)token=([^;]+)/);
     return match ? decodeURIComponent(match[1]) : null;
 }
+// FIN FN: extraerToken
 
+// INICIO FN: respuestaNoAutorizado
 function respuestaNoAutorizado(res, mensaje) {
     return res.status(401).json({ success: false, error: mensaje });
 }
+// FIN FN: respuestaNoAutorizado
 
+// INICIO FN: authenticate
 async function authenticate(req, res, next) {
     const token = extraerToken(req);
     if (!token) {
@@ -91,7 +94,9 @@ async function authenticate(req, res, next) {
     res.locals.usuario = usuario;
     next();
 }
+// FIN FN: authenticate
 
+// INICIO FN: authorize
 function authorize(...roles) {
     const permitidos = roles.flat().map(normalizarRol);
 
@@ -111,7 +116,9 @@ function authorize(...roles) {
         next();
     };
 }
+// FIN FN: authorize
 
+// INICIO FN: requirePermission
 function requirePermission(permiso) {
     return (req, res, next) => {
         if (!req.user) {
@@ -128,6 +135,7 @@ function requirePermission(permiso) {
         next();
     };
 }
+// FIN FN: requirePermission
 
 module.exports = {
     authenticate,
@@ -135,3 +143,5 @@ module.exports = {
     requirePermission,
     extraerToken
 };
+
+// FIN BLOQUE: Middlewares de autenticación y autorización

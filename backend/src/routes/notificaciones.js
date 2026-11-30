@@ -1,12 +1,10 @@
-// ============================================================
-//  API de notificaciones de la campanita.
-//  Montada en /api/notificaciones.
-// ============================================================
+// INICIO BLOQUE: API de notificaciones de la campanita.
 const express = require('express');
 const { getPool } = require('../config/db');
 
 const router = express.Router();
 
+// INICIO FN: checkDB
 const checkDB = (req, res, next) => {
     if (!getPool()) {
         return res.status(503).json({
@@ -16,7 +14,9 @@ const checkDB = (req, res, next) => {
     }
     next();
 };
+// FIN FN: checkDB
 
+// INICIO FN: normalizarNotificacion
 function normalizarNotificacion(fila) {
     if (!fila) return null;
     return {
@@ -25,8 +25,10 @@ function normalizarNotificacion(fila) {
         datos_adicionales: fila.datos_adicionales || null
     };
 }
+// FIN FN: normalizarNotificacion
 
 // GET /api/notificaciones/:id_usuario?limit=30
+// INICIO RUTA: GET /:id_usuario
 router.get('/:id_usuario', checkDB, async (req, res) => {
     try {
         const idUsuario = Number(req.params.id_usuario);
@@ -62,8 +64,10 @@ router.get('/:id_usuario', checkDB, async (req, res) => {
         res.status(500).json({ success: false, error: error.message });
     }
 });
+// FIN RUTA: GET /:id_usuario
 
 // PATCH /api/notificaciones/:id_notificacion/leida
+// INICIO RUTA: PATCH /:id_notificacion/leida
 router.patch('/:id_notificacion/leida', checkDB, async (req, res) => {
     try {
         const id = Number(req.params.id_notificacion);
@@ -86,8 +90,10 @@ router.patch('/:id_notificacion/leida', checkDB, async (req, res) => {
         res.status(500).json({ success: false, error: error.message });
     }
 });
+// FIN RUTA: PATCH /:id_notificacion/leida
 
 // PATCH /api/notificaciones/:id_notificacion/no-leida
+// INICIO RUTA: PATCH /:id_notificacion/no-leida
 router.patch('/:id_notificacion/no-leida', checkDB, async (req, res) => {
     try {
         const id = Number(req.params.id_notificacion);
@@ -106,8 +112,10 @@ router.patch('/:id_notificacion/no-leida', checkDB, async (req, res) => {
         res.status(500).json({ success: false, error: error.message });
     }
 });
+// FIN RUTA: PATCH /:id_notificacion/no-leida
 
 // PATCH /api/notificaciones/usuario/:id_usuario/leer-todas
+// INICIO RUTA: PATCH /usuario/:id_usuario/leer-todas
 router.patch('/usuario/:id_usuario/leer-todas', checkDB, async (req, res) => {
     try {
         const idUsuario = Number(req.params.id_usuario);
@@ -126,5 +134,8 @@ router.patch('/usuario/:id_usuario/leer-todas', checkDB, async (req, res) => {
         res.status(500).json({ success: false, error: error.message });
     }
 });
+// FIN RUTA: PATCH /usuario/:id_usuario/leer-todas
 
 module.exports = router;
+
+// FIN BLOQUE: API de notificaciones de la campanita.

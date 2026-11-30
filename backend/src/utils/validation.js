@@ -1,8 +1,6 @@
 const { ROLES, normalizarRol } = require('../config/permissions');
 
-// ============================================================================
-// Validaciones de entrada para registro / creación de usuarios
-// ============================================================================
+// INICIO BLOQUE: Validaciones de entrada para registro / creación de usuarios
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DOC_RE = /^[A-Za-z0-9-]{5,30}$/;
 const TEL_RE = /^[0-9+\s()-]{7,20}$/;
@@ -11,14 +9,19 @@ const ROLES_REGISTRO_PUBLICO = [ROLES.CLIENTE];
 // El administrador crea empleados, repartidores y otros administradores.
 const ROLES_STAFF = [ROLES.EMPLEADO, ROLES.REPARTIDOR, ROLES.ADMIN];
 
+// INICIO FN: normalizarCorreo
 function normalizarCorreo(correo) {
     return String(correo || '').trim().toLowerCase();
 }
+// FIN FN: normalizarCorreo
 
+// INICIO FN: validarCorreo
 function validarCorreo(correo) {
     return EMAIL_RE.test(normalizarCorreo(correo));
 }
+// FIN FN: validarCorreo
 
+// INICIO FN: validarContrasena
 function validarContrasena(contrasena) {
     if (typeof contrasena !== 'string' || contrasena.length < 8) {
         return 'La contraseña debe tener al menos 8 caracteres.';
@@ -28,14 +31,50 @@ function validarContrasena(contrasena) {
     }
     return null;
 }
+// FIN FN: validarContrasena
 
+// INICIO FN: esFechaISOValida
+function esFechaISOValida(fecha) {
+    const coincidencia = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha);
+    if (!coincidencia) return false;
+
+    const anio = Number(coincidencia[1]);
+    const mes = Number(coincidencia[2]);
+    const dia = Number(coincidencia[3]);
+    const valor = new Date(anio, mes - 1, dia);
+
+    return valor.getFullYear() === anio
+        && valor.getMonth() === mes - 1
+        && valor.getDate() === dia;
+}
+// FIN FN: esFechaISOValida
+
+// INICIO FN: calcularEdad
+function calcularEdad(fechaISO, hoy = new Date()) {
+    const [anio, mes, dia] = fechaISO.split('-').map(Number);
+    let edad = hoy.getFullYear() - anio;
+    if (hoy.getMonth() + 1 < mes || (hoy.getMonth() + 1 === mes && hoy.getDate() < dia)) {
+        edad -= 1;
+    }
+    return edad;
+}
+// FIN FN: calcularEdad
+
+// INICIO FN: validarFechaNacimiento
 function validarFechaNacimiento(fecha) {
     if (!fecha) return null;
-    const valor = new Date(fecha);
-    if (Number.isNaN(valor.getTime())) return 'La fecha de nacimiento no es válida.';
-    if (valor > new Date()) return 'La fecha de nacimiento no puede ser futura.';
+    if (!esFechaISOValida(fecha)) return 'La fecha de nacimiento no es válida.';
+
+    const [anio, mes, dia] = fecha.split('-').map(Number);
+    const valor = new Date(anio, mes - 1, dia);
+    const hoy = new Date();
+    if (valor > hoy) return 'La fecha de nacimiento no puede ser futura.';
+    if (calcularEdad(fecha, hoy) < 18) {
+        return 'Debes tener al menos 18 años para crear una cuenta.';
+    }
     return null;
 }
+// FIN FN: validarFechaNacimiento
 
 /**
  * Valida y normaliza los datos de registro.
@@ -43,8 +82,11 @@ function validarFechaNacimiento(fecha) {
  * @param {{ rolesPermitidos?: string[] }} opciones
  * @returns {{ valido: boolean, errores: string[], datos: object }}
  */
+// INICIO FN: validarRegistro
 function validarRegistro(body = {}, { rolesPermitidos = ROLES_REGISTRO_PUBLICO } = {}) {
     const errores = [];
+    const rolesNormalizados = rolesPermitidos.map(normalizarRol);
+    const esRegistroPublico = rolesNormalizados.includes(ROLES.CLIENTE);
 
     const nombre_completo = String(body.nombre_completo || '').trim();
     const correo = normalizarCorreo(body.correo);
@@ -71,6 +113,12 @@ function validarRegistro(body = {}, { rolesPermitidos = ROLES_REGISTRO_PUBLICO }
     const errorContrasena = validarContrasena(contrasena);
     if (errorContrasena) errores.push(errorContrasena);
 
+    if (esRegistroPublico) {
+        if (!telefono) errores.push('El teléfono es obligatorio.');
+        if (!doc_identidad) errores.push('El documento de identidad es obligatorio.');
+        if (!fecha_nacimiento) errores.push('La fecha de nacimiento es obligatoria.');
+    }
+
     if (telefono && !TEL_RE.test(telefono)) {
         errores.push('El teléfono no tiene un formato válido.');
     }
@@ -82,7 +130,7 @@ function validarRegistro(body = {}, { rolesPermitidos = ROLES_REGISTRO_PUBLICO }
     const errorFecha = validarFechaNacimiento(fecha_nacimiento);
     if (errorFecha) errores.push(errorFecha);
 
-    if (!rolesPermitidos.map(normalizarRol).includes(rolSolicitado)) {
+    if (!rolesNormalizados.includes(rolSolicitado)) {
         errores.push('El rol solicitado no está permitido en este registro.');
     }
 
@@ -100,6 +148,7 @@ function validarRegistro(body = {}, { rolesPermitidos = ROLES_REGISTRO_PUBLICO }
         }
     };
 }
+// FIN FN: validarRegistro
 
 module.exports = {
     ROLES_REGISTRO_PUBLICO,
@@ -107,5 +156,8 @@ module.exports = {
     normalizarCorreo,
     validarCorreo,
     validarContrasena,
+    validarFechaNacimiento,
     validarRegistro
 };
+
+// FIN BLOQUE: Validaciones de entrada para registro / creación de usuarios

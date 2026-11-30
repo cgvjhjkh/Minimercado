@@ -2,9 +2,7 @@ const crypto = require('crypto');
 const { getPool } = require('../config/db');
 const { correoConfigurado, enviarCodigoVerificacionInicial } = require('../services/correo');
 
-// ============================================================================
-// Código de verificación para el PRIMER cambio de contraseña.
-// ----------------------------------------------------------------------------
+// INICIO BLOQUE: Código de verificación para el PRIMER cambio de contraseña.
 // Usa la misma tabla token_recuperacion, pero con un prefijo propio en el hash
 // para que un código de recuperación normal no pueda usarse aquí (y viceversa).
 // ============================================================================
@@ -12,6 +10,7 @@ const MINUTOS_CODIGO = 10;
 const MAX_INTENTOS = 5;
 let tablaLista = false;
 
+// INICIO FN: asegurarColumna
 async function asegurarColumna(nombre, definicion) {
     const [columnas] = await getPool().execute(
         `SELECT COUNT(*) AS existe
@@ -25,7 +24,9 @@ async function asegurarColumna(nombre, definicion) {
         await getPool().execute(`ALTER TABLE token_recuperacion ADD COLUMN ${nombre} ${definicion}`);
     }
 }
+// FIN FN: asegurarColumna
 
+// INICIO FN: asegurarColumnaNullable
 async function asegurarColumnaNullable(nombre, definicion) {
     const [columnas] = await getPool().execute(
         `SELECT IS_NULLABLE
@@ -39,7 +40,9 @@ async function asegurarColumnaNullable(nombre, definicion) {
         await getPool().execute(`ALTER TABLE token_recuperacion MODIFY COLUMN ${nombre} ${definicion}`);
     }
 }
+// FIN FN: asegurarColumnaNullable
 
+// INICIO FN: asegurarTabla
 async function asegurarTabla() {
     if (tablaLista) return;
     await getPool().execute(`
@@ -64,17 +67,23 @@ async function asegurarTabla() {
     await asegurarColumna('intentos', 'INT NOT NULL DEFAULT 0 AFTER usado_en');
     tablaLista = true;
 }
+// FIN FN: asegurarTabla
 
+// INICIO FN: hashCodigo
 function hashCodigo(correo, codigo) {
     return crypto.createHash('sha256')
         .update(`inicial:${String(correo).trim().toLowerCase()}:${String(codigo)}`)
         .digest('hex');
 }
+// FIN FN: hashCodigo
 
+// INICIO FN: generarCodigo
 function generarCodigo() {
     return String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 }
+// FIN FN: generarCodigo
 
+// INICIO FN: invalidarCodigos
 async function invalidarCodigos(idUsuario) {
     await getPool().execute(
         `UPDATE token_recuperacion
@@ -83,11 +92,13 @@ async function invalidarCodigos(idUsuario) {
         [idUsuario]
     );
 }
+// FIN FN: invalidarCodigos
 
 /**
  * Genera el código, lo guarda hasheado y lo envía al correo registrado.
  * Lanza SMTP_NO_CONFIGURADO si el servidor de correo no está configurado.
  */
+// INICIO FN: emitirCodigoInicial
 async function emitirCodigoInicial({ idUsuario, correo, nombre, contrasenaTemporal }) {
     await asegurarTabla();
 
@@ -123,11 +134,13 @@ async function emitirCodigoInicial({ idUsuario, correo, nombre, contrasenaTempor
 
     return { expiraMinutos: MINUTOS_CODIGO };
 }
+// FIN FN: emitirCodigoInicial
 
 /**
  * Valida el código del primer cambio. En caso de acierto lo consume (un solo uso).
  * @returns {{ valido: boolean, error?: string }}
  */
+// INICIO FN: validarCodigoInicial
 async function validarCodigoInicial({ idUsuario, correo, codigo }) {
     const codigoTexto = String(codigo ?? '').replace(/\s/g, '');
 
@@ -188,6 +201,7 @@ async function validarCodigoInicial({ idUsuario, correo, codigo }) {
 
     return { valido: true };
 }
+// FIN FN: validarCodigoInicial
 
 module.exports = {
     MINUTOS_CODIGO,
@@ -195,3 +209,5 @@ module.exports = {
     validarCodigoInicial,
     invalidarCodigos
 };
+
+// FIN BLOQUE: Código de verificación para el PRIMER cambio de contraseña.

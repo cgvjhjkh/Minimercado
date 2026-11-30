@@ -186,10 +186,6 @@ CREATE TABLE cupon (
   creado_en DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO cupon (codigo, tipo, valor, fecha_inicio, fecha_fin, usos_maximos) VALUES
-('BIENVENIDA10', 'porcentaje', 10.00, '2024-01-01', '2025-12-31', 100),
-('VERANO2025', 'porcentaje', 15.00, '2025-01-01', '2025-12-31', 50);
-
 -- =====================================================
 -- 10. TABLA: detalleentrada
 -- =====================================================

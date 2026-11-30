@@ -32,6 +32,7 @@ const upload = multer({
   },
 });
 
+// INICIO FN: subirImagenPromo
 function subirImagenPromo(req, res, next) {
   upload.single("imagen")(req, res, (error) => {
     if (error) {
@@ -40,10 +41,12 @@ function subirImagenPromo(req, res, next) {
     next();
   });
 }
+// FIN FN: subirImagenPromo
 
 // La columna se asegura una sola vez. Si la BD no permite ALTER, la API sigue
 // funcionando y el carrusel usa las imágenes locales de respaldo.
 let estadoColumnaImagen = null;
+// INICIO FN: asegurarColumnaImagen
 async function asegurarColumnaImagen() {
   if (estadoColumnaImagen !== null) return estadoColumnaImagen;
   try {
@@ -60,10 +63,12 @@ async function asegurarColumnaImagen() {
   }
   return estadoColumnaImagen;
 }
+// FIN FN: asegurarColumnaImagen
 
 /**
  * GET /api/promociones - Listar todos los cupones (con su imagen de carrusel)
  */
+// INICIO RUTA: GET /
 router.get("/", async (req, res) => {
   try {
     const conImagen = await asegurarColumnaImagen();
@@ -96,6 +101,7 @@ router.get("/", async (req, res) => {
     res.status(500).json({ success: false, error: "Error interno" });
   }
 });
+// FIN RUTA: GET /
 
 /**
  * POST /api/promociones - Crear cupón con imagen, fecha_fin y limite_uso
@@ -103,6 +109,7 @@ router.get("/", async (req, res) => {
 // Solo el administrador puede crear ofertas del carrusel; el listado público sigue abierto.
 const soloAdmin = [authenticate, authorize(["admin"])];
 
+// INICIO RUTA: POST /
 router.post("/", ...soloAdmin, subirImagenPromo, async (req, res) => {
   try {
     const codigo = String(req.body.nombre ?? req.body.codigo ?? "").trim().toUpperCase();
@@ -173,10 +180,12 @@ router.post("/", ...soloAdmin, subirImagenPromo, async (req, res) => {
     res.status(500).json({ success: false, error: "Error interno al crear cupón" });
   }
 });
+// FIN RUTA: POST /
 
 /**
  * Función compartida para PUT y PATCH (permite cambiar estado, editar todo y cambiar imagen)
  */
+// INICIO FN: actualizarCupon
 async function actualizarCupon(req, res) {
   try {
     const { id } = req.params;
@@ -261,14 +270,22 @@ async function actualizarCupon(req, res) {
     res.status(500).json({ success: false, error: "Error interno al actualizar" });
   }
 }
+// FIN FN: actualizarCupon
 
+// INICIO RUTA: PUT /:id
 router.put("/:id", ...soloAdmin, subirImagenPromo, actualizarCupon);
+// FIN RUTA: PUT /:id
+// INICIO RUTA: PATCH /:id
 router.patch("/:id", ...soloAdmin, subirImagenPromo, actualizarCupon);
+// FIN RUTA: PATCH /:id
+// INICIO RUTA: PATCH /:id/estado
 router.patch("/:id/estado", ...soloAdmin, actualizarCupon);
+// FIN RUTA: PATCH /:id/estado
 
 /**
  * POST /api/promociones/usar - Validar y sumar +1 uso cuando un cliente compra con el cupón
  */
+// INICIO RUTA: POST /usar
 router.post("/usar", async (req, res) => {
   try {
     const codigo = String(req.body.codigo ?? req.body.nombre ?? "").trim().toUpperCase();
@@ -309,10 +326,12 @@ router.post("/usar", async (req, res) => {
     res.status(500).json({ success: false, error: "Error interno al aplicar cupón" });
   }
 });
+// FIN RUTA: POST /usar
 
 /**
  * DELETE /api/promociones/:id - Eliminación física de la BD y de su imagen local
  */
+// INICIO RUTA: DELETE /:id
 router.delete("/:id", ...soloAdmin, async (req, res) => {
   try {
     const { id } = req.params;
@@ -335,5 +354,6 @@ router.delete("/:id", ...soloAdmin, async (req, res) => {
     res.status(500).json({ success: false, error: "Error interno al eliminar" });
   }
 });
+// FIN RUTA: DELETE /:id
 
 module.exports = router;

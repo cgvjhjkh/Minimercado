@@ -5,11 +5,10 @@ const { authenticate, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 
-// ============================================================================
-// Módulo cliente: rutas privadas del cliente.
-// ============================================================================
+// INICIO BLOQUE: Módulo cliente: rutas privadas del cliente.
 router.use(authenticate, authorize(ROLES.CLIENTE, ROLES.ADMIN));
 
+// INICIO RUTA: GET /ping
 router.get('/ping', (req, res) => {
     res.json({
         success: true,
@@ -17,14 +16,17 @@ router.get('/ping', (req, res) => {
         usuario: req.user
     });
 });
+// FIN RUTA: GET /ping
 
+// INICIO RUTA: GET /perfil
 router.get('/perfil', (req, res) => {
     res.json({ success: true, usuario: req.user });
 });
+// FIN RUTA: GET /perfil
 
-// ============================================================================
-// Helpers
-// ============================================================================
+// FIN BLOQUE: Módulo cliente: rutas privadas del cliente.
+// INICIO BLOQUE: Helpers
+// INICIO FN: idClienteDelUsuario
 async function idClienteDelUsuario(idUsuario, conexion) {
     const fuente = conexion || getPool();
     if (!fuente || !Number.isFinite(Number(idUsuario))) return null;
@@ -35,6 +37,7 @@ async function idClienteDelUsuario(idUsuario, conexion) {
     );
     return filas.length ? filas[0].id_cliente : null;
 }
+// FIN FN: idClienteDelUsuario
 
 const ESTADOS_CLIENTE = {
     pendiente: { status: 'Recibido', step: 0 },
@@ -45,14 +48,14 @@ const ESTADOS_CLIENTE = {
     cancelado: { status: 'Cancelado', step: 0 }
 };
 
+// INICIO FN: estadoVisible
 function estadoVisible(estado) {
     return ESTADOS_CLIENTE[estado] || ESTADOS_CLIENTE.pendiente;
 }
+// FIN FN: estadoVisible
 
-// ============================================================================
-// GET /api/cliente/pedidos -> SOLO los pedidos del cliente autenticado.
-// El numero_pedido es consecutivo por cliente, en orden de llegada (1, 2, 3...).
-// ============================================================================
+// INICIO BLOQUE: GET /api/cliente/pedidos -> SOLO los pedidos del cliente autenticado.
+// INICIO RUTA: GET /pedidos
 router.get('/pedidos', async (req, res) => {
     try {
         const pool = getPool();
@@ -121,11 +124,10 @@ router.get('/pedidos', async (req, res) => {
         return res.status(500).json({ success: false, error: 'Error interno al listar pedidos.' });
     }
 });
+// FIN RUTA: GET /pedidos
 
-// ============================================================================
-// POST /api/cliente/pedidos -> confirma un pedido desde el carrito.
-// Crea direccion, pedido, detallepedido y pago en una sola transacción.
-// ============================================================================
+// INICIO BLOQUE: POST /api/cliente/pedidos -> confirma un pedido desde el carrito.
+// INICIO RUTA: POST /pedidos
 router.post('/pedidos', async (req, res) => {
     const pool = getPool();
     if (!pool) {
@@ -284,5 +286,10 @@ router.post('/pedidos', async (req, res) => {
         conexion.release();
     }
 });
+// FIN RUTA: POST /pedidos
 
 module.exports = router;
+
+// FIN BLOQUE: Helpers
+// FIN BLOQUE: GET /api/cliente/pedidos -> SOLO los pedidos del cliente autenticado.
+// FIN BLOQUE: POST /api/cliente/pedidos -> confirma un pedido desde el carrito.

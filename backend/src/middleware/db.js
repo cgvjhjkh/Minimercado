@@ -7,6 +7,7 @@ const { getPool, isDBReady } = require('../config/db');
  * Uso: const [rows] = await executeQuery('SELECT * FROM tabla', [valores])
  *      const [result] = await executeQuery('INSERT INTO tabla ...', [valores])
  */
+// INICIO FN: executeQuery
 async function executeQuery(query, values = []) {
     const pool = getPool();
 
@@ -22,8 +23,10 @@ async function executeQuery(query, values = []) {
         throw error;
     }
 }
+// FIN FN: executeQuery
 
 
+// INICIO FN: requireDB
 function requireDB(req, res, next) {
     if (typeof isDBReady === 'function' && !isDBReady()) {
         return res.status(503).json({
@@ -33,6 +36,7 @@ function requireDB(req, res, next) {
     }
     next();
 }
+// FIN FN: requireDB
 
 module.exports = {
     executeQuery,

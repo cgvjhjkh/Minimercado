@@ -1,12 +1,9 @@
-// ============================================================
-//  Migraciones idempotentes del módulo de repartidores y rastreo.
-//  Se ejecutan al iniciar el servidor; si algo falla solo se avisa
-//  por consola (modo demo) sin tumbar la API.
-// ============================================================
+// INICIO BLOQUE: Migraciones idempotentes del módulo de repartidores y rastreo.
 
 const ESTADOS_VALIDOS = ['pendiente', 'confirmado', 'preparando', 'en_camino', 'entregado', 'cancelado'];
 const TIPOS_NOTIFICACION = ['sistema', 'pedido', 'pago', 'promocion', 'inventario', 'empleado'];
 
+// INICIO FN: ensureColumn
 async function ensureColumn(pool, table, column, definition) {
     const [rows] = await pool.execute(
         `SELECT COLUMN_NAME
@@ -22,7 +19,9 @@ async function ensureColumn(pool, table, column, definition) {
         console.log(`➕ Columna creada: ${table}.${column}`);
     }
 }
+// FIN FN: ensureColumn
 
+// INICIO FN: safe
 async function safe(label, fn) {
     try {
         await fn();
@@ -30,9 +29,11 @@ async function safe(label, fn) {
         console.warn(`⚠️ Esquema (${label}): ${error.message}`);
     }
 }
+// FIN FN: safe
 
 // El estado del pedido suele ser un ENUM: si le faltan valores de entrega
 // (preparando / en_camino / cancelado) se amplía sin perder datos.
+// INICIO FN: asegurarEstadosPedido
 async function asegurarEstadosPedido(pool) {
     const [rows] = await pool.execute(
         `SELECT COLUMN_TYPE
@@ -56,9 +57,11 @@ async function asegurarEstadosPedido(pool) {
     );
     console.log(`✅ Estados de pedido ampliados: ${faltantes.join(', ')}`);
 }
+// FIN FN: asegurarEstadosPedido
 
 // La campanita usa notificacion.tipo; los reportes de daño y las acciones
 // de empleados necesitan dos tipos nuevos además de los originales.
+// INICIO FN: asegurarTiposNotificacion
 async function asegurarTiposNotificacion(pool) {
     const [rows] = await pool.execute(
         `SELECT COLUMN_TYPE
@@ -82,9 +85,11 @@ async function asegurarTiposNotificacion(pool) {
     );
     console.log(`✅ Tipos de notificación ampliados: ${faltantes.join(', ')}`);
 }
+// FIN FN: asegurarTiposNotificacion
 
 // La campanita lee/escribe esta tabla. Se crea si no existe y se le agregan
 // las columnas que usan las rutas de notificaciones (migración idempotente).
+// INICIO FN: ensureNotificacionSchema
 async function ensureNotificacionSchema(pool) {
     await pool.execute(`
         CREATE TABLE IF NOT EXISTS notificacion (
@@ -112,6 +117,7 @@ async function ensureNotificacionSchema(pool) {
             ensureColumn(pool, 'notificacion', columna, definicion));
     }
 }
+// FIN FN: ensureNotificacionSchema
 
 // Algunas bases tienen un trigger AFTER UPDATE sobre inventario que vuelve a
 // hacer UPDATE inventario para actualizar fecha_actualizacion. MySQL lo rechaza
@@ -119,6 +125,7 @@ async function ensureNotificacionSchema(pool) {
 // y con eso se rompen entradas, ajustes y reportes de daño. El BEFORE UPDATE ya
 // asigna la fecha, así que basta con quitar esa segunda actualización.
 // El cuerpo original se guarda en `migracion_triggers` para poder restaurarlo.
+// INICIO FN: arreglarTriggerInventario
 async function arreglarTriggerInventario(pool) {
     const [filas] = await pool.execute(
         `SELECT ACTION_STATEMENT
@@ -156,8 +163,10 @@ async function arreglarTriggerInventario(pool) {
         ${corregido}`);
     console.log('✅ Trigger de inventario corregido (original guardado en migracion_triggers)');
 }
+// FIN FN: arreglarTriggerInventario
 
 // Historial de productos dañados reportados por los empleados.
+// INICIO FN: ensureEmployeeSchema
 async function ensureEmployeeSchema(pool) {
     await ensureNotificacionSchema(pool);
     await safe('trigger de inventario', () => arreglarTriggerInventario(pool));
@@ -190,7 +199,9 @@ async function ensureEmployeeSchema(pool) {
 
     console.log('✅ Tablas y columnas del módulo empleado listas');
 }
+// FIN FN: ensureEmployeeSchema
 
+// INICIO FN: crearIndice
 async function crearIndice(pool, nombre, sql) {
     try {
         await pool.execute(sql);
@@ -199,7 +210,9 @@ async function crearIndice(pool, nombre, sql) {
         if (error.errno !== 1061) throw error;
     }
 }
+// FIN FN: crearIndice
 
+// INICIO FN: ensureTrackingSchema
 async function ensureTrackingSchema(pool) {
     await pool.execute(`
         CREATE TABLE IF NOT EXISTS ubicacion_repartidor (
@@ -277,5 +290,8 @@ async function ensureTrackingSchema(pool) {
     // Módulo empleado: reportes de daño y notificaciones de la campanita.
     await ensureEmployeeSchema(pool);
 }
+// FIN FN: ensureTrackingSchema
 
 module.exports = { ensureTrackingSchema, ensureEmployeeSchema, ESTADOS_VALIDOS };
+
+// FIN BLOQUE: Migraciones idempotentes del módulo de repartidores y rastreo.

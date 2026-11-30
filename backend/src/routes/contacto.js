@@ -6,11 +6,14 @@ const { enviarMensajeContacto } = require('../services/correo');
 
 const router = express.Router();
 
+// INICIO FN: texto
 function texto(valor, limite) {
     return String(valor ?? '').trim().slice(0, limite);
 }
+// FIN FN: texto
 
 // POST /api/contacto -> formulario público: guarda en MySQL y avisa por correo.
+// INICIO RUTA: POST /
 router.post('/', async (req, res) => {
     try {
         const pool = getPool();
@@ -70,8 +73,10 @@ router.post('/', async (req, res) => {
         });
     }
 });
+// FIN RUTA: POST /
 
 // GET /api/contacto -> bandeja de mensajes del panel administrativo.
+// INICIO RUTA: GET /
 router.get('/', authenticate, authorize(['admin']), async (req, res) => {
     try {
         const pool = getPool();
@@ -98,8 +103,10 @@ router.get('/', authenticate, authorize(['admin']), async (req, res) => {
         return res.status(500).json({ success: false, error: 'No se pudieron cargar los mensajes.' });
     }
 });
+// FIN RUTA: GET /
 
 // PATCH /api/contacto/:id/leido -> marca un mensaje como leído o pendiente.
+// INICIO RUTA: PATCH /:id/leido
 router.patch('/:id/leido', authenticate, authorize(['admin']), async (req, res) => {
     try {
         const pool = getPool();
@@ -126,5 +133,6 @@ router.patch('/:id/leido', authenticate, authorize(['admin']), async (req, res) 
         return res.status(500).json({ success: false, error: 'No se pudo actualizar el mensaje.' });
     }
 });
+// FIN RUTA: PATCH /:id/leido
 
 module.exports = router;

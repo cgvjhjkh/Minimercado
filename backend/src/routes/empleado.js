@@ -1,22 +1,22 @@
-// ============================================================
-//  API del módulo empleado: inventario, picking, entradas,
-//  ajustes de stock, reportes de daño y pedidos empacados.
-//  Montada en /api por server.js (factory para recibir io).
-// ============================================================
+// INICIO BLOQUE: API del módulo empleado: inventario, picking, entradas,
 const express = require('express');
 const { getPool } = require('../config/db');
 const { notificarAdmins } = require('../utils/notificaciones');
 
 const ESTADOS_ACTIVOS = ['pendiente', 'confirmado', 'preparando', 'en_camino'];
 
+// INICIO FN: numPositivo
 function numPositivo(valor) {
     const n = Number(valor);
     return Number.isInteger(n) && n > 0 ? n : null;
 }
+// FIN FN: numPositivo
 
+// INICIO FN: texto
 function texto(valor, max = 255) {
     return String(valor || '').trim().slice(0, max);
 }
+// FIN FN: texto
 
 module.exports = function crearRouterEmpleado(io) {
     const router = express.Router();
@@ -50,6 +50,7 @@ module.exports = function crearRouterEmpleado(io) {
     }
 
     // ---------- Inventario ----------
+// INICIO RUTA: GET /empleado/inventario
     router.get('/empleado/inventario', checkDB, async (req, res) => {
         try {
             const [rows] = await getPool().query(`
@@ -89,8 +90,10 @@ module.exports = function crearRouterEmpleado(io) {
             res.status(500).json({ success: false, error: error.message });
         }
     });
+// FIN RUTA: GET /empleado/inventario
 
     // Registrar entrada de mercancía (suma existencias).
+// INICIO RUTA: POST /empleado/inventario/:id_producto/entrada
     router.post('/empleado/inventario/:id_producto/entrada', checkDB, async (req, res) => {
         const pool = getPool();
         const connection = await pool.getConnection();
@@ -161,8 +164,10 @@ module.exports = function crearRouterEmpleado(io) {
             connection.release();
         }
     });
+// FIN RUTA: POST /empleado/inventario/:id_producto/entrada
 
     // Ajuste manual de stock (deja la existencia exacta indicada).
+// INICIO RUTA: PATCH /empleado/inventario/:id_producto/stock
     router.patch('/empleado/inventario/:id_producto/stock', checkDB, async (req, res) => {
         const pool = getPool();
         const connection = await pool.getConnection();
@@ -221,8 +226,10 @@ module.exports = function crearRouterEmpleado(io) {
             connection.release();
         }
     });
+// FIN RUTA: PATCH /empleado/inventario/:id_producto/stock
 
     // ---------- Pedidos para picking ----------
+// INICIO RUTA: GET /empleado/pedidos
     router.get('/empleado/pedidos', checkDB, async (req, res) => {
         try {
             const pool = getPool();
@@ -292,8 +299,10 @@ module.exports = function crearRouterEmpleado(io) {
             res.status(500).json({ success: false, error: error.message });
         }
     });
+// FIN RUTA: GET /empleado/pedidos
 
     // Marca / desmarca un ítem del picking como recogido.
+// INICIO RUTA: PATCH /empleado/pedidos/:id_pedido/items/:id_detalle
     router.patch('/empleado/pedidos/:id_pedido/items/:id_detalle', checkDB, async (req, res) => {
         try {
             const idPedido = numPositivo(req.params.id_pedido);
@@ -323,8 +332,10 @@ module.exports = function crearRouterEmpleado(io) {
             res.status(500).json({ success: false, error: error.message });
         }
     });
+// FIN RUTA: PATCH /empleado/pedidos/:id_pedido/items/:id_detalle
 
     // Marca el pedido completo como empacado y avisa a los administradores.
+// INICIO RUTA: POST /empleado/pedidos/:id_pedido/empacar
     router.post('/empleado/pedidos/:id_pedido/empacar', checkDB, async (req, res) => {
         const pool = getPool();
         const connection = await pool.getConnection();
@@ -417,8 +428,10 @@ module.exports = function crearRouterEmpleado(io) {
             connection.release();
         }
     });
+// FIN RUTA: POST /empleado/pedidos/:id_pedido/empacar
 
     // ---------- Reportes de daño ----------
+// INICIO RUTA: GET /empleado/danos
     router.get('/empleado/danos', checkDB, async (req, res) => {
         try {
             const limite = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
@@ -446,7 +459,9 @@ module.exports = function crearRouterEmpleado(io) {
             res.status(500).json({ success: false, error: error.message });
         }
     });
+// FIN RUTA: GET /empleado/danos
 
+// INICIO RUTA: POST /empleado/danos
     router.post('/empleado/danos', checkDB, async (req, res) => {
         const pool = getPool();
         const connection = await pool.getConnection();
@@ -577,6 +592,9 @@ module.exports = function crearRouterEmpleado(io) {
             connection.release();
         }
     });
+// FIN RUTA: POST /empleado/danos
 
     return router;
 };
+
+// FIN BLOQUE: API del módulo empleado: inventario, picking, entradas,

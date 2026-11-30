@@ -18,14 +18,13 @@ const {
     normalizarCorreo,
     validarCorreo,
     validarContrasena,
+    validarFechaNacimiento,
     validarRegistro
 } = require('../utils/validation');
 
 const router = express.Router();
 
-// ============================================================================
-// Utilidades internas del módulo de autenticación
-// ============================================================================
+// INICIO BLOQUE: Utilidades internas del módulo de autenticación
 
 const SELECT_USUARIO = `
     SELECT u.id_usuario, u.nombre_completo, u.correo, u.foto_perfil,
@@ -38,6 +37,7 @@ const SELECT_USUARIO = `
     LEFT JOIN empleado e ON u.id_usuario = e.id_usuario
 `;
 
+// INICIO FN: serializarUsuario
 function serializarUsuario(row) {
     const rol = normalizarRol(row.rol);
     return {
@@ -57,7 +57,9 @@ function serializarUsuario(row) {
         permisos: permisosPorRol(rol)
     };
 }
+// FIN FN: serializarUsuario
 
+// INICIO FN: obtenerUsuarioPorId
 async function obtenerUsuarioPorId(idUsuario) {
     const [rows] = await getPool().execute(
         `${SELECT_USUARIO} WHERE u.id_usuario = ? LIMIT 1`,
@@ -65,6 +67,7 @@ async function obtenerUsuarioPorId(idUsuario) {
     );
     return rows.length ? serializarUsuario(rows[0]) : null;
 }
+// FIN FN: obtenerUsuarioPorId
 
 /**
  * Crea la fila de perfil asociada al usuario.
@@ -72,6 +75,7 @@ async function obtenerUsuarioPorId(idUsuario) {
  * Para empleados/repartidores el perfil es opcional: si la tabla tiene
  * columnas obligatorias que no conocemos, el usuario igual puede iniciar sesión.
  */
+// INICIO FN: crearPerfil
 async function crearPerfil(connection, rol, idUsuario, { estricto = false } = {}) {
     try {
         if (rol === ROLES.CLIENTE) {
@@ -92,7 +96,9 @@ async function crearPerfil(connection, rol, idUsuario, { estricto = false } = {}
         );
     }
 }
+// FIN FN: crearPerfil
 
+// INICIO FN: existeCorreo
 async function existeCorreo(correo) {
     const [rows] = await getPool().execute(
         'SELECT id_usuario FROM usuario WHERE correo = ? LIMIT 1',
@@ -100,7 +106,9 @@ async function existeCorreo(correo) {
     );
     return rows.length > 0;
 }
+// FIN FN: existeCorreo
 
+// INICIO FN: existeDocumento
 async function existeDocumento(docIdentidad) {
     if (!docIdentidad) return false;
     const [rows] = await getPool().execute(
@@ -109,10 +117,12 @@ async function existeDocumento(docIdentidad) {
     );
     return rows.length > 0;
 }
+// FIN FN: existeDocumento
 
 /**
  * Registro compartido por /register (solo clientes) y /register-staff (staff).
  */
+// INICIO FN: registrarUsuario
 async function registrarUsuario(req, res, rolesPermitidos) {
     const { valido, errores, datos } = validarRegistro(req.body, { rolesPermitidos });
     if (!valido) {
@@ -250,11 +260,10 @@ async function registrarUsuario(req, res, rolesPermitidos) {
         connection.release();
     }
 }
+// FIN FN: registrarUsuario
 
-// ============================================================================
-// POST /api/auth/register
-// Registro público: SOLO crea clientes.
-// ============================================================================
+// INICIO BLOQUE: POST /api/auth/register
+// INICIO RUTA: POST /register
 router.post('/register', requireDB, (req, res) =>
     registrarUsuario(req, res, ROLES_REGISTRO_PUBLICO)
 );
@@ -264,10 +273,7 @@ router.post('/registrar-cliente', requireDB, (req, res) =>
     registrarUsuario(req, res, ROLES_REGISTRO_PUBLICO)
 );
 
-// ============================================================================
-// POST /api/auth/register-staff
-// Solo un administrador autenticado puede crear empleados, repartidores o admins.
-// ============================================================================
+// INICIO BLOQUE: POST /api/auth/register-staff
 router.post(
     '/register-staff',
     requireDB,
@@ -285,9 +291,8 @@ router.post(
     (req, res) => registrarUsuario(req, res, ROLES_STAFF)
 );
 
-// ============================================================================
-// POST /api/auth/login
-// ============================================================================
+// FIN BLOQUE: Utilidades internas del módulo de autenticación
+// INICIO BLOQUE: POST /api/auth/login
 router.post('/login', requireDB, async (req, res) => {
     try {
         const correo = normalizarCorreo(req.body.correo);
@@ -365,11 +370,10 @@ router.post('/login', requireDB, async (req, res) => {
         });
     }
 });
+// FIN RUTA: POST /register
 
-// ============================================================================
-// GET /api/auth/me
-// Devuelve el contexto del usuario autenticado (ID, rol, permisos).
-// ============================================================================
+// INICIO BLOQUE: GET /api/auth/me
+// INICIO RUTA: GET /me
 router.get('/me', authenticate, async (req, res) => {
     try {
         // Se lee de la BD para incluir foto_perfil y datos siempre actualizados.
@@ -389,11 +393,10 @@ router.get('/me', authenticate, async (req, res) => {
         });
     }
 });
+// FIN RUTA: GET /me
 
-// ============================================================================
-// POST /api/auth/cambiar-contrasena
-// Cambio voluntario u obligatorio de la contraseña propia (token JWT).
-// ============================================================================
+// INICIO BLOQUE: POST /api/auth/cambiar-contrasena
+// INICIO RUTA: POST /cambiar-contrasena
 router.post('/cambiar-contrasena', authenticate, requireDB, async (req, res) => {
     try {
         const contrasenaActual = String(req.body.contrasena_actual ?? req.body.contrasena ?? '');
@@ -473,12 +476,10 @@ router.post('/cambiar-contrasena', authenticate, requireDB, async (req, res) => 
         });
     }
 });
+// FIN RUTA: POST /cambiar-contrasena
 
-// ============================================================================
-// POST /api/auth/reenviar-codigo-inicial
-// Permite al usuario pedir otro código si venció o se equivocó al digitarlo.
-// Respuesta genérica para no revelar qué correos están registrados.
-// ============================================================================
+// INICIO BLOQUE: POST /api/auth/reenviar-codigo-inicial
+// INICIO RUTA: POST /reenviar-codigo-inicial
 router.post('/reenviar-codigo-inicial', requireDB, async (req, res) => {
     try {
         const correo = normalizarCorreo(req.body.correo);
@@ -529,19 +530,17 @@ router.post('/reenviar-codigo-inicial', requireDB, async (req, res) => {
         });
     }
 });
+// FIN RUTA: POST /reenviar-codigo-inicial
 
-// ============================================================================
-// POST /api/auth/logout
-// JWT sin estado: el cliente descarta el token. Se expone para que el frontend
-// tenga un punto único de cierre de sesión.
-// ============================================================================
+// INICIO BLOQUE: POST /api/auth/logout
+// INICIO RUTA: POST /logout
 router.post('/logout', authenticate, (req, res) => {
     res.json({ success: true, mensaje: 'Sesión cerrada correctamente.' });
 });
+// FIN RUTA: POST /logout
 
-// ============================================================================
-// Recuperación de contraseña con código de 6 dígitos enviado por correo
-// ----------------------------------------------------------------------------
+// FIN BLOQUE: POST /api/auth/login
+// INICIO BLOQUE: Recuperación de contraseña con código de 6 dígitos enviado por correo
 // 1) POST /forgot-password genera el código, lo guarda hasheado y lo envía.
 // 2) POST /verificar-codigo valida correo + código y entrega un token de un
 //    solo uso para cambiar la contraseña.
@@ -553,6 +552,7 @@ const MAX_INTENTOS_CODIGO = 5;
 const MINUTOS_CODIGO = 10;
 const MINUTOS_TOKEN = 15;
 
+// INICIO FN: asegurarColumna
 async function asegurarColumna(nombre, definicion) {
     const [columnas] = await getPool().execute(
         `SELECT COUNT(*) AS existe
@@ -566,7 +566,9 @@ async function asegurarColumna(nombre, definicion) {
         await getPool().execute(`ALTER TABLE token_recuperacion ADD COLUMN ${nombre} ${definicion}`);
     }
 }
+// FIN FN: asegurarColumna
 
+// INICIO FN: asegurarColumnaNullable
 async function asegurarColumnaNullable(nombre, definicion) {
     const [columnas] = await getPool().execute(
         `SELECT IS_NULLABLE
@@ -580,7 +582,9 @@ async function asegurarColumnaNullable(nombre, definicion) {
         await getPool().execute(`ALTER TABLE token_recuperacion MODIFY COLUMN ${nombre} ${definicion}`);
     }
 }
+// FIN FN: asegurarColumnaNullable
 
+// INICIO FN: asegurarTablaRecuperacion
 async function asegurarTablaRecuperacion() {
     if (tablaRecuperacionLista) return;
 
@@ -609,28 +613,40 @@ async function asegurarTablaRecuperacion() {
 
     tablaRecuperacionLista = true;
 }
+// FIN FN: asegurarTablaRecuperacion
 
+// INICIO FN: hashTokenRecuperacion
 function hashTokenRecuperacion(valor) {
     return crypto.createHash('sha256').update(String(valor)).digest('hex');
 }
+// FIN FN: hashTokenRecuperacion
 
+// INICIO FN: hashCodigoRecuperacion
 function hashCodigoRecuperacion(correo, codigo) {
     return hashTokenRecuperacion(`${correo}:${String(codigo)}`);
 }
+// FIN FN: hashCodigoRecuperacion
 
+// INICIO FN: generarCodigoRecuperacion
 function generarCodigoRecuperacion() {
     return String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 }
+// FIN FN: generarCodigoRecuperacion
 
+// INICIO FN: urlFrontend
 function urlFrontend() {
     return String(process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/$/, '');
 }
+// FIN FN: urlFrontend
 
+// INICIO FN: mensajeCorreoEnviado
 function mensajeCorreoEnviado(correo) {
     return `Enviamos un código de 6 dígitos a ${correo}. Revisa tu bandeja de entrada y tu carpeta de spam.`;
 }
+// FIN FN: mensajeCorreoEnviado
 
 // POST /api/auth/forgot-password
+// INICIO RUTA: POST /forgot-password
 router.post('/forgot-password', requireDB, async (req, res) => {
     try {
         const correo = normalizarCorreo(req.body.correo);
@@ -712,9 +728,11 @@ router.post('/forgot-password', requireDB, async (req, res) => {
         });
     }
 });
+// FIN RUTA: POST /forgot-password
 
 // POST /api/auth/verificar-codigo
 // Body: { correo, codigo } -> devuelve un token de un solo uso.
+// INICIO RUTA: POST /verificar-codigo
 router.post('/verificar-codigo', requireDB, async (req, res) => {
     try {
         const correo = normalizarCorreo(req.body.correo);
@@ -803,8 +821,10 @@ router.post('/verificar-codigo', requireDB, async (req, res) => {
         return res.status(500).json({ success: false, error: 'No se pudo verificar el código.' });
     }
 });
+// FIN RUTA: POST /verificar-codigo
 
 // GET /api/auth/verificar-token?token=... (compatibilidad con enlaces anteriores)
+// INICIO RUTA: GET /verificar-token
 router.get('/verificar-token', requireDB, async (req, res) => {
     try {
         const token = String(req.query.token || '');
@@ -823,9 +843,11 @@ router.get('/verificar-token', requireDB, async (req, res) => {
         return res.status(500).json({ success: false, error: 'No se pudo verificar el token.' });
     }
 });
+// FIN RUTA: GET /verificar-token
 
 // POST /api/auth/reset-password
 // Body: { token, nueva_contrasena } (también acepta `password` y `contrasena`).
+// INICIO RUTA: POST /reset-password
 router.post('/reset-password', requireDB, async (req, res) => {
     try {
         const token = String(req.body.token || '');
@@ -891,10 +913,10 @@ router.post('/reset-password', requireDB, async (req, res) => {
         });
     }
 });
+// FIN RUTA: POST /reset-password
 
-// ============================================================================
-// Google OAuth 2.0 (sin dependencias adicionales)
-// ----------------------------------------------------------------------------
+// FIN BLOQUE: Recuperación de contraseña con código de 6 dígitos enviado por correo
+// INICIO BLOQUE: Google OAuth 2.0 (sin dependencias adicionales)
 // Si no hay credenciales configuradas, /estado devuelve disponible:false y el
 // frontend oculta/desactiva el botón en lugar de romper el flujo normal.
 // ============================================================================
@@ -903,25 +925,34 @@ const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
 const GOOGLE_CALLBACK_URL = process.env.GOOGLE_CALLBACK_URL ||
     `${process.env.API_URL || 'http://localhost:3000'}/api/auth/google/callback`;
 
+// INICIO FN: googleDisponible
 function googleDisponible() {
     return Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 }
+// FIN FN: googleDisponible
 
+// INICIO FN: leerCookie
 function leerCookie(req, nombre) {
     const match = (req.headers.cookie || '').match(new RegExp(`(?:^|;\\s*)${nombre}=([^;]+)`));
     return match ? decodeURIComponent(match[1]) : null;
 }
+// FIN FN: leerCookie
 
+// INICIO FN: redirigirErrorGoogle
 function redirigirErrorGoogle(res, mensaje) {
     return res.redirect(`${urlFrontend()}/?google_error=${encodeURIComponent(mensaje)}`);
 }
+// FIN FN: redirigirErrorGoogle
 
 // GET /api/auth/google/estado
+// INICIO RUTA: GET /google/estado
 router.get('/google/estado', (req, res) => {
     res.json({ success: true, disponible: googleDisponible() });
 });
+// FIN RUTA: GET /google/estado
 
 // GET /api/auth/google -> redirige al consentimiento de Google
+// INICIO RUTA: GET /google
 router.get('/google', (req, res) => {
     if (!googleDisponible()) {
         return redirigirErrorGoogle(res, 'El inicio de sesión con Google no está configurado.');
@@ -946,8 +977,10 @@ router.get('/google', (req, res) => {
 
     return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${parametros}`);
 });
+// FIN RUTA: GET /google
 
 // GET /api/auth/google/callback -> crea/vincula usuario y devuelve el JWT
+// INICIO RUTA: GET /google/callback
 router.get('/google/callback', requireDB, async (req, res) => {
     try {
         const { code, state, error } = req.query;
@@ -1052,12 +1085,9 @@ router.get('/google/callback', requireDB, async (req, res) => {
         return redirigirErrorGoogle(res, 'No se pudo iniciar sesión con Google. Intenta de nuevo.');
     }
 });
+// FIN RUTA: GET /google/callback
 
-// ============================================================================
-// PUT /api/auth/perfil
-// Actualiza los datos del usuario autenticado y, opcionalmente, su foto.
-// Acepta JSON o multipart/form-data (campo "foto").
-// ============================================================================
+// INICIO BLOQUE: PUT /api/auth/perfil
 const PERFILES_DIR = path.join(__dirname, '..', '..', 'uploads', 'perfiles');
 fs.mkdirSync(PERFILES_DIR, { recursive: true });
 
@@ -1082,6 +1112,7 @@ const uploadFoto = multer({
 });
 
 // Convierte los errores de Multer en respuestas 400 legibles.
+// INICIO FN: subirFotoPerfil
 function subirFotoPerfil(req, res, next) {
     uploadFoto.single('foto')(req, res, (error) => {
         if (!error) return next();
@@ -1093,8 +1124,10 @@ function subirFotoPerfil(req, res, next) {
         return res.status(400).json({ success: false, error: mensaje });
     });
 }
+// FIN FN: subirFotoPerfil
 
 // Normaliza fechas del input HTML (YYYY-MM-DD) o ISO completo.
+// INICIO FN: normalizarFechaNacimiento
 function normalizarFechaNacimiento(valor) {
     if (!valor) return { ok: true, valor: null };
 
@@ -1106,7 +1139,9 @@ function normalizarFechaNacimiento(valor) {
 
     return { ok: true, valor: coincidencia[0] };
 }
+// FIN FN: normalizarFechaNacimiento
 
+// INICIO RUTA: PUT /perfil
 router.put('/perfil', authenticate, subirFotoPerfil, async (req, res) => {
     try {
         const idUsuario = req.user.id_usuario;
@@ -1144,6 +1179,11 @@ router.put('/perfil', authenticate, subirFotoPerfil, async (req, res) => {
                 success: false,
                 error: 'La fecha de nacimiento no es válida.'
             });
+        }
+
+        const errorFecha = validarFechaNacimiento(fecha.valor);
+        if (errorFecha) {
+            return res.status(400).json({ success: false, error: errorFecha });
         }
 
         const campos = [
@@ -1208,5 +1248,15 @@ router.put('/perfil', authenticate, subirFotoPerfil, async (req, res) => {
         });
     }
 });
+// FIN RUTA: PUT /perfil
 
 module.exports = router;
+
+// FIN BLOQUE: Google OAuth 2.0 (sin dependencias adicionales)
+// FIN BLOQUE: POST /api/auth/register
+// FIN BLOQUE: POST /api/auth/register-staff
+// FIN BLOQUE: GET /api/auth/me
+// FIN BLOQUE: POST /api/auth/cambiar-contrasena
+// FIN BLOQUE: POST /api/auth/reenviar-codigo-inicial
+// FIN BLOQUE: POST /api/auth/logout
+// FIN BLOQUE: PUT /api/auth/perfil

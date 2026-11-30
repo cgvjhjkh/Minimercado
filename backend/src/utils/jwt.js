@@ -1,9 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { permisosPorRol } = require('../config/permissions');
 
-// ============================================================================
-// Firma y verificación de JWT
-// ----------------------------------------------------------------------------
+// INICIO BLOQUE: Firma y verificación de JWT
 // El secreto SIEMPRE debe venir de .env en producción. Si no existe se usa un
 // valor de desarrollo y se avisa por consola para no romper el arranque local.
 // ============================================================================
@@ -17,6 +15,7 @@ if (!process.env.JWT_SECRET) {
     console.warn('⚠️ JWT_SECRET no está definido. Usando secreto de desarrollo.');
 }
 
+// INICIO FN: firmarToken
 function firmarToken(usuario) {
     return jwt.sign(
         {
@@ -30,13 +29,18 @@ function firmarToken(usuario) {
         { expiresIn: JWT_EXPIRES_IN }
     );
 }
+// FIN FN: firmarToken
 
+// INICIO FN: verificarToken
 function verificarToken(token) {
     return jwt.verify(token, JWT_SECRET);
 }
+// FIN FN: verificarToken
 
 module.exports = {
     JWT_EXPIRES_IN,
     firmarToken,
     verificarToken
 };
+
+// FIN BLOQUE: Firma y verificación de JWT

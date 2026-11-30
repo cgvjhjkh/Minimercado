@@ -1,9 +1,7 @@
-// ============================================================
-//  Notificaciones persistidas en MySQL + eventos en tiempo real.
-//  La campanita del administrador y del empleado leen esta tabla.
-// ============================================================
+// INICIO BLOQUE: Notificaciones persistidas en MySQL + eventos en tiempo real.
 const { getPool } = require('../config/db');
 
+// INICIO FN: normalizarDatos
 function normalizarDatos(datos) {
     if (datos === undefined || datos === null) return null;
     if (typeof datos === 'string') return datos;
@@ -13,8 +11,10 @@ function normalizarDatos(datos) {
         return null;
     }
 }
+// FIN FN: normalizarDatos
 
 // Crea una notificación para un usuario concreto y la emite por WebSocket.
+// INICIO FN: crearNotificacion
 async function crearNotificacion(pool, io, notificacion) {
     const {
         id_usuario,
@@ -50,8 +50,10 @@ async function crearNotificacion(pool, io, notificacion) {
 
     return creada;
 }
+// FIN FN: crearNotificacion
 
 // Envía la misma notificación a todos los administradores activos.
+// INICIO FN: notificarAdmins
 async function notificarAdmins(io, notificacion) {
     const pool = getPool();
     if (!pool) return [];
@@ -75,7 +77,9 @@ async function notificarAdmins(io, notificacion) {
 
     return creadas;
 }
+// FIN FN: notificarAdmins
 
+// INICIO FN: contarNoLeidas
 async function contarNoLeidas(idUsuario) {
     const pool = getPool();
     if (!pool || !idUsuario) return 0;
@@ -87,9 +91,12 @@ async function contarNoLeidas(idUsuario) {
 
     return Number(rows[0]?.total || 0);
 }
+// FIN FN: contarNoLeidas
 
 module.exports = {
     crearNotificacion,
     notificarAdmins,
     contarNoLeidas
 };
+
+// FIN BLOQUE: Notificaciones persistidas en MySQL + eventos en tiempo real.

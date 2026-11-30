@@ -1,8 +1,6 @@
 const bcrypt = require('bcryptjs');
 
-// ============================================================================
-// Hash y verificación de contraseñas
-// ----------------------------------------------------------------------------
+// INICIO BLOQUE: Hash y verificación de contraseñas
 // - Las contraseñas nuevas se guardan con bcrypt.
 // - Los usuarios antiguos que aún tengan la contraseña en texto plano pueden
 //   iniciar sesión una vez; al hacerlo su hash se actualiza automáticamente.
@@ -14,19 +12,24 @@ const BCRYPT_ROUNDS = Math.min(
 
 const HASH_RE = /^\$2[aby]\$\d{2}\$/;
 
+// INICIO FN: esHashBcrypt
 function esHashBcrypt(valor) {
     return typeof valor === 'string' && HASH_RE.test(valor);
 }
+// FIN FN: esHashBcrypt
 
+// INICIO FN: hashPassword
 async function hashPassword(contrasena) {
     return bcrypt.hash(String(contrasena), BCRYPT_ROUNDS);
 }
+// FIN FN: hashPassword
 
 /**
  * Compara una contraseña en texto plano con el valor almacenado.
  * @returns {Promise<{ valida: boolean, rehash: boolean }>}
  *          rehash=true indica que el valor era texto plano y debe migrarse.
  */
+// INICIO FN: verifyPassword
 async function verifyPassword(contrasena, almacenada) {
     if (!almacenada) return { valida: false, rehash: false };
 
@@ -38,6 +41,7 @@ async function verifyPassword(contrasena, almacenada) {
     const valida = String(contrasena) === String(almacenada);
     return { valida, rehash: valida };
 }
+// FIN FN: verifyPassword
 
 module.exports = {
     BCRYPT_ROUNDS,
@@ -45,3 +49,5 @@ module.exports = {
     hashPassword,
     verifyPassword
 };
+
+// FIN BLOQUE: Hash y verificación de contraseñas
