@@ -4,6 +4,7 @@ import html from './Cliente.html?raw';
 import script from './Cliente.script.js?raw';
 import './Cliente.css';
 
+// INICIO FN: Cliente
 export default function Cliente() {
   useEffect(() => {
     document.title = "MiMini – Cliente";
@@ -15,3 +16,4 @@ export default function Cliente() {
 
   return <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
 }
+// FIN FN: Cliente
