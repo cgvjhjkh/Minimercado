@@ -2,6 +2,7 @@ const express = require('express');
 const { getPool } = require('../config/db');
 const { ROLES } = require('../config/permissions');
 const { authenticate, authorize } = require('../middleware/auth');
+const { evaluarStockProducto, sincronizarInventario } = require('../utils/stock');
 
 const router = express.Router();
 
@@ -203,9 +204,17 @@ router.post('/pedidos', async (req, res) => {
             productos.push({
                 id_producto: idProducto,
                 cantidad,
+                stock_actual: Number(filas[0].stock_actual),
                 precio_unitario: precioUnitario,
                 subtotal: Math.round(precioUnitario * cantidad * 100) / 100
             });
+
+            // Descuenta dentro de la transacción para que dos pedidos simultáneos
+            // no puedan vender más unidades de las disponibles.
+            await conexion.execute(
+                'UPDATE producto SET stock_actual = stock_actual - ? WHERE id_producto = ?',
+                [cantidad, idProducto]
+            );
         }
 
         const totalProductos = Math.round(
@@ -264,6 +273,19 @@ router.post('/pedidos', async (req, res) => {
         );
 
         await conexion.commit();
+
+        // El descuento ya se hizo dentro de la transacción. Aquí se lee el
+        // valor real (por si otro pedido descontó a la vez) para sincronizar
+        // inventario y aplicar las reglas de agotado / stock bajo.
+        for (const producto of productos) {
+            const [actual] = await pool.execute(
+                'SELECT stock_actual FROM producto WHERE id_producto = ?',
+                [producto.id_producto]
+            );
+            const stockFinal = Number(actual[0]?.stock_actual || 0);
+            await sincronizarInventario(producto.id_producto, stockFinal);
+            await evaluarStockProducto(producto.id_producto);
+        }
 
         return res.status(201).json({
             success: true,

@@ -269,7 +269,7 @@ function updateKPIs() {
     if (el) el.textContent = valor;
   };
   texto('kpi-stock', inventario.length);
-  texto('kpi-bajo', inventario.filter((p) => p.stock < 50).length);
+  texto('kpi-bajo', inventario.filter((p) => p.stock <= 15).length);
   texto('kpi-pedidos', pedidos.filter((p) => !p.empacado).length);
   texto('kpi-danos', danosHistorial.filter((d) => d.today).length);
 }
@@ -474,7 +474,7 @@ function renderInventario() {
   const q = (document.getElementById('inv-search') || { value: '' }).value.toLowerCase();
   const cat = (document.getElementById('inv-cat') || { value: '' }).value;
   const list = inventario.filter((p) => {
-    if (filtroInventario === 'stock-bajo' && p.stock >= 50) return false;
+    if (filtroInventario === 'stock-bajo' && p.stock > 15) return false;
     return (!q || p.name.toLowerCase().includes(q) || String(p.id).toLowerCase().includes(q)) &&
       (!cat || p.cat === cat);
   });
@@ -486,10 +486,10 @@ function renderInventario() {
   }
 
   tabla.innerHTML = list.map((p) => {
-    const rowClass = p.stock <= 0 ? 'status-row-bad' : p.stock < 50 ? 'status-row-warn' : 'status-row-ok';
+    const rowClass = p.stock <= 0 ? 'status-row-bad' : p.stock <= 15 ? 'status-row-warn' : 'status-row-ok';
     const estadoBadge = p.stock <= 0
       ? '<span class="badge bg-danger">Sin stock</span>'
-      : p.stock < 50
+      : p.stock <= 15
         ? '<span class="badge" style="background:#fef9c3;color:#a16207;">Stock bajo</span>'
         : '<span class="badge" style="background:#dcfce7;color:#15803d;">OK</span>';
     return `<tr class="${rowClass}">

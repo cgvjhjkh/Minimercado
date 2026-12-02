@@ -221,6 +221,31 @@ async function initDB(options) {
             ).catch(() => {});
         }
 
+        // Catálogo: descuento y bandera de alerta de stock bajo. Se garantizan en
+        // el arranque para que el seed y las rutas no dependan de una migración manual.
+        const columnasCatalogo = [
+            ['producto', 'descuento', 'DECIMAL(5,2) NOT NULL DEFAULT 0 AFTER precio_venta'],
+            ['producto', 'alerta_stock_bajo', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER estado'],
+            ['producto', 'desactivado_por_stock', 'TINYINT(1) NOT NULL DEFAULT 0 AFTER alerta_stock_bajo'],
+            ['cupon', 'imagen', 'VARCHAR(255) DEFAULT NULL AFTER descripcion']
+        ];
+        for (const [tabla, columna, definicion] of columnasCatalogo) {
+            const [existe] = await pool.execute(
+                `SELECT COUNT(*) AS total
+                   FROM information_schema.COLUMNS
+                  WHERE TABLE_SCHEMA = DATABASE()
+                    AND TABLE_NAME = ?
+                    AND COLUMN_NAME = ?`,
+                [tabla, columna]
+            );
+            if (Number(existe[0]?.total || 0) === 0) {
+                await pool.execute(
+                    `ALTER TABLE \`${tabla}\` ADD COLUMN \`${columna}\` ${definicion}`
+                );
+                console.log(`➕ Columna creada: ${tabla}.${columna}`);
+            }
+        }
+
         console.log('✅ Tablas de rastreo, contacto, chat y columnas de contraseña listas');
         return true;
     } catch (error) {

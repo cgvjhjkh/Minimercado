@@ -2,6 +2,7 @@
 const express = require('express');
 const { getPool } = require('../config/db');
 const { notificarAdmins } = require('../utils/notificaciones');
+const { ajustarStockProducto, UMBRAL_STOCK_BAJO } = require('../utils/stock');
 
 const ESTADOS_ACTIVOS = ['pendiente', 'confirmado', 'preparando', 'en_camino'];
 
@@ -60,6 +61,7 @@ module.exports = function crearRouterEmpleado(io) {
                        p.descripcion,
                        p.marca,
                        p.precio_venta,
+                       p.stock_actual,
                        p.estado,
                        p.id_categoria,
                        c.nombre AS categoria,
@@ -67,12 +69,12 @@ module.exports = function crearRouterEmpleado(io) {
                            SELECT i.existencia FROM inventario i
                            WHERE i.id_producto = p.id_producto
                            ORDER BY i.id_inventario ASC LIMIT 1
-                       ), 0) AS existencia,
+                       ), p.stock_actual, 0) AS existencia,
                        COALESCE((
                            SELECT i.stock_minimo FROM inventario i
                            WHERE i.id_producto = p.id_producto
                            ORDER BY i.id_inventario ASC LIMIT 1
-                       ), 0) AS stock_minimo,
+                       ), ${UMBRAL_STOCK_BAJO}) AS stock_minimo,
                        (
                            SELECT i.ubicacion_fisica FROM inventario i
                            WHERE i.id_producto = p.id_producto
@@ -80,7 +82,6 @@ module.exports = function crearRouterEmpleado(io) {
                        ) AS ubicacion
                   FROM producto p
                   LEFT JOIN categoria c ON c.id_categoria = p.id_categoria
-                 WHERE p.estado = 'activo'
                  ORDER BY c.nombre ASC, p.nombre ASC
             `);
 
@@ -150,10 +151,13 @@ module.exports = function crearRouterEmpleado(io) {
 
             await connection.commit();
 
+            const nuevaExistencia = Number(actualizado[0]?.existencia || 0);
+            await ajustarStockProducto(idProducto, nuevaExistencia);
+
             res.json({
                 success: true,
                 id_producto: idProducto,
-                existencia: Number(actualizado[0]?.existencia || 0),
+                existencia: nuevaExistencia,
                 mensaje: `Entrada registrada: +${cantidad} de ${producto[0].nombre}.`
             });
         } catch (error) {
@@ -211,6 +215,8 @@ module.exports = function crearRouterEmpleado(io) {
             }
 
             await connection.commit();
+
+            await ajustarStockProducto(idProducto, existencia);
 
             res.json({
                 success: true,
@@ -577,10 +583,13 @@ module.exports = function crearRouterEmpleado(io) {
                 [idProducto]
             );
 
+            const existenciaFinal = Number(nuevaExistencia[0]?.existencia || 0);
+            await ajustarStockProducto(idProducto, existenciaFinal);
+
             res.status(201).json({
                 success: true,
                 id_reporte: reporte.insertId,
-                existencia: Number(nuevaExistencia[0]?.existencia || 0),
+                existencia: existenciaFinal,
                 notificaciones: creadas.length,
                 mensaje: `Daño reportado: -${cantidad} de ${producto[0].nombre}.`
             });

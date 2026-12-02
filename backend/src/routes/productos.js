@@ -4,6 +4,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const { executeQuery } = require('../middleware/db');
+const { sincronizarInventario, evaluarStockProducto } = require('../utils/stock');
 
 // Configuración de multer para guardar imágenes en backend/uploads
 const uploadDir = path.join(__dirname, '../../uploads');
@@ -109,6 +110,7 @@ router.get('/', async (req, res) => {
         p.foto_portada AS foto,
         p.estado,
         IF(p.estado = 'activo', 1, 0) AS activo,
+        p.alerta_stock_bajo,
         p.id_categoria,
         c.nombre AS nombre_categoria,
         c.nombre AS categoria
@@ -175,6 +177,11 @@ router.post('/', upload.single('foto'), async (req, res) => {
       valores
     );
 
+    // El empleado trabaja sobre `inventario`; se crea la fila espejo y se aplican
+    // las reglas de stock (desactivar en 0, avisar al admin en <= 15).
+    await sincronizarInventario(result.insertId, stock_actual);
+    await evaluarStockProducto(result.insertId);
+
     const nuevoProducto = await executeQuery(`
       SELECT 
         p.id_producto,
@@ -195,6 +202,7 @@ router.post('/', upload.single('foto'), async (req, res) => {
         p.foto_portada AS foto,
         p.estado,
         IF(p.estado = 'activo', 1, 0) AS activo,
+        p.alerta_stock_bajo,
         p.id_categoria,
         c.nombre AS nombre_categoria,
         c.nombre AS categoria
@@ -285,6 +293,9 @@ router.put('/:id', upload.single('foto'), async (req, res) => {
         : 'activo';
       updates.push('estado = ?');
       values.push(nuevoEstado);
+      // Un cambio manual de estado anula la marca de desactivación automática:
+      // si el admin lo desactiva, una reposición posterior no debe reactivarlo.
+      updates.push('desactivado_por_stock = 0');
     }
     if (req.file) {
       updates.push('foto_portada = ?');
@@ -301,6 +312,15 @@ router.put('/:id', upload.single('foto'), async (req, res) => {
       `UPDATE producto SET ${updates.join(', ')} WHERE id_producto = ?`,
       values
     );
+
+    // Mantiene inventario y reglas de stock alineados con lo editado en el admin.
+    if (req.body.stock !== undefined || req.body.stock_actual !== undefined) {
+      await sincronizarInventario(
+        idReal,
+        Number(req.body.stock_actual ?? req.body.stock)
+      );
+    }
+    await evaluarStockProducto(idReal);
 
     const actualizado = await executeQuery(`
       SELECT 
@@ -322,6 +342,7 @@ router.put('/:id', upload.single('foto'), async (req, res) => {
         p.foto_portada AS foto,
         p.estado,
         IF(p.estado = 'activo', 1, 0) AS activo,
+        p.alerta_stock_bajo,
         p.id_categoria,
         c.nombre AS nombre_categoria,
         c.nombre AS categoria

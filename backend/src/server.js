@@ -6,6 +6,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 
 const { initDB, isDBReady } = require('./config/db');
+const { setIO } = require('./utils/io');
 const registerSocketEvents = require('./sockets/tracking');
 
 const authRoutes = require('./routes/auth');
@@ -69,6 +70,7 @@ app.use('/api', (req, res) => {
 
 // FIN BLOQUE: Rutas de la API
 // INICIO BLOQUE: WebSocket
+setIO(io);
 registerSocketEvents(io);
 
 // FIN BLOQUE: WebSocket
@@ -100,6 +102,20 @@ app.use((error, req, res, next) => {
 // FIN BLOQUE: Manejo centralizado de errores
 // INICIO BLOQUE: Arranque
 const PORT = process.env.PORT || 3000;
+
+// Mensaje claro si el puerto ya está ocupado por otra instancia del backend.
+server.on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+        console.error(
+            `❌ El puerto ${PORT} ya está en uso. Cierra la instancia anterior ` +
+                '(o ejecuta `npm run dev` de nuevo para liberarlo automáticamente).'
+        );
+        process.exit(1);
+    }
+
+    console.error('❌ Error del servidor:', error);
+    process.exit(1);
+});
 
 server.listen(PORT, async () => {
     console.log(`🚀 API corriendo en http://localhost:${PORT}`);

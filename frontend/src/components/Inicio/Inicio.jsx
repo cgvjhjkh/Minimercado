@@ -107,8 +107,13 @@ function urlImagen(valor) {
 function normalizarProducto(producto) {
   const nombre = String(producto.nombre ?? producto.name ?? '');
   // Nunca se deja el precio vacío: si MySQL no lo trae se usa un valor permitido.
-  const precio = precioConRespaldo(producto.precio_venta ?? producto.precio, nombre);
+  const precioBase = precioConRespaldo(producto.precio_venta ?? producto.precio, nombre);
   const descuento = Math.min(100, Math.max(0, numeroSeguro(producto.descuento ?? producto.discount)));
+  // `precio_venta` es el precio de lista y el descuento de MySQL se aplica al
+  // cobrar, así que la tarjeta muestra el mismo precio final que el pedido.
+  const precio = descuento > 0
+    ? Math.round(precioBase * (1 - descuento / 100) * 100) / 100
+    : precioBase;
   const activo = producto.estado
     ? producto.estado === 'activo'
     : producto.activo === 1 || producto.activo === true;
@@ -118,8 +123,7 @@ function normalizarProducto(producto) {
     name: nombre,
     cat: String(producto.nombre_categoria ?? producto.categoria ?? producto.cat ?? 'Sin categoría'),
     price: precio,
-    // El precio anterior se deriva del porcentaje guardado en la base de datos.
-    oldPrice: descuento > 0 ? Math.round(precio / (1 - descuento / 100)) : null,
+    oldPrice: descuento > 0 ? precioBase : null,
     discount: descuento,
     img: urlImagen(producto.foto_portada ?? producto.imagen ?? producto.img),
     desc: String(producto.descripcion ?? producto.desc ?? ''),
@@ -163,7 +167,7 @@ function productosVisibles() {
 function tarjetaProducto(producto) {
   const nombre = escaparHtml(producto.name);
   const categoria = escaparHtml(producto.cat);
-  const esOferta = esProductoOferta(producto.name);
+  const esOferta = Number(producto.discount) > 0 || esProductoOferta(producto.name);
   const precioNumero = Number(producto.price || 0);
   const precio = precioNumero.toLocaleString('es-CO');
   const precioHtml = precioNumero > 0
@@ -278,7 +282,7 @@ function renderizarCatalogo() {
     if (busqueda && !`${producto.name} ${producto.cat}`.toLocaleLowerCase('es').includes(busqueda)) return false;
     if (categoria && producto.cat !== categoria) return false;
     // El apartado de ofertas muestra únicamente los tres productos definidos.
-    if (soloOfertas && !esProductoOferta(producto.name)) return false;
+    if (soloOfertas && !esProductoOferta(producto.name) && !(Number(producto.discount) > 0)) return false;
     return true;
   });
 

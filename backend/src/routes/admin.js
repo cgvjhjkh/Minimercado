@@ -1,6 +1,7 @@
 const express = require('express');
 const { getPool } = require('../config/db');
 const { authenticate, authorize } = require('../middleware/auth');
+const { ajustarStockProducto, sincronizarInventario, evaluarStockProducto } = require('../utils/stock');
 
 const router = express.Router();
 
@@ -37,6 +38,10 @@ router.post('/productos', authenticate, authorize(['admin']), async (req, res) =
        VALUES (?, ?, ?, ?, ?, ?, ?, 'activo')`,
       [nombre, marca || null, descripcion || null, precioVenta, Number(stock ?? 0), codigo_barras || null, idCategoria]
     );
+
+    const stockInicial = Number(stock ?? 0);
+    await sincronizarInventario(result.insertId, stockInicial);
+    await evaluarStockProducto(result.insertId);
 
     res.json({
       success: true,
@@ -91,6 +96,12 @@ router.put('/productos/:id', authenticate, authorize(['admin']), async (req, res
 
     if (result.affectedRows === 0) {
       return res.status(404).json({ success: false, error: 'Producto no encontrado.' });
+    }
+
+    if (stock !== undefined) {
+      await ajustarStockProducto(id, Number(stock));
+    } else {
+      await evaluarStockProducto(id);
     }
 
     res.json({
@@ -282,7 +293,7 @@ router.get('/resumen', authenticate, authorize(['admin']), async (req, res) => {
         const [stockRows] = await pool.execute(
             `SELECT COUNT(*) AS total
              FROM producto
-             WHERE estado = 'activo' AND stock_actual < 50`
+             WHERE estado = 'activo' AND stock_actual <= 15`
         );
         const [clientesRows] = await pool.execute(
             `SELECT COUNT(*) AS total

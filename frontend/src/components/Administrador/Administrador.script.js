@@ -263,7 +263,12 @@ function goSection(name, el) {
       cargarUsuarios(true).then(renderAsignacion);
     }
   }
-  if(name==='promociones') { promosCargados = false; cargarPromos(); }
+  if(name==='promociones') {
+    promosCargados = false;
+    cargarPromos();
+    // Las ofertas de producto viven en la tabla producto (descuento > 0).
+    cargarProductos().then(renderPromosProductos);
+  }
   if(name==='mensajes') { renderMensajes(); cargarMensajes(); }
   if(name==='productos') { cargarProductos(); }
   if(name==='reportes') { renderReportes(); cargarResumen(); }
@@ -290,7 +295,7 @@ function showToast(msg, type='success') {
 function renderDashProducts() {
   const tb = document.getElementById('dashProductsTable');
   tb.innerHTML = `<thead><tr><th>ID</th><th>Nombre</th><th>Categoría</th><th>Stock</th><th>Precio</th></tr></thead>
-  <tbody>${products.slice(0,5).map(p=>`<tr><td class="text-muted">${p.id}</td><td><strong>${p.name}</strong></td><td><span class="badge bg-light text-secondary border">${p.cat}</span></td><td><span class="${p.stock<50?'text-danger':'text-success'} fw-bold">${p.stock}</span></td><td><strong>$${p.price.toLocaleString('es-CO')}</strong></td></tr>`).join('')}</tbody>`;
+  <tbody>${products.slice(0,5).map(p=>`<tr><td class="text-muted">${p.id}</td><td><strong>${p.name}</strong></td><td><span class="badge bg-light text-secondary border">${p.cat}</span></td><td><span class="${p.stock<=15?'text-danger':'text-success'} fw-bold">${p.stock}</span></td><td><strong>$${p.price.toLocaleString('es-CO')}</strong></td></tr>`).join('')}</tbody>`;
   actualizarContadoresDashboard();
 }
 // FIN FN: renderDashProducts
@@ -304,7 +309,7 @@ function renderProducts() {
     if (q && !(p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))) return false;
     if (catF && p.cat !== catF) return false;
 
-    if (filtroProductos === 'stock-bajo' && p.stock >= 50) return false;
+    if (filtroProductos === 'stock-bajo' && p.stock > 15) return false;
     if (filtroProductos === 'agotados' && p.stock > 0) return false;
 
     return true;
@@ -317,7 +322,7 @@ function renderProducts() {
     const texto = document.getElementById('prodFiltroTexto');
     if (texto) {
       texto.textContent = filtroProductos === 'stock-bajo'
-        ? 'Stock bajo (menos de 50 unidades)'
+        ? 'Stock bajo (15 unidades o menos)'
         : filtroProductos === 'agotados'
           ? 'Productos agotados'
           : '';
@@ -330,7 +335,7 @@ function renderProducts() {
       <td>${p.img ? `<img src="${escaparHtml(p.img)}" style="width:36px;height:36px;object-fit:cover;border-radius:7px;">` : `<div style="width:36px;height:36px;border-radius:7px;background:var(--color-gris-suave);display:flex;align-items:center;justify-content:center;"><i class="bi bi-box text-secondary"></i></div>`}</td>
       <td><strong>${escaparHtml(p.name)}</strong></td>
       <td><span class="badge bg-light text-secondary border">${escaparHtml(p.cat)}</span></td>
-      <td><span class="${p.stock < 50 ? 'text-danger' : 'text-success'} fw-bold">${p.stock}</span></td>
+      <td><span class="${p.stock <= 15 ? 'text-danger' : 'text-success'} fw-bold">${p.stock}</span></td>
       <td><strong>$${p.price.toLocaleString('es-CO')}</strong></td>
       <td>${p.descuento > 0 ? `<span class="badge" style="background:var(--color-acento);color:var(--color-negro);">-${p.descuento}%</span>` : '<span class="text-muted small">—</span>'}</td>
       <td><span class="badge ${p.activo ? 'estado-activo' : 'estado-inactivo'}">${p.activo ? 'Activo' : 'Inactivo'}</span></td>
@@ -340,6 +345,8 @@ function renderProducts() {
         <button class="btn-icon" onclick="confirmDelete('producto','${p.id}')"><i class="bi bi-trash" style="color:var(--color-negro);"></i></button>
       </td>
     </tr>`).join('') : '<tr><td colspan="9" class="text-center text-muted py-4">No hay productos que coincidan con el filtro</td></tr>';
+
+  renderPromosProductos();
 }
 // FIN FN: renderProducts
 
@@ -1167,6 +1174,33 @@ async function marcarMensajeLeido() {
 }
 // FIN FN: marcarMensajeLeido
 
+// INICIO FN: renderPromosProductos
+// Muestra en Promociones los productos que tienen descuento en MySQL, para que
+// el administrador vea las ofertas junto a los cupones del carrusel.
+function renderPromosProductos() {
+  const tabla = document.getElementById('promosProductosTable');
+  if (!tabla) return;
+
+  const ofertas = products.filter((p) => Number(p.descuento) > 0);
+  tabla.innerHTML = ofertas.length ? ofertas.map((p) => `
+    <tr>
+      <td>${p.img
+        ? `<img src="${escaparHtml(p.img)}" alt="${escaparHtml(p.name)}" style="width:56px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--color-borde);" />`
+        : '<span class="text-muted" style="font-size:.75rem;">Sin imagen</span>'}</td>
+      <td><strong>${escaparHtml(p.name)}</strong></td>
+      <td><span class="badge bg-light text-secondary border">${escaparHtml(p.cat)}</span></td>
+      <td><strong>$${Number(p.price || 0).toLocaleString('es-CO')}</strong></td>
+      <td><span class="badge" style="background:var(--color-acento);color:var(--color-negro);">-${p.descuento}%</span></td>
+      <td><span class="${p.stock <= 15 ? 'text-danger' : 'text-success'} fw-bold">${p.stock}</span></td>
+      <td><span class="badge ${p.activo ? 'estado-activo' : 'estado-inactivo'}">${p.activo ? 'Activo' : 'Inactivo'}</span></td>
+      <td>
+        <button class="btn-icon me-1" onclick="editProduct('${p.id}')" title="Editar oferta"><i class="bi bi-pencil text-primary"></i></button>
+        <button class="btn-icon" onclick="toggleProductoEstado('${p.id}', ${p.activo})" title="Activar o desactivar"><i class="bi bi-${p.activo ? 'pause' : 'play'}-fill ${p.activo ? 'text-primary' : 'text-secondary'}"></i></button>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">Todavía no hay productos con oferta. Edita un producto y asígnale un descuento.</td></tr>';
+}
+// FIN FN: renderPromosProductos
+
 // INICIO FN: renderPromos
 function renderPromos() {
   const q = (document.getElementById('promoSearch')?.value || '').toLowerCase();
@@ -1192,6 +1226,8 @@ function renderPromos() {
         <button class="btn-icon" onclick="confirmDelete('promo',${p.id})" title="Eliminar"><i class="bi bi-trash" style="color:var(--color-negro);"></i></button>
       </td>
     </tr>`).join('') : '<tr><td colspan="8" class="text-center text-muted py-4">No hay promociones que coincidan con el filtro</td></tr>';
+
+  renderPromosProductos();
 }
 // FIN FN: renderPromos
 

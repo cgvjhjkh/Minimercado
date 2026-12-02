@@ -61,8 +61,13 @@ function precioConRespaldo(valor, nombre) {
 function normalizarProducto(producto) {
   const nombre = String(producto.nombre ?? producto.name ?? '');
   // Nunca se deja el precio vacío: si MySQL no lo trae se usa un valor permitido.
-  const precio = precioConRespaldo(producto.precio_venta ?? producto.precio, nombre);
+  const precioBase = precioConRespaldo(producto.precio_venta ?? producto.precio, nombre);
   const descuento = Math.min(100, Math.max(0, numeroSeguro(producto.descuento ?? producto.discount)));
+  // `precio_venta` es el precio de lista; el carrito y el pedido usan el precio
+  // con descuento, por lo que la tarjeta debe mostrar ese mismo valor final.
+  const precio = descuento > 0
+    ? Math.round(precioBase * (1 - descuento / 100) * 100) / 100
+    : precioBase;
   const activo = producto.estado
     ? producto.estado === 'activo'
     : producto.activo === 1 || producto.activo === true;
@@ -72,7 +77,7 @@ function normalizarProducto(producto) {
     name: nombre,
     cat: String(producto.nombre_categoria ?? producto.categoria ?? producto.cat ?? 'Sin categoría'),
     price: precio,
-    oldPrice: descuento > 0 ? Math.round(precio / (1 - descuento / 100)) : null,
+    oldPrice: descuento > 0 ? precioBase : null,
     discount: descuento,
     img: urlImagen(producto.foto_portada ?? producto.imagen ?? producto.img),
     desc: String(producto.descripcion ?? producto.desc ?? ''),
@@ -110,7 +115,7 @@ function esProductoOfertaCliente(nombre) {
 
 // INICIO FN: etiquetaOferta
 function etiquetaOferta(producto) {
-  return esProductoOfertaCliente(producto.name)
+  return (Number(producto.discount) > 0 || esProductoOfertaCliente(producto.name))
     ? '<span class="badge-oferta-catalogo">OFERTA</span>'
     : '';
 }
@@ -310,7 +315,7 @@ function getFiltered() {
 
   const ofertas = document.getElementById('soloOfertasCliente');
   // El apartado de ofertas muestra únicamente los tres productos definidos.
-  if(ofertas && ofertas.checked) list = list.filter(p => esProductoOfertaCliente(p.name));
+  if(ofertas && ofertas.checked) list = list.filter(p => Number(p.discount) > 0 || esProductoOfertaCliente(p.name));
 
   const orden = valorBusqueda('ordenCatalogoCliente');
   if(orden === 'price-asc') list.sort((a,b) => a.price - b.price);

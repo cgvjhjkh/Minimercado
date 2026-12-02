@@ -4,7 +4,6 @@ import { PAGINA_POR_ROL } from './lib/auth';
 import { leerSesion } from './lib/api';
 import PerfilMenu from './components/Perfil/PerfilMenu.jsx';
 import AccionesModulo from './components/Acciones/AccionesModulo.jsx';
-import { SocketProvider } from './context/SocketContext';
 
 // Carga perezosa: cada pantalla trae solo su propio CSS
 // INICIO FN: Inicio

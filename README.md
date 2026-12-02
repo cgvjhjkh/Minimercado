@@ -314,6 +314,32 @@ pedidos, tipos de notificación, índices y el arreglo del trigger de
 `inventario` (el original se respalda en `migracion_triggers`). Los directorios
 de `uploads` se crean automáticamente.
 
+### Catálogo, imágenes y ofertas
+
+El catálogo de productos vive en MySQL (`producto` + `categoria`) y el panel
+del empleado usa `inventario`. Para cargar los productos e imágenes que están en
+`frontend/public/fotos` dentro de la base de datos:
+
+```bash
+cd backend
+npm run seed:catalogo
+```
+
+El script copia las imágenes a `backend/uploads/productos` y guarda su ruta en
+`producto.foto_portada`. Los tres productos de oferta quedan con
+`producto.descuento = 15`, por lo que aparecen tanto en **Productos** como en
+**Promociones** del administrador y en el catálogo del cliente.
+
+### Reglas de stock
+
+- Cuando `producto.stock_actual` llega a **0**, el producto se desactiva
+  automáticamente (`estado = 'inactivo'`) y deja de mostrarse en la tienda.
+- Al reponerlo, se reactiva solo si la desactivación fue automática.
+- Cuando el stock queda en **15 unidades o menos**, se crea una notificación
+  para todos los usuarios con rol `admin` y se emite por Socket.IO.
+- `producto.stock_actual` es la fuente de verdad y se mantiene sincronizado con
+  `inventario.existencia` en entradas, ajustes, daños y pedidos.
+
 ## Pruebas
 
 Con backend y frontend levantados, desde `backend`:
