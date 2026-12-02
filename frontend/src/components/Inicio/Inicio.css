@@ -364,6 +364,32 @@ h1, .font-serif {
   font-size: 0.95rem;
 }
 
+/* Distintivo rojo «OFERTA» debajo del precio de la tarjeta */
+.badge-oferta-catalogo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #e53935, #c62828);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(198, 40, 40, 0.28);
+}
+.badge-oferta-catalogo::before {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+}
+
 /* Banner Hero con patrón de fondo */
 .hero-seccion {
   width: 100%;

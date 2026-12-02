@@ -16,7 +16,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-2",
     "name": "Lavaplatos Lozacream Liq 1500Ml Limon DB",
     "cat": "Aseo",
-    "price": null,
+    "price": 15490,
     "img": "/fotos/Aseo/aseoOfertas/Lavaplatos%20Lozacream%20Liq%201500Ml%20Limon%20DB.png",
     "desc": ""
   },
@@ -24,7 +24,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-5",
     "name": "Paño Bonbril Multiusos",
     "cat": "Aseo",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Aseo/Pa%C3%B1o%20Bombril/%5B004152%5D%20Pa%C3%B1o%20Bonbril%20Multiusos.png",
     "desc": ""
   },
@@ -32,7 +32,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-6",
     "name": "Paño Microfibra Eterna 3 Unidades",
     "cat": "Aseo",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Aseo/Pa%C3%B1o%20Microfibra/%5B042000%5D%20Pa%C3%B1o%20Microfibra%20Eterna%203%20Unidades.png",
     "desc": ""
   },
@@ -40,7 +40,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-7",
     "name": "Paño Multiusos Eterna Pague 1 Lleve 2",
     "cat": "Aseo",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/Aseo/Pa%C3%B1o%20Multiusos/%5B007861%5D%20Pa%C3%B1o%20Multiusos%20Eterna%20Pague%201%20Lleve%202.jpg",
     "desc": ""
   },
@@ -48,7 +48,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-3",
     "name": "Papel Higiénico Familia Acolchamax Mega 1 Unidad",
     "cat": "Aseo",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Aseo/Papel%20Acolcha/%5B000722%5D%20Papel%20Higi%C3%A9nico%20Familia%20Acolchamax%20Mega%201%20Unidad.jpg",
     "desc": ""
   },
@@ -56,7 +56,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-4",
     "name": "Papel Higiénico Familia Expert 9 Rollos",
     "cat": "Aseo",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/Aseo/Papel%20Familia/%5B050317%5D%20Papel%20Higi%C3%A9nico%20Familia%20Expert%209%20Rollos.png",
     "desc": ""
   },
@@ -64,7 +64,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-8",
     "name": "Recogedor Eterna Verde o Rojo 1 Unidad",
     "cat": "Aseo",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/Aseo/Recojedor%20Eterna/%5B015122%5D%20Recogedor%20Eterna%20Verde%20o%20Rojo%201%20Unidad.jpg",
     "desc": ""
   },
@@ -72,7 +72,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-9",
     "name": "Recogedor La Morena Plastico",
     "cat": "Aseo",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/Aseo/Recojedor%20La%20morena/%5B002234%5D%20Recogedor%20La%20Morena%20Plastico.jpg",
     "desc": ""
   },
@@ -80,7 +80,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-10",
     "name": "Repelente Raid Zancudos Unidad Electrica + Repuesto 4 Unidades",
     "cat": "Aseo",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/Aseo/Repelente%20Raid/%5B001662%5D%20Repelente%20Raid%20Zancudos%20Unidad%20Electrica%20+%20Repuesto%204%20Unidades.jpg",
     "desc": ""
   },
@@ -88,7 +88,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-12",
     "name": "Servilleta Suave Gold Diaria 100 Unidades",
     "cat": "Aseo",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Aseo/Servilletas%20Suave/%5B015722%5D%20Servilleta%20Suave%20Gold%20Diaria%20100%20Unidades.png",
     "desc": ""
   },
@@ -96,7 +96,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-11",
     "name": "Servilletas Familia Acolchamax Medianas 100 Unidades",
     "cat": "Aseo",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Aseo/Servilletas%20Familia/%5B042803%5D%20Servilletas%20Familia%20Acolchamax%20Medianas%20100%20Unidades.png",
     "desc": ""
   },
@@ -104,7 +104,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-15",
     "name": "Suavitel Complete Lavanda 1500ML",
     "cat": "Aseo",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Aseo/Suavitel%20Complete%20Lavado/%5B050525%5D%20Suavitel%20Complete%20Lavanda%201500ML.png",
     "desc": ""
   },
@@ -112,7 +112,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-16",
     "name": "Suavitel Cuidado Superior Vainilla 2 Unidades De 1940Ml",
     "cat": "Aseo",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Aseo/Suavitel%20Cuidado%20Superior/%5B042052%5D%20Suavitel%20Cuidado%20Superior%20Vainilla%202%20Unidades%20De%201940Ml.jpg",
     "desc": ""
   },
@@ -120,7 +120,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-17",
     "name": "Suavitel Primaveral Doypak 430Ml",
     "cat": "Aseo",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/Aseo/Suavitel%20primeveral/%5B023451%5D%20Suavitel%20Primaveral%20Doypak%20430Ml.png",
     "desc": ""
   },
@@ -128,7 +128,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-14",
     "name": "Suavizante Limpia Ya Primaveral 1000Ml",
     "cat": "Aseo",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/Aseo/suavisante%20ya/%5B046786%5D%20Suavizante%20Limpia%20Ya%20Primaveral%201000Ml.jpg",
     "desc": ""
   },
@@ -136,7 +136,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-13",
     "name": "Suavizante Soflán Suavitel Fresca Primavera 1000Ml 2 Unidades Precio Especial",
     "cat": "Aseo",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Aseo/Suavisante%20suavitel/%5B007640%5D%20Suavizante%20Sofl%C3%A1n%20Suavitel%20Fresca%20Primavera%20%201000Ml%202%20Unidades%20Precio%20Especial.png",
     "desc": ""
   },
@@ -144,7 +144,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-18",
     "name": "Toallas Cocina Familia Acolchamax Blanca 3 Unidades Precio Especial",
     "cat": "Aseo",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/Aseo/toallas%20de%20cocina%20familia/%5B010696%5D%20Toallas%20Cocina%20Familia%20Acolchamax%20Blanca%203%20Unidades%20Precio%20Especial.jpg",
     "desc": ""
   },
@@ -152,7 +152,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-20",
     "name": "Toallas Cocina Rosal Absorbe Rápido 3 Unidades 240 Hojas",
     "cat": "Aseo",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Aseo/toallas%20de%20cosina%20rosal/%5B014049%5D%20Toallas%20Cocina%20Rosal%20Absorbe%20R%C3%A1pido%203%20Unidades%20240%20Hojas.png",
     "desc": ""
   },
@@ -160,7 +160,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-19",
     "name": "Toallas Cocina Scott Duramax 3D 1 Unidad 46 Hojas",
     "cat": "Aseo",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/Aseo/toallas%20de%20cocina%20scott/%5B044416%5D%20Toallas%20Cocina%20Scott%20Duramax%203D%201%20Unidad%2046%20Hojas.png",
     "desc": ""
   },
@@ -168,7 +168,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-21",
     "name": "Trapero La Morena Pabilo 500Gr",
     "cat": "Aseo",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Aseo/Trapero%20La%20Morena%20Pabilo%20500Gr/%5B002189%5D%20Trapero%20La%20Morena%20Pabilo%20500Gr.jpg",
     "desc": ""
   },
@@ -176,7 +176,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-22",
     "name": "Varsol Briya Fácil Sin Olor Repuesto 500Ml",
     "cat": "Aseo",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/Aseo/Varsol%20Briya%20F%C3%A1cil%20Sin%20Olor%20Repuesto%20500Ml/%5B015303%5D%20Varsol%20Briya%20F%C3%A1cil%20Sin%20Olor%20Repuesto%20500Ml.jpg",
     "desc": ""
   },
@@ -184,7 +184,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-23",
     "name": "Vinagre De Limpieza Briya Fácil 3000Ml",
     "cat": "Aseo",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Aseo/Vinagre%20De%20Limpieza%20Briya%20F%C3%A1cil%203000Ml/%5B050596%5D%20Vinagre%20De%20Limpieza%20Briya%20F%C3%A1cil%203000Ml.png",
     "desc": ""
   },
@@ -192,7 +192,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-24",
     "name": "Jugo de Mandarina, Uva y Naranja Tropicana 1 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/Bebidas/Jugo_de_Mandarina_Uva_y_Naranja_Tropicana_1_L/jugo_de_mandarina_uva_y_naranja_tropicana_1_l.jpg",
     "desc": ""
   },
@@ -200,7 +200,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-25",
     "name": "Jugo de Manzana Bravo 2 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Bebidas/Jugo_de_Manzana_Bravo_2_L/jugo_de_manzana_bravo_2_l.jpg",
     "desc": ""
   },
@@ -208,7 +208,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-26",
     "name": "Jugo de Manzana God Morgon 1 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Bebidas/Jugo_de_Manzana_God_Morgon_1_L/jugo_de_manzana_god_morgon_1_l.jpg",
     "desc": ""
   },
@@ -216,7 +216,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-27",
     "name": "Jugo de Manzana Tropicana 1 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/Bebidas/Jugo_de_Manzana_Tropicana_1_L/jugo_de_manzana_tropicana_1_l.jpg",
     "desc": ""
   },
@@ -224,7 +224,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-28",
     "name": "Jugo de Naranja Bravo 2 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/Bebidas/Jugo_de_Naranja_Bravo_2_L/jugo_de_naranja_bravo_2_l.jpg",
     "desc": ""
   },
@@ -232,7 +232,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-29",
     "name": "Jugo de Naranja God Morgon 1 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/Bebidas/Jugo_de_Naranja_God_Morgon_1_L/jugo_de_naranja_god_morgon_1_l.jpg",
     "desc": ""
   },
@@ -240,7 +240,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-30",
     "name": "Jugo de Naranja sin Pulpa Tropicana 1 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Bebidas/Jugo_de_Naranja_sin_Pulpa_Tropicana_1_L/jugo_de_naranja_sin_pulpa_tropicana_1_l.jpg",
     "desc": ""
   },
@@ -248,7 +248,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-31",
     "name": "Jugo de Naranja y Toronja Roja God Morgon 1 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/Bebidas/Jugo_de_Naranja_y_Toronja_Roja_God_Morgon_1_L/jugo_de_naranja_y_toronja_roja_god_morgon_1_l.jpg",
     "desc": ""
   },
@@ -256,7 +256,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-32",
     "name": "Jugo de Toronja Dorada Tropicana 1 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Bebidas/Jugo_de_Toronja_Dorada_Tropicana_1_L/jugo_de_toronja_dorada_tropicana_1_l.jpg",
     "desc": ""
   },
@@ -264,7 +264,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-33",
     "name": "Jugo de Toronja Roja God Morgon 1 L",
     "cat": "Bebidas",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/Bebidas/Jugo_de_Toronja_Roja_God_Morgon_1_L/jugo_de_toronja_roja_god_morgon_1_l.jpg",
     "desc": ""
   },
@@ -280,7 +280,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-50",
     "name": "Contramuslos De Pollo Campesino Refrigerado (1 Libra - 500Gr)",
     "cat": "Carnes",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/carnes/pollo%20y%20pescado/Contramuslos%20De%20Pollo%20Campesino%20Refrigerado/%5B800256%5D%20Contramuslos%20De%20Pollo%20Campesino%20Refrigerado%20(1%20Libra%20-%20500Gr).jpg",
     "desc": ""
   },
@@ -440,7 +440,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-58",
     "name": "Bombonbun Cereza",
     "cat": "Dulces",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/dulces/bonbonbum%20Cereza/Bombonbun%20Cereza.jpg",
     "desc": ""
   },
@@ -448,7 +448,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-65",
     "name": "Bombones De Chocolate Rellenos Choco Break Surtido Frutal Bolsa x 150gr x 30 Unidades",
     "cat": "Dulces",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/dulces/Choco%20Break/Bombones%20De%20Chocolate%20Rellenos%20Choco%20Break%20Surtido%20Frutal%20Bolsa%20x%20150gr%20x%2030%20Unidades.jpg",
     "desc": ""
   },
@@ -456,7 +456,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-57",
     "name": "Bonbonbum Barra 20 Unidades",
     "cat": "Dulces",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/dulces/Bonbombum%20Barra/Bonbonbum%20Barra%2020%20Unidades.jpg",
     "desc": ""
   },
@@ -464,7 +464,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-59",
     "name": "Bonbonbum surtido",
     "cat": "Dulces",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/dulces/Bonbonbum%20surtido/7702011242570_43.jpg",
     "desc": ""
   },
@@ -472,7 +472,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-60",
     "name": "Bubbaloo Sparkies 25g",
     "cat": "Dulces",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/dulces/Bubbaloo/Bubbaloo%20Sparkies%2025g.jpg",
     "desc": ""
   },
@@ -480,7 +480,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-56",
     "name": "Caramelo Bianchi 40G Choco Galletas",
     "cat": "Dulces",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/dulces/Bianchi%20chocoGalletas/Caramelo%20Bianchi%2040G%20Choco%20Galletas.jpg",
     "desc": ""
   },
@@ -488,7 +488,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-61",
     "name": "Caramelo Blando Coffee Delight Con Café Bolsa x 215gr x 50 Unidades",
     "cat": "Dulces",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/dulces/Caramelo%20Blando%20Coffee%20Delight/Caramelo%20Blando%20Coffee%20Delight%20Con%20Caf%C3%A9%20Bolsa%20x%20215gr%20x%2050%20Unidades.jpg",
     "desc": ""
   },
@@ -496,7 +496,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-62",
     "name": "Caramenlo Maticable Menta Chao bolsa 50unidades",
     "cat": "Dulces",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/dulces/Caramelo%20Chao%20menta/Caramenlo%20Maticable%20Menta%20Chao%20bolsa%2050unidades.jpg",
     "desc": ""
   },
@@ -504,7 +504,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-63",
     "name": "Caserita Copelia 15G 22Un Bolsa",
     "cat": "Dulces",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/dulces/Caserita%20Copelia/Caserita%20Copelia%2015G%2022Un%20Bolsa.jpg",
     "desc": ""
   },
@@ -512,7 +512,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-64",
     "name": "Chao Cereza Pastillas",
     "cat": "Dulces",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/dulces/Chao%20cereza/Chao%20Cereza%20Pastillas.jpg",
     "desc": ""
   },
@@ -520,7 +520,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-69",
     "name": "Chocmelo Colombina 32.2G Fresa",
     "cat": "Dulces",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/dulces/Chocomelos%20Fresa/Chocmelo%20Colombina%2032.2G%20Fresa.jpg",
     "desc": ""
   },
@@ -528,7 +528,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-66",
     "name": "Chocobreak 14G 12Un Megaball",
     "cat": "Dulces",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/dulces/Choco%20Break%20Megaball/Chocobreak%2014G%2012Un%20Megaball.jpg",
     "desc": ""
   },
@@ -536,7 +536,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-67",
     "name": "Chocobreak 3.5G 50Un Ball",
     "cat": "Dulces",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/dulces/Chocobreak%203.5G%2050Un%20Ball/Chocobreak%203.5G%2050Un%20Ball.jpg",
     "desc": ""
   },
@@ -544,7 +544,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-68",
     "name": "Chocolatina Dracula 8G 20U",
     "cat": "Dulces",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/dulces/Chocolatina%20Dracula%208G%2020U%20Ataudes%20Secre/Chocolatina%20Dracula%208G%2020U.jpg",
     "desc": ""
   },
@@ -552,7 +552,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-70",
     "name": "Chocomelo Vainilla 32.2G",
     "cat": "Dulces",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/dulces/Chocomelos%20Vainilla/Chocomelo%20Vainilla%2032.2G.jpg",
     "desc": ""
   },
@@ -560,7 +560,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-71",
     "name": "Cobertura De Chocolate Blanca Corona Bolsa x 500gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/dulces/Cobertura%20De%20Chocolate%20Blanca%20Corona%20Bolsa/Cobertura%20De%20Chocolate%20Blanca%20Corona%20Bolsa%20x%20500gr.jpg",
     "desc": ""
   },
@@ -568,7 +568,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-72",
     "name": "Menta Snow Mint 50 Unidades 215Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/dulces/Menta%20Snow%20Mint%2050%20Unidades%20215Gr/%5B001411%5D%20Menta%20Snow%20Mint%2050%20Unidades%20215Gr.png",
     "desc": ""
   },
@@ -576,7 +576,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-73",
     "name": "Mezcla Arándanos La Especial Zippack 450Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/dulces/Mezcla%20Ar%C3%A1ndanos%20La%20Especial/%5B017016%5D%20Mezcla%20Ar%C3%A1ndanos%20La%20Especial%20Zippack%20450Gr.jpg",
     "desc": ""
   },
@@ -584,7 +584,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-74",
     "name": "Mezcla La Especial Nueces Doypak 180Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/dulces/Mezcla%20La%20Especial%20Nueces/%5B042744%5D%20Mezcla%20La%20Especial%20Nueces%20Doypak%20180Gr.jpg",
     "desc": ""
   },
@@ -592,7 +592,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-75",
     "name": "Nucita Crema 6 Unidades 84Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/dulces/Nucita%20Crema%206%20Unidades/%5B046850%5D%20Nucita%20Crema%206%20Unidades%2084Gr.png",
     "desc": ""
   },
@@ -600,7 +600,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-76",
     "name": "Nuggets Milo 40Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/dulces/Nuggets%20Milo/%5B006509%5D%20Nuggets%20Milo%2040Gr.png",
     "desc": ""
   },
@@ -608,7 +608,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-77",
     "name": "Papas Limón Margarita Individual 105Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/dulces/Papas%20Lim%C3%B3n%20Margarita%20Individual/%5B050582%5D%20Papas%20Lim%C3%B3n%20Margarita%20Individual%20105Gr.png",
     "desc": ""
   },
@@ -616,7 +616,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-78",
     "name": "Papas Margarita Receta Clásica Sal Marina 120Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/dulces/Papas%20Margarita%20Receta%20Cl%C3%A1sica%20Sal%20Marina%20120Gr/%5B048573%5D%20Papas%20Margarita%20Receta%20Cl%C3%A1sica%20Sal%20Marina%20120Gr.png",
     "desc": ""
   },
@@ -624,7 +624,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-79",
     "name": "Papas Onduladas Tomate Margarita 105Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/dulces/Papas%20Onduladas%20Tomate/%5B050580%5D%20Papas%20Onduladas%20Tomate%20Margarita%20105Gr.png",
     "desc": ""
   },
@@ -632,7 +632,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-80",
     "name": "Papas Pollo Margarita Individual 105Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/dulces/Papas%20Pollo%20Margarita/%5B050583%5D%20Papas%20Pollo%20Margarita%20Individual%20105Gr.png",
     "desc": ""
   },
@@ -640,7 +640,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-81",
     "name": "Papas Pringles Original 37Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/dulces/Papas%20Pringles%20Original/%5B015295%5D%20Papas%20Pringles%20Original%2037Gr.jpg",
     "desc": ""
   },
@@ -648,7 +648,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-82",
     "name": "Papas Rizadas Surtida 12 Unidades 300Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/dulces/Papas%20Rizadas%20Surtida%2012%20Unidades/%5B013952%5D%20Papas%20Rizadas%20Surtida%2012%20Unidades%20300Gr.png",
     "desc": ""
   },
@@ -656,7 +656,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-83",
     "name": "Platanitos Natuchips Verde 135Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/dulces/Platanitos%20Natuchips%20Verde%20135Gr/%5B041273%5D%20Platanitos%20Natuchips%20Verde%20135Gr.png",
     "desc": ""
   },
@@ -664,7 +664,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-84",
     "name": "Platanitos Naturales Master Chips 130Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/dulces/Platanitos%20Naturales%20Master%20Chips%20130Gr/%5B012972%5D%20Platanitos%20Naturales%20Master%20Chips%20%20130Gr.jpg",
     "desc": ""
   },
@@ -672,7 +672,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-85",
     "name": "Popetas Mix Caramelo Queso 121Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/dulces/Popetas%20Mix%20Caramelo%20Queso%20121Gr/%5B041371%5D%20Popetas%20Mix%20Caramelo%20Queso%20121Gr.jpg",
     "desc": ""
   },
@@ -680,7 +680,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-86",
     "name": "Quipitos 5 Unidades 200Gr",
     "cat": "Dulces",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/dulces/Quipitos%205%20Unidades%20200Gr/%5B012847%5D%20Quipitos%205%20Unidades%20200Gr.jpg",
     "desc": ""
   },
@@ -1080,7 +1080,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-136",
     "name": "Arepa Yuca Queso La Cajonera 5 Unidades 300Gr",
     "cat": "Lácteos y Refrescos",
-    "price": null,
+    "price": 16500,
     "img": "/fotos/Lacteosyrefrescos/Arepas/Arepa%20Yuca%20Queso%20La%20Cajonera%205%20Unidades/%5B003870%5D%20Arepa%20Yuca%20Queso%20La%20Cajonera%205%20Unidades%20300Gr.png",
     "desc": ""
   },
@@ -1088,7 +1088,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-137",
     "name": "Arepa Yuca Rellena Queso Mozzarella La Cajonera 4 Unidades 350Gr",
     "cat": "Lácteos y Refrescos",
-    "price": null,
+    "price": 7800,
     "img": "/fotos/Lacteosyrefrescos/Arepas/Arepa%20Yuca%20Rellena%20Queso%20Mozzarella%20La%20Cajonera%204%20Unidades/%5B003869%5D%20Arepa%20Yuca%20Rellena%20Queso%20Mozzarella%20La%20Cajonera%204%20Unidades%20350Gr.png",
     "desc": ""
   },
@@ -1104,7 +1104,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-139",
     "name": "Arepas Maíz Sary Medianas 10 Unidades 700Gr",
     "cat": "Lácteos y Refrescos",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Lacteosyrefrescos/Arepas/Arepas%20Ma%C3%ADz%20Sary%20Medianas%2010%20Unidades/%5B003868%5D%20Arepas%20Ma%C3%ADz%20Sary%20Medianas%2010%20Unidades%20700Gr.jpg",
     "desc": ""
   },
@@ -1112,7 +1112,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-140",
     "name": "Arepas Queso Sary Superespecial 5 Unidades 400Gr",
     "cat": "Lácteos y Refrescos",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Lacteosyrefrescos/Arepas/Arepas%20Queso%20Sary%20Superespecial%205%20Unidades/%5B003851%5D%20Arepas%20Queso%20Sary%20Superespecial%205%20Unidades%20400Gr.jpg",
     "desc": ""
   },
@@ -1128,7 +1128,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-143",
     "name": "Salchichón Cervecero Zenú Ranchero 480Gr",
     "cat": "Lácteos y Refrescos",
-    "price": null,
+    "price": 4200,
     "img": "/fotos/Lacteosyrefrescos/Carnes%20frias/Salchich%C3%B3n%20Cervecero%20Zen%C3%BA%20Ranchero/%5B044143%5D%20Salchich%C3%B3n%20Cervecero%20Zen%C3%BA%20Ranchero%20480Gr.png",
     "desc": ""
   },
@@ -1160,7 +1160,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-146",
     "name": "Aceite De Girasol Oleocali x 3000ml",
     "cat": "Mercado",
-    "price": null,
+    "price": 28490,
     "img": "/fotos/Mercado/AceiteOferta/Aceite%20De%20Girasol%20Oleocali%20x%203000ml.jpg",
     "desc": ""
   },
@@ -1192,7 +1192,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-150",
     "name": "Arroz Roa Fortificado 5000Gr",
     "cat": "Mercado",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Mercado/Arroz/Arroz%20Roa%20Fortificado/%5B019346%5D%20Arroz%20Roa%20Fortificado%205000Gr.jpg",
     "desc": ""
   },
@@ -1208,7 +1208,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-152",
     "name": "Arroz Roa Oriental 300Gr",
     "cat": "Mercado",
-    "price": null,
+    "price": 8900,
     "img": "/fotos/Mercado/Arroz/Arroz%20Roa%20Oriental%20300Gr/%5B046484%5D%20Arroz%20Roa%20Oriental%20300Gr.png",
     "desc": ""
   },
@@ -1216,7 +1216,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-153",
     "name": "Arroz Roa Pollo 300Gr",
     "cat": "Mercado",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/Mercado/Arroz/Arroz%20Roa%20Pollo%20300Gr/%5B019585%5D%20Arroz%20Roa%20Pollo%20300Gr.png",
     "desc": ""
   },
@@ -1392,7 +1392,7 @@ export const PRODUCTOS_FOTOS = [
     "id": "foto-175",
     "name": "Tostaos Mantequilla Bimbo 20 Unidades 300Gr",
     "cat": "Mercado",
-    "price": null,
+    "price": 2400,
     "img": "/fotos/Mercado/p%C3%A1rba%20(pendiente)/Tostaos%20Mantequilla%20Bimbo/%5B005081%5D%20Tostaos%20Mantequilla%20Bimbo%2020%20Unidades%20300Gr.png",
     "desc": ""
   }

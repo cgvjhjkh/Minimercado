@@ -10,6 +10,11 @@ const PRODUCTOS_FOTOS_RESPALDO = Array.isArray(window.__PRODUCTOS_FOTOS__)
   ? window.__PRODUCTOS_FOTOS__
   : [];
 
+// Nombres de los tres productos que forman el apartado de ofertas.
+const OFERTAS_PRODUCTOS_RESPALDO = Array.isArray(window.__OFERTAS_PRODUCTOS__)
+  ? window.__OFERTAS_PRODUCTOS__
+  : [];
+
 // INICIO FN: escaparHtml
 function escaparHtml(valor) {
   return String(valor == null ? '' : valor)
@@ -38,9 +43,25 @@ function urlImagen(valor) {
 }
 // FIN FN: urlImagen
 
+// Valores permitidos para completar productos que llegan sin precio desde MySQL.
+const PRECIOS_COMPLETAR = [2400, 4200, 8900, 16500, 7800];
+
+// INICIO FN: precioConRespaldo
+function precioConRespaldo(valor, nombre) {
+  const numero = numeroSeguro(valor);
+  if (numero > 0) return numero;
+  const clave = normalizarNombre(nombre);
+  const indice = [...clave].reduce((suma, caracter) => suma + caracter.charCodeAt(0), 0)
+    % PRECIOS_COMPLETAR.length;
+  return PRECIOS_COMPLETAR[indice];
+}
+// FIN FN: precioConRespaldo
+
 // INICIO FN: normalizarProducto
 function normalizarProducto(producto) {
-  const precio = numeroSeguro(producto.precio_venta ?? producto.precio);
+  const nombre = String(producto.nombre ?? producto.name ?? '');
+  // Nunca se deja el precio vacío: si MySQL no lo trae se usa un valor permitido.
+  const precio = precioConRespaldo(producto.precio_venta ?? producto.precio, nombre);
   const descuento = Math.min(100, Math.max(0, numeroSeguro(producto.descuento ?? producto.discount)));
   const activo = producto.estado
     ? producto.estado === 'activo'
@@ -48,7 +69,7 @@ function normalizarProducto(producto) {
 
   return {
     id: producto.id_producto ?? producto.id,
-    name: String(producto.nombre ?? producto.name ?? ''),
+    name: nombre,
     cat: String(producto.nombre_categoria ?? producto.categoria ?? producto.cat ?? 'Sin categoría'),
     price: precio,
     oldPrice: descuento > 0 ? Math.round(precio / (1 - descuento / 100)) : null,
@@ -80,6 +101,21 @@ function normalizarNombre(valor) {
 }
 // FIN FN: normalizarNombre
 
+// INICIO FN: esProductoOfertaCliente
+function esProductoOfertaCliente(nombre) {
+  const buscado = normalizarNombre(nombre);
+  return OFERTAS_PRODUCTOS_RESPALDO.some((producto) => normalizarNombre(producto) === buscado);
+}
+// FIN FN: esProductoOfertaCliente
+
+// INICIO FN: etiquetaOferta
+function etiquetaOferta(producto) {
+  return esProductoOfertaCliente(producto.name)
+    ? '<span class="badge-oferta-catalogo">OFERTA</span>'
+    : '';
+}
+// FIN FN: etiquetaOferta
+
 // INICIO FN: precioVisible
 function precioVisible(valor) {
   const numero = Number(valor || 0);
@@ -106,6 +142,19 @@ function catalogoDesdeFotos() {
   }));
 }
 // FIN FN: catalogoDesdeFotos
+
+// Las ofertas siempre están disponibles aunque MySQL no las tenga cargadas.
+// Se comparan por nombre para no duplicar productos.
+// INICIO FN: conOfertasLocales
+function conOfertasLocales(lista) {
+  const faltantes = catalogoDesdeFotos().filter((oferta) => {
+    if (!esProductoOfertaCliente(oferta.name)) return false;
+    const buscado = normalizarNombre(oferta.name);
+    return !lista.some((producto) => normalizarNombre(producto.name) === buscado);
+  });
+  return faltantes.length ? [...lista, ...faltantes] : lista;
+}
+// FIN FN: conOfertasLocales
 
 // INICIO FN: aplicarCatalogo
 function aplicarCatalogo() {
@@ -137,7 +186,8 @@ async function cargarProductos() {
       .filter((producto) => producto.activo);
 
     // Si MySQL no tiene productos activos se usa el mismo respaldo local que Inicio.
-    PRODUCTS = desdeBD.length ? desdeBD : catalogoDesdeFotos();
+    // Las tres ofertas se agregan siempre si la base de datos no las tiene.
+    PRODUCTS = conOfertasLocales(desdeBD.length ? desdeBD : catalogoDesdeFotos());
   } catch (error) {
     console.warn('No se pudo cargar el catálogo desde la base de datos:', error);
     PRODUCTS = catalogoDesdeFotos();
@@ -259,7 +309,8 @@ function getFiltered() {
   if(categoria) list = list.filter(p => p.cat === categoria);
 
   const ofertas = document.getElementById('soloOfertasCliente');
-  if(ofertas && ofertas.checked) list = list.filter(p => p.discount > 0);
+  // El apartado de ofertas muestra únicamente los tres productos definidos.
+  if(ofertas && ofertas.checked) list = list.filter(p => esProductoOfertaCliente(p.name));
 
   const orden = valorBusqueda('ordenCatalogoCliente');
   if(orden === 'price-asc') list.sort((a,b) => a.price - b.price);
@@ -303,6 +354,7 @@ function renderProducts() {
             <span class="price">${escaparHtml(precioVisible(p.price))}</span>
             ${p.oldPrice && p.price > 0 ? `<span class="old-price">$${p.oldPrice.toLocaleString('es-CO')}</span>` : ''}
           </div>
+          ${etiquetaOferta(p)}
           <button class="btn-add ${inCart?'added':''}" onclick="event.stopPropagation();addToCart(${idJs})" id="btn-${escaparHtml(p.id)}" ${agotado ? 'disabled' : ''}>
             ${agotado ? 'Sin existencias' : inCart ? '<i class="bi bi-check me-1"></i>En carrito' : '<i class="bi bi-cart-plus me-1"></i>Agregar'}
           </button>
@@ -440,6 +492,7 @@ function renderInventario() {
             <span class="price">${escaparHtml(precioVisible(p.price))}</span>
             ${p.oldPrice && p.price > 0 ? `<span class="old-price">$${p.oldPrice.toLocaleString('es-CO')}</span>` : ''}
           </div>
+          ${etiquetaOferta(p)}
           <div class="inventario-stock ${agotado ? 'agotado' : ''}">
             <i class="bi ${agotado ? 'bi-x-circle' : 'bi-box-seam'}"></i>
             ${agotado ? 'Sin existencias' : p.stock >= 999 ? 'Disponible' : `${p.stock} disponible${p.stock === 1 ? '' : 's'}`}
@@ -721,6 +774,7 @@ function renderFavorites() {
         <div class="cat">${escaparHtml(p.cat)}</div>
         <div class="name">${escaparHtml(p.name)}</div>
         <div class="price-wrap"><span class="price">${escaparHtml(precioVisible(p.price))}</span></div>
+        ${etiquetaOferta(p)}
         <button class="btn-add" onclick="event.stopPropagation();addToCart(${idJs})"><i class="bi bi-cart-plus me-1"></i>Agregar</button>
       </div>
     </div>

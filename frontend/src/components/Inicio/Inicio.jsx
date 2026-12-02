@@ -4,7 +4,7 @@ import { API_BASE, leerSesion } from '../../lib/api';
 import { initAuthUI } from '../../lib/auth';
 import { getToken, setUser } from '../../lib/auth-token';
 import { PRODUCTOS_FOTOS } from '../../lib/catalogoFotos';
-import { OFERTAS_FOTOS } from '../../lib/ofertasFotos';
+import { OFERTAS_FOTOS, esProductoOferta } from '../../lib/ofertasFotos';
 import html from './Inicio.html?raw';
 import './Inicio.css';
 
@@ -67,6 +67,32 @@ function numeroSeguro(valor) {
 }
 // FIN FN: numeroSeguro
 
+// Valores permitidos para completar productos que llegan sin precio desde MySQL.
+const PRECIOS_COMPLETAR = [2400, 4200, 8900, 16500, 7800];
+
+// INICIO FN: normalizarTexto
+function normalizarTexto(valor) {
+  return String(valor == null ? '' : valor)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('es')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+// FIN FN: normalizarTexto
+
+// INICIO FN: precioConRespaldo
+function precioConRespaldo(valor, nombre) {
+  const numero = numeroSeguro(valor);
+  if (numero > 0) return numero;
+  // Se asigna un valor numérico estable de la lista permitida.
+  const clave = normalizarTexto(nombre);
+  const indice = [...clave].reduce((suma, caracter) => suma + caracter.charCodeAt(0), 0)
+    % PRECIOS_COMPLETAR.length;
+  return PRECIOS_COMPLETAR[indice];
+}
+// FIN FN: precioConRespaldo
+
 // INICIO FN: urlImagen
 function urlImagen(valor) {
   if (!valor) return IMAGEN_POR_DEFECTO;
@@ -79,7 +105,9 @@ function urlImagen(valor) {
 
 // INICIO FN: normalizarProducto
 function normalizarProducto(producto) {
-  const precio = numeroSeguro(producto.precio_venta ?? producto.precio);
+  const nombre = String(producto.nombre ?? producto.name ?? '');
+  // Nunca se deja el precio vacío: si MySQL no lo trae se usa un valor permitido.
+  const precio = precioConRespaldo(producto.precio_venta ?? producto.precio, nombre);
   const descuento = Math.min(100, Math.max(0, numeroSeguro(producto.descuento ?? producto.discount)));
   const activo = producto.estado
     ? producto.estado === 'activo'
@@ -87,7 +115,7 @@ function normalizarProducto(producto) {
 
   return {
     id: producto.id_producto ?? producto.id,
-    name: String(producto.nombre ?? producto.name ?? ''),
+    name: nombre,
     cat: String(producto.nombre_categoria ?? producto.categoria ?? producto.cat ?? 'Sin categoría'),
     price: precio,
     // El precio anterior se deriva del porcentaje guardado en la base de datos.
@@ -112,6 +140,19 @@ function catalogoDesdeFotos() {
 }
 // FIN FN: catalogoDesdeFotos
 
+// El apartado «Ofertas» debe mostrar siempre los tres productos de las fotos,
+// aunque MySQL no los tenga cargados todavía. No se duplican: se comparan por nombre.
+// INICIO FN: conOfertasLocales
+function conOfertasLocales(lista) {
+  const faltantes = catalogoDesdeFotos().filter((oferta) => {
+    if (!esProductoOferta(oferta.name)) return false;
+    const buscado = normalizarTexto(oferta.name);
+    return !lista.some((producto) => normalizarTexto(producto.name) === buscado);
+  });
+  return faltantes.length ? [...lista, ...faltantes] : lista;
+}
+// FIN FN: conOfertasLocales
+
 // INICIO FN: productosVisibles
 function productosVisibles() {
   return catalogoBD.filter((producto) => producto.activo);
@@ -122,6 +163,7 @@ function productosVisibles() {
 function tarjetaProducto(producto) {
   const nombre = escaparHtml(producto.name);
   const categoria = escaparHtml(producto.cat);
+  const esOferta = esProductoOferta(producto.name);
   const precioNumero = Number(producto.price || 0);
   const precio = precioNumero.toLocaleString('es-CO');
   const precioHtml = precioNumero > 0
@@ -142,10 +184,11 @@ function tarjetaProducto(producto) {
           <div>
             <h5 class="card-title fs-6 fw-bold text-dark mb-1">${nombre}</h5>
             <p class="card-text text-muted small mb-2">${categoria}</p>
-            <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
               ${precioHtml}
               ${precioAnterior}
             </div>
+            ${esOferta ? '<span class="badge-oferta-catalogo">OFERTA</span>' : ''}
           </div>
           <button type="button" class="btn btn-outline-ink w-100 py-2 rounded-2 text-sm" onclick="pedirLogin()">Agregar</button>
         </div>
@@ -234,7 +277,8 @@ function renderizarCatalogo() {
   const catalogoFiltrado = visibles.filter((producto) => {
     if (busqueda && !`${producto.name} ${producto.cat}`.toLocaleLowerCase('es').includes(busqueda)) return false;
     if (categoria && producto.cat !== categoria) return false;
-    if (soloOfertas && !(producto.discount > 0)) return false;
+    // El apartado de ofertas muestra únicamente los tres productos definidos.
+    if (soloOfertas && !esProductoOferta(producto.name)) return false;
     return true;
   });
 
@@ -282,8 +326,8 @@ async function cargarProductos() {
       .filter((producto) => producto.activo);
 
     // Si MySQL no tiene productos activos, se muestran las fotos reales del
-    // proyecto para que el catálogo no quede vacío.
-    catalogoBD = desdeBD.length ? desdeBD : catalogoDesdeFotos();
+    // proyecto para que el catálogo no quede vacío. Las ofertas siempre están.
+    catalogoBD = conOfertasLocales(desdeBD.length ? desdeBD : catalogoDesdeFotos());
     renderizarCatalogo();
   } catch (error) {
     console.warn('No se pudo cargar el catálogo desde la base de datos:', error);

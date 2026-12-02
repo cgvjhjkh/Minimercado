@@ -21,6 +21,39 @@ const CATEGORIAS = {
 };
 const RE_IMG = /\.(jpe?g|png|webp|gif)$/i;
 
+// Precios definidos para las ofertas visibles (no se inventan nombres).
+const PRECIOS_OFERTA = {
+  'Lavaplatos Lozacream Liq 1500Ml Limon DB': 15490,
+  'Aceite De Girasol Oleocali x 3000ml': 28490,
+  'Detergente En Polvo Ariel Doble Poder Regular x 3500gr': 25980,
+};
+
+// Valores permitidos para completar precios vacíos.
+const PRECIOS_COMPLETAR = [2400, 4200, 8900, 16500, 7800];
+
+function normalizarClaveNombre(nombre) {
+  return limpiarNombre(nombre || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+// Devuelve un precio numérico para cada producto: conserva el precio del .txt,
+// usa el precio fijo de las ofertas o asigna uno de los valores permitidos.
+function precioFinal(nombre, precioTxt) {
+  if (Number.isFinite(precioTxt) && precioTxt > 0) return precioTxt;
+
+  const clave = normalizarClaveNombre(nombre);
+  const oferta = Object.entries(PRECIOS_OFERTA)
+    .find(([producto]) => normalizarClaveNombre(producto) === clave);
+  if (oferta) return oferta[1];
+
+  const indice = Math.abs(
+    [...clave].reduce((suma, caracter) => suma + caracter.charCodeAt(0), 0)
+  ) % PRECIOS_COMPLETAR.length;
+  return PRECIOS_COMPLETAR[indice];
+}
+
 function limpiarNombre(valor) {
   return String(valor || '')
     .replace(/^\s*\[[0-9]+\]\s*/, '')
@@ -137,7 +170,7 @@ function recorrer(dir, categoria) {
           ? [fs.readFileSync(path.join(dir, archivoTxt.name), 'utf8')]
           : [];
         const nombre = nombreDesdeTxt(txtProducto) || nombreDesdeImagen(imagen);
-        const precio = precioDesdeTxt(txtProducto);
+        const precio = precioFinal(nombre, precioDesdeTxt(txtProducto));
         const relativa = path.relative(ROOT, path.join(dir, imagen)).split(path.sep).join('/');
 
         productos.push({
@@ -151,7 +184,7 @@ function recorrer(dir, categoria) {
       }
     } else {
       const nombre = nombreProducto(dir, txts, imagenes);
-      const precio = precioDesdeTxt(txts);
+      const precio = precioFinal(nombre, precioDesdeTxt(txts));
 
       // Preferir la imagen cuyo nombre coincide con la carpeta del producto.
       const candidata = imagenes.find((img) => normal(img.replace(/\.[^.]+$/, '')) === normal(path.basename(dir)))
@@ -163,7 +196,6 @@ function recorrer(dir, categoria) {
         name: nombre,
         cat: categoria,
         price: precio,
-        // Si no hay precio en el .txt se deja null: no se inventan valores.
         img: codificarRuta(`/fotos/${relativa}`),
         desc: '',
       });
