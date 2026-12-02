@@ -3,24 +3,37 @@ import * as bootstrap from 'bootstrap';
 import { API_BASE, leerSesion } from '../../lib/api';
 import { initAuthUI } from '../../lib/auth';
 import { getToken, setUser } from '../../lib/auth-token';
+import { PRODUCTOS_FOTOS } from '../../lib/catalogoFotos';
 import html from './Inicio.html?raw';
 import './Inicio.css';
 
-const IMAGENES_CATEGORIAS = {
-  Frutas: '/img/frutas.jpg',
-  'Frutas y Verduras': '/img/frutas.jpg',
-  Lácteos: '/img/lacteos.jpg',
-  Limpieza: '/img/limpieza.jpg',
-  Aseo: '/img/limpieza.jpg',
-  Panadería: '/img/panaderia.jpg',
-  Carnes: '/img/carnes.jpg',
-  Carne: '/img/carnes.jpg',
-  Bebidas: '/img/bebidas.jpg',
-  Alimentos: '/img/frutas.jpg',
-  Snacks: '/img/panaderia.jpg',
+// Cada categoría usa una foto real de sus propios productos. El catálogo local
+// de /fotos se usa como respaldo cuando MySQL todavía no tiene productos activos.
+const IMAGEN_POR_DEFECTO = '/fotos/Frutas_y_Verduras/Manzana_Golden_Delicious/manzana_golden_delicious.jpg';
+
+const CATEGORIA_EQUIVALENTE = {
+  Frutas: 'Frutas y Verduras',
+  'Frutas y Verduras': 'Frutas y Verduras',
+  Lácteos: 'Lácteos y Refrescos',
+  'Lácteos y Refrescos': 'Lácteos y Refrescos',
+  Limpieza: 'Aseo',
+  Aseo: 'Aseo',
+  Panadería: 'Mercado',
+  Carnes: 'Carnes',
+  Carne: 'Carnes',
+  Bebidas: 'Bebidas',
+  Alimentos: 'Mercado',
+  Snacks: 'Dulces',
+  Dulces: 'Dulces',
+  Mercado: 'Mercado',
 };
 
-const IMAGEN_POR_DEFECTO = '/img/frutas.jpg';
+const IMAGENES_CATEGORIAS = Object.fromEntries(
+  Object.entries(CATEGORIA_EQUIVALENTE).map(([nombre, categoria]) => {
+    const producto = PRODUCTOS_FOTOS.find((item) => item.cat === categoria);
+    return [nombre, producto ? producto.img : IMAGEN_POR_DEFECTO];
+  })
+);
 
 // El catálogo público se guarda aquí para poder volver a dibujarlo cada vez que
 // el administrador activa, desactiva o edita un producto en MySQL.
@@ -86,6 +99,18 @@ function normalizarProducto(producto) {
 }
 // FIN FN: normalizarProducto
 
+// Catálogo de respaldo con las fotos reales de frontend/public/fotos.
+// INICIO FN: catalogoDesdeFotos
+function catalogoDesdeFotos() {
+  // El catálogo local usa "price"; normalizarProducto lee "precio".
+  return PRODUCTOS_FOTOS.map((producto) => normalizarProducto({
+    ...producto,
+    precio: producto.price,
+    activo: true,
+  }));
+}
+// FIN FN: catalogoDesdeFotos
+
 // INICIO FN: productosVisibles
 function productosVisibles() {
   return catalogoBD.filter((producto) => producto.activo);
@@ -96,13 +121,17 @@ function productosVisibles() {
 function tarjetaProducto(producto) {
   const nombre = escaparHtml(producto.name);
   const categoria = escaparHtml(producto.cat);
-  const precio = Number(producto.price || 0).toLocaleString('es-CO');
-  const precioAnterior = producto.oldPrice
+  const precioNumero = Number(producto.price || 0);
+  const precio = precioNumero.toLocaleString('es-CO');
+  const precioHtml = precioNumero > 0
+    ? `<span class="font-serif fw-bold text-dark fs-5">$${precio}</span>`
+    : '<span class="producto-precio-consultar fw-semibold">Precio en tienda</span>';
+  const precioAnterior = producto.oldPrice && precioNumero > 0
     ? `<span class="text-muted text-decoration-line-through small">$${Number(producto.oldPrice).toLocaleString('es-CO')}</span>`
     : '';
 
   return `
-    <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+    <div class="col-6 col-md-4 col-xl-3">
       <div class="product-card card h-100 bg-white rounded-3 overflow-hidden">
         <div class="producto-img-wrap position-relative d-flex align-items-center justify-content-center w-100">
           <img src="${escaparHtml(producto.img)}" alt="${nombre}" loading="lazy" />
@@ -112,8 +141,8 @@ function tarjetaProducto(producto) {
           <div>
             <h5 class="card-title fs-6 fw-bold text-dark mb-1">${nombre}</h5>
             <p class="card-text text-muted small mb-2">${categoria}</p>
-            <div class="d-flex align-items-center gap-2 mb-3">
-              <span class="font-serif fw-bold text-dark fs-5">$${precio}</span>
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+              ${precioHtml}
               ${precioAnterior}
             </div>
           </div>
@@ -132,17 +161,41 @@ function renderizarCategorias(visibles) {
   const nombres = [...new Set(visibles.map((producto) => producto.cat).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'es'));
 
-  grid.innerHTML = nombres.length
-    ? nombres.map((nombre) => `
+  if (!nombres.length) {
+    grid.innerHTML = '<div class="col-12 text-muted">No hay categorías activas por ahora.</div>';
+    return;
+  }
+
+  const categoriaActiva = document.getElementById('filtroCategoria')?.value || '';
+  const imagenCategoria = (nombre) => {
+    const conFoto = visibles.find((producto) => producto.cat === nombre && producto.img && producto.img !== IMAGEN_POR_DEFECTO);
+    return conFoto ? conFoto.img : (IMAGENES_CATEGORIAS[nombre] || IMAGEN_POR_DEFECTO);
+  };
+
+  const botonTodos = `
         <div class="col">
-          <button type="button" onclick="verCategoria(${JSON.stringify(nombre).replace(/"/g, '&quot;')})" class="cat-item d-flex flex-column align-items-center gap-2">
-            <div class="cat-circle bg-white rounded-circle d-flex align-items-center justify-content-center overflow-hidden">
-              <img src="${escaparHtml(IMAGENES_CATEGORIAS[nombre] || IMAGEN_POR_DEFECTO)}" alt="${escaparHtml(nombre)}" class="w-100 h-100 rounded-circle object-fit-cover">
+          <button type="button" onclick="verCategoria('')" class="cat-item d-flex flex-column align-items-center gap-2${categoriaActiva ? '' : ' cat-item-activo'}" aria-pressed="${categoriaActiva ? 'false' : 'true'}">
+            <div class="cat-circle cat-circle-todos bg-white rounded-circle d-flex align-items-center justify-content-center overflow-hidden">
+              <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>
             </div>
-            <span class="small fw-medium text-dark text-truncate w-100 text-center">${escaparHtml(nombre)}</span>
+            <span class="small fw-medium text-dark w-100 text-center cat-nombre">Todos</span>
           </button>
-        </div>`).join('')
-    : '<div class="col-12 text-muted">No hay categorías activas por ahora.</div>';
+        </div>`;
+
+  const botones = nombres.map((nombre) => {
+    const activa = categoriaActiva === nombre;
+    return `
+        <div class="col">
+          <button type="button" onclick="verCategoria(${JSON.stringify(nombre).replace(/"/g, '&quot;')})" class="cat-item d-flex flex-column align-items-center gap-2${activa ? ' cat-item-activo' : ''}" aria-pressed="${activa ? 'true' : 'false'}">
+            <div class="cat-circle bg-white rounded-circle d-flex align-items-center justify-content-center overflow-hidden">
+              <img src="${escaparHtml(imagenCategoria(nombre))}" alt="${escaparHtml(nombre)}" loading="lazy" class="w-100 h-100 rounded-circle object-fit-cover">
+            </div>
+            <span class="small fw-medium text-dark w-100 text-center cat-nombre">${escaparHtml(nombre)}</span>
+          </button>
+        </div>`;
+  });
+
+  grid.innerHTML = botonTodos + botones.join('');
 }
 // FIN FN: renderizarCategorias
 
@@ -223,15 +276,18 @@ async function cargarProductos() {
     if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
 
     const datos = await respuesta.json();
-    catalogoBD = (datos.productos || datos.data || []).map(normalizarProducto);
+    const desdeBD = (datos.productos || datos.data || [])
+      .map(normalizarProducto)
+      .filter((producto) => producto.activo);
+
+    // Si MySQL no tiene productos activos, se muestran las fotos reales del
+    // proyecto para que el catálogo no quede vacío.
+    catalogoBD = desdeBD.length ? desdeBD : catalogoDesdeFotos();
     renderizarCatalogo();
   } catch (error) {
     console.warn('No se pudo cargar el catálogo desde la base de datos:', error);
-    const mensaje = '<div class="col-12 text-muted">No fue posible cargar los productos. Intenta nuevamente más tarde.</div>';
-    const gridCatalogo = document.getElementById('catalogoCompletoGrid');
-    if (gridCatalogo) gridCatalogo.innerHTML = mensaje;
-    const gridCategorias = document.getElementById('categoriasGrid');
-    if (gridCategorias) gridCategorias.innerHTML = mensaje;
+    catalogoBD = catalogoDesdeFotos();
+    renderizarCatalogo();
   } finally {
     cargandoCatalogo = false;
   }
@@ -480,24 +536,17 @@ export default function Inicio() {
       if (modal) new bootstrap.Modal(modal).show();
     };
 
-    // Las categorías se abren aquí mismo para ver los productos sin sesión.
+    // Las categorías filtran el catálogo aquí mismo, sin recargar la página.
     window.verCategoria = (categoria) => {
-      const visibles = productosVisibles();
-      const lista = categoria === 'Ofertas'
-        ? visibles.filter((producto) => producto.discount > 0)
-        : visibles.filter((producto) => producto.cat === categoria);
+      const select = document.getElementById('filtroCategoria');
+      const ofertas = document.getElementById('filtroOfertas');
+      if (!select) return;
 
-      const titulo = document.getElementById('categoriaModalTitle');
-      const cuerpo = document.getElementById('categoriaModalBody');
-      if (!titulo || !cuerpo) return;
+      select.value = categoria || '';
+      if (ofertas) ofertas.checked = false;
+      renderizarCatalogo();
 
-      titulo.textContent = categoria === 'Ofertas' ? 'Productos en oferta' : categoria;
-      cuerpo.innerHTML = lista.length
-        ? `<div class="row g-3">${lista.map(tarjetaProducto).join('')}</div>`
-        : '<p class="text-muted mb-0">No hay productos en esta categoría.</p>';
-
-      const modal = document.getElementById('categoriaModal');
-      if (modal) new bootstrap.Modal(modal).show();
+      document.getElementById('catalogo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     // «Ver productos en oferta» del carrusel lleva al catálogo ya filtrado.

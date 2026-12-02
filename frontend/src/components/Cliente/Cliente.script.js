@@ -24,9 +24,9 @@ function numeroSeguro(valor) {
 
 // INICIO FN: urlImagen
 function urlImagen(valor) {
-  if (!valor) return '/img/frutas.jpg';
+  if (!valor) return '/img/logo.png';
   const texto = String(valor).trim();
-  if (!texto) return '/img/frutas.jpg';
+  if (!texto) return '/img/logo.png';
   if (/^https?:\/\//i.test(texto) || texto.startsWith('/')) return texto;
   return `/img/${texto}`;
 }

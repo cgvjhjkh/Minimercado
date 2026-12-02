@@ -259,6 +259,31 @@ h1, .font-serif {
   color: var(--color-primario) !important;
 }
 
+/* Categoría seleccionada: aro y etiqueta en el verde de la marca */
+.cat-item-activo .cat-circle {
+  border-color: var(--color-primario) !important;
+  box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.14);
+}
+.cat-item-activo .small {
+  color: var(--color-primario) !important;
+  font-weight: 700 !important;
+}
+.cat-circle-todos {
+  color: var(--color-primario);
+  font-size: 1.6rem;
+  background-color: var(--color-fondo) !important;
+}
+
+/* Nombre de la categoría: hasta dos líneas para que no se corte */
+.cat-nombre {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.2;
+  min-height: 2.4em;
+}
+
 .product-card {
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   border: 1.5px solid var(--color-borde) !important;
@@ -268,6 +293,14 @@ h1, .font-serif {
 .product-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+}
+.product-card .card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.5em;
+  line-height: 1.25;
 }
 
 /* Botón personalizado estilo "Ink" */
@@ -314,15 +347,21 @@ h1, .font-serif {
 
 /* Fotos de los productos del catálogo con proporción fija */
 .producto-img-wrap {
-  height: 160px;
+  height: clamp(150px, 17vw, 200px);
+  padding: 0.65rem;
   background-color: var(--color-blanco);
+  border-bottom: 1px solid var(--color-borde);
 }
 .producto-img-wrap img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
+}
+.producto-precio-consultar {
+  color: var(--color-primario);
+  font-size: 0.95rem;
 }
 
 /* Banner Hero con patrón de fondo */
