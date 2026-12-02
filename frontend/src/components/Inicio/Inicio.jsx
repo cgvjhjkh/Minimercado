@@ -4,6 +4,7 @@ import { API_BASE, leerSesion } from '../../lib/api';
 import { initAuthUI } from '../../lib/auth';
 import { getToken, setUser } from '../../lib/auth-token';
 import { PRODUCTOS_FOTOS } from '../../lib/catalogoFotos';
+import { OFERTAS_FOTOS } from '../../lib/ofertasFotos';
 import html from './Inicio.html?raw';
 import './Inicio.css';
 
@@ -536,6 +537,22 @@ export default function Inicio() {
       if (modal) new bootstrap.Modal(modal).show();
     };
 
+    window.abrirOfertaInicio = (evento, indice) => {
+      if (evento) evento.preventDefault();
+      if (!leerSesion()) {
+        window.pedirLogin();
+        return false;
+      }
+      const oferta = OFERTAS_FOTOS[indice];
+      if (!oferta) return false;
+      const params = new URLSearchParams();
+      if (oferta.producto) params.set('producto', oferta.producto);
+      if (oferta.categoria && !oferta.producto) params.set('categoria', oferta.categoria);
+      const consulta = params.toString();
+      window.location.href = `/cliente${consulta ? `?${consulta}` : ''}`;
+      return false;
+    };
+
     // Las categorías filtran el catálogo aquí mismo, sin recargar la página.
     window.verCategoria = (categoria) => {
       const select = document.getElementById('filtroCategoria');
@@ -621,146 +638,74 @@ export default function Inicio() {
     };
   }, []);
 
-  // Carga las promociones creadas en el administrador y las convierte en slides.
+  // Carrusel de ofertas con imágenes reales de fotos/Ofertas.
   useEffect(() => {
     const slides = document.getElementById('ofertasSlides');
     const indicadores = document.getElementById('ofertasIndicators');
     const cuerpoModal = document.getElementById('ofertasModalBody');
     if (!slides || !indicadores) return undefined;
 
-    const controlador = new AbortController();
-    let carrusel = null;
-
-    const dibujarOfertas = (promociones) => {
-      const ofertas = ofertasActivas(promociones);
-
-      if (carrusel) {
-        carrusel.dispose();
-        carrusel = null;
-      }
-
-      const controles = document.querySelectorAll(
-        '#ofertasCarousel .carousel-control-prev, #ofertasCarousel .carousel-control-next'
-      );
-
-      if (!ofertas.length) {
-        controles.forEach((boton) => { boton.style.display = 'none'; });
-        slides.innerHTML = `
-          <div class="carousel-item active">
-            <div class="ofertas-vacias">No hay ofertas activas por ahora.</div>
-          </div>`;
-        indicadores.innerHTML = '';
-        if (cuerpoModal) {
-          cuerpoModal.innerHTML = '<p class="text-muted mb-0">No hay ofertas activas por ahora.</p>';
-        }
-        return;
-      }
-
-      controles.forEach((boton) => { boton.style.display = ''; });
-
-      slides.innerHTML = ofertas.map((promo, indice) => {
-        const codigo = escaparHtml(promo.codigo || promo.nombre || `OFERTA ${indice + 1}`);
-        const descripcion = escaparHtml(promo.descripcion || 'Promoción activa');
-        // Solo se muestra la imagen que cargó el administrador; no hay imágenes
-        // de respaldo definidas en el código.
-        const imagen = promo.imagen || promo.imagen_url || '';
-        const contenido = imagen
-          ? `<img src="${escaparHtml(imagen)}" class="d-block w-100 imagen-oferta" alt="Oferta ${codigo}" />`
-          : `<div class="oferta-sin-imagen">
-               <span class="titulo-oferta">${codigo}</span>
-               <span class="descripcion-oferta">${descripcion}</span>
-             </div>`;
-
-        return `
-          <div class="carousel-item${indice === 0 ? ' active' : ''}">
-            ${contenido}
-            <button type="button" class="btn btn-ink carousel-ver-ofertas" data-bs-toggle="modal" data-bs-target="#ofertasModal">Ver Ofertas</button>
-          </div>`;
-      }).join('');
-
-      indicadores.innerHTML = ofertas.map((_, indice) => `
-        <button type="button" data-bs-target="#ofertasCarousel" data-bs-slide-to="${indice}" class="${indice === 0 ? 'active' : ''}" ${indice === 0 ? 'aria-current="true"' : ''} aria-label="Oferta ${indice + 1}"></button>
-      `).join('');
-
-      if (cuerpoModal) {
-        cuerpoModal.innerHTML = `
-          <div class="row g-3">
-            ${ofertas.map((promo, indice) => {
-              const descuento = formatearDescuento(promo.descuento ?? promo.valor_descuento ?? 0);
-              const codigo = escaparHtml(promo.codigo || promo.nombre || 'OFERTA');
-              const descripcion = escaparHtml(promo.descripcion || 'Promoción especial de la semana');
-              const vigencia = escaparHtml(vigenciaOferta(promo));
-              const imagen = promo.imagen || promo.imagen_url || '';
-              const imagenHtml = imagen
-                ? `<img src="${escaparHtml(imagen)}" alt="" />`
-                : '';
-
-              return `
-                <div class="col-12 col-md-6">
-                  <div class="oferta-item">
-                    ${imagenHtml}
-                    <div class="oferta-item-texto">
-                      <span class="badge-oferta">-${descuento}%</span>
-                      <h6>${codigo}</h6>
-                      <p>${descripcion}</p>
-                      <small>${vigencia}</small>
-                    </div>
-                  </div>
-                </div>`;
-            }).join('')}
-          </div>`;
-      }
-
-      const elemento = document.getElementById('ofertasCarousel');
-      if (elemento) {
-        carrusel = new bootstrap.Carousel(elemento, {
-          interval: 6000,
-          ride: 'carousel',
-          wrap: true,
-        });
-      }
+    const construirUrlOferta = (oferta) => {
+      if (!leerSesion()) return '#';
+      const params = new URLSearchParams();
+      if (oferta.producto) params.set('producto', oferta.producto);
+      if (oferta.categoria && !oferta.producto) params.set('categoria', oferta.categoria);
+      const consulta = params.toString();
+      return `/cliente${consulta ? `?${consulta}` : ''}`;
     };
 
-    const cargarOfertas = async () => {
-      try {
-        const respuesta = await fetch(`${API_BASE}/api/promociones`, {
-          signal: controlador.signal,
-          cache: 'no-store',
-        });
-        if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
+    const enlacesOferta = OFERTAS_FOTOS.map(construirUrlOferta);
 
-        const datos = await respuesta.json();
-        dibujarOfertas(datos.promociones || datos.cupones || []);
-      } catch (error) {
-        if (error.name === 'AbortError') return;
-        console.warn('No se pudieron cargar las ofertas del carrusel:', error);
-        const controles = document.querySelectorAll(
-          '#ofertasCarousel .carousel-control-prev, #ofertasCarousel .carousel-control-next'
-        );
-        controles.forEach((boton) => { boton.style.display = 'none'; });
-        slides.innerHTML = `
-          <div class="carousel-item active">
-            <div class="ofertas-vacias">No fue posible cargar las ofertas. Intenta nuevamente más tarde.</div>
-          </div>`;
-        indicadores.innerHTML = '';
-        if (cuerpoModal) {
-          cuerpoModal.innerHTML = '<p class="text-muted mb-0">No fue posible cargar las ofertas. Intenta nuevamente más tarde.</p>';
-        }
-      }
+    const controles = document.querySelectorAll(
+      '#ofertasCarousel .carousel-control-prev, #ofertasCarousel .carousel-control-next'
+    );
+    controles.forEach((boton) => { boton.style.display = ''; });
+
+    slides.innerHTML = OFERTAS_FOTOS.map((oferta, indice) => `
+      <div class="carousel-item${indice === 0 ? ' active' : ''}">
+        <a href="${escaparHtml(enlacesOferta[indice])}" class="oferta-enlace" aria-label="Ver ${escaparHtml(oferta.titulo)} en el catálogo" onclick="return window.abrirOfertaInicio(event, ${indice});">
+          <img src="${escaparHtml(oferta.img)}" class="d-block w-100 imagen-oferta" alt="${escaparHtml(oferta.titulo)}" />
+        </a>
+      </div>`).join('');
+
+    indicadores.innerHTML = OFERTAS_FOTOS.map((_, indice) => `
+      <button type="button" data-bs-target="#ofertasCarousel" data-bs-slide-to="${indice}" class="${indice === 0 ? 'active' : ''}" ${indice === 0 ? 'aria-current="true"' : ''} aria-label="Oferta ${indice + 1}"></button>
+    `).join('');
+
+    if (cuerpoModal) {
+      cuerpoModal.innerHTML = `
+        <div class="row g-3">
+          ${OFERTAS_FOTOS.map((oferta, indice) => `
+            <div class="col-12 col-md-6">
+              <div class="oferta-item">
+                <img src="${escaparHtml(oferta.img)}" alt="" />
+                <div class="oferta-item-texto">
+                  <span class="badge-oferta">Oferta</span>
+                  <h6>${escaparHtml(oferta.titulo)}</h6>
+                  <p>${escaparHtml(oferta.texto || 'Oferta de la semana')}</p>
+                  <a class="btn btn-sm btn-outline-ink" href="${escaparHtml(enlacesOferta[indice])}" onclick="return window.abrirOfertaInicio(event, ${indice});">Ver producto</a>
+                </div>
+              </div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    const elemento = document.getElementById('ofertasCarousel');
+    const carrusel = elemento
+      ? new bootstrap.Carousel(elemento, { interval: 6000, ride: 'carousel', wrap: true })
+      : null;
+
+    const recargarEnlaces = () => {
+      OFERTAS_FOTOS.forEach((oferta, indice) => {
+        enlacesOferta[indice] = construirUrlOferta(oferta);
+      });
     };
-
-    cargarOfertas();
-
-    const recargar = () => cargarOfertas();
-    window.addEventListener('storage', recargar);
-    window.addEventListener('focus', recargar);
-    window.addEventListener('promociones:actualizadas', recargar);
+    window.addEventListener('storage', recargarEnlaces);
+    window.addEventListener('focus', recargarEnlaces);
 
     return () => {
-      controlador.abort();
-      window.removeEventListener('storage', recargar);
-      window.removeEventListener('focus', recargar);
-      window.removeEventListener('promociones:actualizadas', recargar);
+      window.removeEventListener('storage', recargarEnlaces);
+      window.removeEventListener('focus', recargarEnlaces);
       if (carrusel) carrusel.dispose();
     };
   }, []);

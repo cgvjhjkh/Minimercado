@@ -118,24 +118,56 @@ function recorrer(dir, categoria) {
 
   if (imagenes.length) {
     const txts = leerTxts(dir);
-    const nombre = nombreProducto(dir, txts, imagenes);
-    const precio = precioDesdeTxt(txts);
-
-    // Preferir la imagen cuyo nombre coincide con la carpeta del producto.
+    const archivosTxt = archivos.filter((e) => /\.txt$/i.test(e.name));
     const normal = (s) => limpiarNombre(s).toLowerCase();
-    const candidata = imagenes.find((img) => normal(img.replace(/\.[^.]+$/, '')) === normal(path.basename(dir)))
-      || imagenes.slice().sort()[0];
+    const txtDeImagen = (imagen) => {
+      const base = normal(imagen.replace(/\.[^.]+$/, ''));
+      return archivosTxt.find((txt) => normal(txt.name.replace(/\.[^.]+$/, '')) === base);
+    };
 
-    const relativa = path.relative(ROOT, path.join(dir, candidata)).split(path.sep).join('/');
-    productos.push({
-      id: `foto-${++secuencia}`,
-      name: nombre,
-      cat: categoria,
-      price: precio,
-      // Si no hay precio en el .txt se deja null: no se inventan valores.
-      img: codificarRuta(`/fotos/${relativa}`),
-      desc: '',
-    });
+    // Algunas carpetas de ofertas agrupan varios productos (una imagen y un
+    // .txt con el mismo nombre por producto). En ese caso se genera uno por
+    // imagen para no perder productos ni repetir el nombre del primero.
+    const separarPorImagen = imagenes.length > 1 && imagenes.every(txtDeImagen);
+
+    if (separarPorImagen) {
+      for (const imagen of imagenes) {
+        const archivoTxt = txtDeImagen(imagen);
+        const txtProducto = archivoTxt
+          ? [fs.readFileSync(path.join(dir, archivoTxt.name), 'utf8')]
+          : [];
+        const nombre = nombreDesdeTxt(txtProducto) || nombreDesdeImagen(imagen);
+        const precio = precioDesdeTxt(txtProducto);
+        const relativa = path.relative(ROOT, path.join(dir, imagen)).split(path.sep).join('/');
+
+        productos.push({
+          id: `foto-${++secuencia}`,
+          name: nombre,
+          cat: categoria,
+          price: precio,
+          img: codificarRuta(`/fotos/${relativa}`),
+          desc: '',
+        });
+      }
+    } else {
+      const nombre = nombreProducto(dir, txts, imagenes);
+      const precio = precioDesdeTxt(txts);
+
+      // Preferir la imagen cuyo nombre coincide con la carpeta del producto.
+      const candidata = imagenes.find((img) => normal(img.replace(/\.[^.]+$/, '')) === normal(path.basename(dir)))
+        || imagenes.slice().sort()[0];
+
+      const relativa = path.relative(ROOT, path.join(dir, candidata)).split(path.sep).join('/');
+      productos.push({
+        id: `foto-${++secuencia}`,
+        name: nombre,
+        cat: categoria,
+        price: precio,
+        // Si no hay precio en el .txt se deja null: no se inventan valores.
+        img: codificarRuta(`/fotos/${relativa}`),
+        desc: '',
+      });
+    }
   }
 
   for (const carpeta of carpetas) {

@@ -1,8 +1,14 @@
 // INICIO BLOQUE: DATA
-// El catálogo se consulta en MySQL (/api/productos). No hay productos estáticos.
+// El catálogo se consulta en MySQL (/api/productos). Si no hay productos activos, se usa respaldo local de fotos.
 let PRODUCTS = [];
 let catalogoCargado = false;
 let cargandoCatalogo = false;
+
+// Respaldo local (mismo catálogo que Inicio): se inyecta desde Cliente.jsx para
+// reutilizar frontend/src/lib/catalogoFotos.js sin duplicar productos.
+const PRODUCTOS_FOTOS_RESPALDO = Array.isArray(window.__PRODUCTOS_FOTOS__)
+  ? window.__PRODUCTOS_FOTOS__
+  : [];
 
 // INICIO FN: escaparHtml
 function escaparHtml(valor) {
@@ -55,6 +61,67 @@ function normalizarProducto(producto) {
 }
 // FIN FN: normalizarProducto
 
+// INICIO FN: idParaJs
+function idParaJs(id) {
+  // Los productos de respaldo usan id de texto ("foto-1"); MySQL usa números.
+  // JSON.stringify permite ambos dentro de los onclick sin romper el HTML.
+  return escaparHtml(JSON.stringify(id));
+}
+// FIN FN: idParaJs
+
+// INICIO FN: normalizarNombre
+function normalizarNombre(valor) {
+  return String(valor == null ? '' : valor)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('es')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+// FIN FN: normalizarNombre
+
+// INICIO FN: precioVisible
+function precioVisible(valor) {
+  const numero = Number(valor || 0);
+  if (!Number.isFinite(numero) || numero <= 0) return 'Precio en tienda';
+  return '$' + numero.toLocaleString('es-CO');
+}
+// FIN FN: precioVisible
+
+// INICIO FN: textoStock
+function textoStock(valor) {
+  const numero = Number(valor || 0);
+  if (numero >= 999) return 'Disponible';
+  return numero > 0 ? `${numero} en stock` : 'Agotado';
+}
+// FIN FN: textoStock
+
+// INICIO FN: catalogoDesdeFotos
+function catalogoDesdeFotos() {
+  return PRODUCTOS_FOTOS_RESPALDO.map((producto) => normalizarProducto({
+    ...producto,
+    precio: producto.price,
+    stock_actual: 999,
+    activo: true,
+  }));
+}
+// FIN FN: catalogoDesdeFotos
+
+// INICIO FN: aplicarCatalogo
+function aplicarCatalogo() {
+  catalogoCargado = true;
+
+  // Un producto desactivado deja de estar disponible también en el carrito.
+  cart = cart.filter((item) => PRODUCTS.some((producto) => producto.id === item.id));
+  renderFiltros();
+  renderProducts();
+  renderInventario();
+  updateCartUI();
+  renderCart();
+  renderFavorites();
+}
+// FIN FN: aplicarCatalogo
+
 // INICIO FN: cargarProductos
 async function cargarProductos() {
   if (cargandoCatalogo) return;
@@ -65,24 +132,17 @@ async function cargarProductos() {
     if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
 
     const datos = await respuesta.json();
-    PRODUCTS = (datos.productos || datos.data || [])
+    const desdeBD = (datos.productos || datos.data || [])
       .map(normalizarProducto)
       .filter((producto) => producto.activo);
-    catalogoCargado = true;
 
-    // Un producto desactivado deja de estar disponible también en el carrito.
-    cart = cart.filter((item) => PRODUCTS.some((producto) => producto.id === item.id));
-    renderFiltros();
-    renderProducts();
-    renderInventario();
-    updateCartUI();
-    renderCart();
-    renderFavorites();
+    // Si MySQL no tiene productos activos se usa el mismo respaldo local que Inicio.
+    PRODUCTS = desdeBD.length ? desdeBD : catalogoDesdeFotos();
   } catch (error) {
     console.warn('No se pudo cargar el catálogo desde la base de datos:', error);
-    PRODUCTS = [];
-    renderProducts();
+    PRODUCTS = catalogoDesdeFotos();
   } finally {
+    aplicarCatalogo();
     cargandoCatalogo = false;
   }
 }
@@ -227,22 +287,23 @@ function renderProducts() {
     const inCart = cart.some(c => c.id === p.id);
     const inFav = favorites.includes(p.id);
     const agotado = p.stock <= 0;
+    const idJs = idParaJs(p.id);
     return `<div class="col-6 col-md-4 col-lg-4 col-xl-3">
-      <div class="product-card" onclick="openProduct(${p.id})" style="cursor:pointer;">
+      <div class="product-card" onclick="openProduct(${idJs})" style="cursor:pointer;">
         <div class="img-wrap">
           <img src="${escaparHtml(p.img)}" alt="${escaparHtml(p.name)}" loading="lazy"/>
           ${p.discount ? `<span class="badge-discount">-${p.discount}%</span>` : ''}
-          ${agotado ? '<span class="stock-badge-card agotado">Agotado</span>' : `<span class="stock-badge-card">${p.stock} en stock</span>`}
-          <button class="fav-btn ${inFav?'active':''}" onclick="event.stopPropagation();toggleFav(${p.id})" id="fav-${p.id}"><i class="bi bi-heart${inFav?'-fill':''}"></i></button>
+          ${agotado ? '<span class="stock-badge-card agotado">Agotado</span>' : `<span class="stock-badge-card">${escaparHtml(textoStock(p.stock))}</span>`}
+          <button class="fav-btn ${inFav?'active':''}" onclick="event.stopPropagation();toggleFav(${idJs})" id="fav-${escaparHtml(p.id)}"><i class="bi bi-heart${inFav?'-fill':''}"></i></button>
         </div>
         <div class="card-body">
           <div class="cat">${escaparHtml(p.cat)}</div>
           <div class="name">${escaparHtml(p.name)}</div>
           <div class="price-wrap">
-            <span class="price">$${p.price.toLocaleString('es-CO')}</span>
-            ${p.oldPrice ? `<span class="old-price">$${p.oldPrice.toLocaleString('es-CO')}</span>` : ''}
+            <span class="price">${escaparHtml(precioVisible(p.price))}</span>
+            ${p.oldPrice && p.price > 0 ? `<span class="old-price">$${p.oldPrice.toLocaleString('es-CO')}</span>` : ''}
           </div>
-          <button class="btn-add ${inCart?'added':''}" onclick="event.stopPropagation();addToCart(${p.id})" id="btn-${p.id}" ${agotado ? 'disabled' : ''}>
+          <button class="btn-add ${inCart?'added':''}" onclick="event.stopPropagation();addToCart(${idJs})" id="btn-${escaparHtml(p.id)}" ${agotado ? 'disabled' : ''}>
             ${agotado ? 'Sin existencias' : inCart ? '<i class="bi bi-check me-1"></i>En carrito' : '<i class="bi bi-cart-plus me-1"></i>Agregar'}
           </button>
         </div>
@@ -256,11 +317,46 @@ function renderProducts() {
 function filterCat(cat) {
   const select = document.getElementById('filtroCategoriaCliente');
   if (select) select.value = cat || '';
+  renderCategoriasCliente();
   renderProducts();
 }
 // FIN FN: filterCat
 
-// Las categorías del select se generan con los productos que hay en MySQL.
+// Las categorías se generan con los productos reales del catálogo (MySQL o respaldo).
+// INICIO FN: renderCategoriasCliente
+function renderCategoriasCliente() {
+  const grid = document.getElementById('categoriasClienteGrid');
+  if (!grid) return;
+
+  const activa = document.getElementById('filtroCategoriaCliente')?.value || '';
+  const categorias = [...new Set(PRODUCTS.map(p => p.cat).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'es'));
+
+  const imagenCategoria = (categoria) => {
+    const producto = PRODUCTS.find(p => p.cat === categoria && p.img);
+    return producto ? producto.img : '/img/logo.png';
+  };
+
+  const botonTodos = `
+    <div class="col">
+      <button type="button" class="cat-item-cliente${activa ? '' : ' activo'}" onclick="filterCat('')" aria-pressed="${activa ? 'false' : 'true'}">
+        <span class="cat-circle-cliente"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i></span>
+        <span class="cat-nombre-cliente">Todos</span>
+      </button>
+    </div>`;
+
+  const botones = categorias.map((categoria) => `
+    <div class="col">
+      <button type="button" class="cat-item-cliente${activa === categoria ? ' activo' : ''}" onclick="filterCat(${idParaJs(categoria)})" aria-pressed="${activa === categoria ? 'true' : 'false'}">
+        <span class="cat-circle-cliente"><img src="${escaparHtml(imagenCategoria(categoria))}" alt="${escaparHtml(categoria)}" loading="lazy"/></span>
+        <span class="cat-nombre-cliente">${escaparHtml(categoria)}</span>
+      </button>
+    </div>`);
+
+  grid.innerHTML = botonTodos + botones.join('');
+}
+// FIN FN: renderCategoriasCliente
+
 // INICIO FN: renderFiltros
 function renderFiltros() {
   const select = document.getElementById('filtroCategoriaCliente');
@@ -273,6 +369,7 @@ function renderFiltros() {
   select.innerHTML = `<option value="">Todas las categorías</option>` +
     categorias.map(cat => `<option value="${escaparHtml(cat)}">${escaparHtml(cat)}</option>`).join('');
   select.value = categorias.includes(seleccionada) ? seleccionada : '';
+  renderCategoriasCliente();
 }
 // FIN FN: renderFiltros
 
@@ -294,6 +391,7 @@ function limpiarFiltrosCliente() {
   if (ofertas) ofertas.checked = false;
   const orden = document.getElementById('ordenCatalogoCliente');
   if (orden) orden.value = 'default';
+  renderCategoriasCliente();
   renderProducts();
 }
 // FIN FN: limpiarFiltrosCliente
@@ -328,6 +426,7 @@ function renderInventario() {
   el.innerHTML = list.map(p => {
     const enCarrito = cart.some(c => c.id === p.id);
     const agotado = p.stock <= 0;
+    const idJs = idParaJs(p.id);
     return `<div class="col-6 col-md-4 col-lg-4 col-xl-3">
       <div class="product-card inventario-card">
         <div class="img-wrap">
@@ -338,14 +437,14 @@ function renderInventario() {
           <div class="cat">${escaparHtml(p.cat)}</div>
           <div class="name">${escaparHtml(p.name)}</div>
           <div class="price-wrap">
-            <span class="price">$${p.price.toLocaleString('es-CO')}</span>
-            ${p.oldPrice ? `<span class="old-price">$${p.oldPrice.toLocaleString('es-CO')}</span>` : ''}
+            <span class="price">${escaparHtml(precioVisible(p.price))}</span>
+            ${p.oldPrice && p.price > 0 ? `<span class="old-price">$${p.oldPrice.toLocaleString('es-CO')}</span>` : ''}
           </div>
           <div class="inventario-stock ${agotado ? 'agotado' : ''}">
             <i class="bi ${agotado ? 'bi-x-circle' : 'bi-box-seam'}"></i>
-            ${agotado ? 'Sin existencias' : `${p.stock} disponible${p.stock === 1 ? '' : 's'}`}
+            ${agotado ? 'Sin existencias' : p.stock >= 999 ? 'Disponible' : `${p.stock} disponible${p.stock === 1 ? '' : 's'}`}
           </div>
-          <button class="btn-add ${enCarrito?'added':''}" onclick="addToCart(${p.id})" ${agotado ? 'disabled' : ''}>
+          <button class="btn-add ${enCarrito?'added':''}" onclick="addToCart(${idJs})" ${agotado ? 'disabled' : ''}>
             ${agotado ? 'Agotado' : enCarrito ? '<i class="bi bi-check me-1"></i>En carrito' : '<i class="bi bi-cart-plus me-1"></i>Agregar'}
           </button>
         </div>
@@ -434,20 +533,26 @@ function renderCart() {
     return;
   }
   const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
-  el.innerHTML = cart.map(item => `
+  el.innerHTML = cart.map(item => {
+    const idJs = idParaJs(item.id);
+    const linea = Number(item.price || 0) > 0
+      ? '$' + (item.price * item.qty).toLocaleString('es-CO')
+      : 'Precio en tienda';
+    return `
     <div class="cart-item">
       <img src="${escaparHtml(item.img)}" alt="${escaparHtml(item.name)}"/>
       <div class="info">
         <div class="n">${escaparHtml(item.name)}</div>
-        <div class="p">$${(item.price * item.qty).toLocaleString('es-CO')}</div>
+        <div class="p">${escaparHtml(linea)}</div>
       </div>
       <div class="qty-ctrl">
-        <button onclick="changeQty(${item.id},-1)">-</button>
+        <button onclick="changeQty(${idJs},-1)">-</button>
         <span>${item.qty}</span>
-        <button onclick="changeQty(${item.id},1)">+</button>
+        <button onclick="changeQty(${idJs},1)">+</button>
       </div>
-      <button class="btn btn-sm border-0" style="color:var(--color-negro);" onclick="removeFromCart(${item.id})"><i class="bi bi-trash"></i></button>
-    </div>`).join('');
+      <button class="btn btn-sm border-0" style="color:var(--color-negro);" onclick="removeFromCart(${idJs})"><i class="bi bi-trash"></i></button>
+    </div>`;
+  }).join('');
   document.getElementById('summarySubtotal').textContent = '$' + subtotal.toLocaleString('es-CO');
   document.getElementById('summaryTotal').textContent = '$' + (subtotal + 3000).toLocaleString('es-CO');
 }
@@ -603,21 +708,24 @@ function renderFavorites() {
   const el = document.getElementById('favGrid');
   const favProds = PRODUCTS.filter(p => favorites.includes(p.id));
   if(!favProds.length) { el.innerHTML = '<div class="col-12 text-center py-5 text-muted"><i class="bi bi-heart fs-1 d-block mb-2"></i>No tienes favoritos aún<br><small>Haz clic en el corazón de un producto</small></div>'; return; }
-  el.innerHTML = favProds.map(p => `<div class="col-6 col-md-4 col-lg-3">
-    <div class="product-card" onclick="openProduct(${p.id})" style="cursor:pointer;">
+  el.innerHTML = favProds.map(p => {
+    const idJs = idParaJs(p.id);
+    return `<div class="col-6 col-md-4 col-lg-3">
+    <div class="product-card" onclick="openProduct(${idJs})" style="cursor:pointer;">
       <div class="img-wrap">
         <img src="${escaparHtml(p.img)}" alt="${escaparHtml(p.name)}" loading="lazy"/>
         ${p.discount ? `<span class="badge-discount">-${p.discount}%</span>` : ''}
-        <button class="fav-btn active" onclick="event.stopPropagation();toggleFav(${p.id})"><i class="bi bi-heart-fill"></i></button>
+        <button class="fav-btn active" onclick="event.stopPropagation();toggleFav(${idJs})"><i class="bi bi-heart-fill"></i></button>
       </div>
       <div class="card-body">
         <div class="cat">${escaparHtml(p.cat)}</div>
         <div class="name">${escaparHtml(p.name)}</div>
-        <div class="price-wrap"><span class="price">$${p.price.toLocaleString('es-CO')}</span></div>
-        <button class="btn-add" onclick="event.stopPropagation();addToCart(${p.id})"><i class="bi bi-cart-plus me-1"></i>Agregar</button>
+        <div class="price-wrap"><span class="price">${escaparHtml(precioVisible(p.price))}</span></div>
+        <button class="btn-add" onclick="event.stopPropagation();addToCart(${idJs})"><i class="bi bi-cart-plus me-1"></i>Agregar</button>
       </div>
     </div>
-  </div>`).join('');
+  </div>`;
+  }).join('');
 }
 // FIN FN: renderFavorites
 
@@ -626,16 +734,17 @@ function renderFavorites() {
 // INICIO FN: openProduct
 function openProduct(id) {
   const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
   currentProduct = p;
   document.getElementById('modal-img').src = p.img; // URL saneada al normalizar
   document.getElementById('modal-cat').textContent = p.cat;
   document.getElementById('modal-name').textContent = p.name;
-  document.getElementById('modal-price').textContent = '$' + p.price.toLocaleString('es-CO');
-  document.getElementById('modal-old').textContent = p.oldPrice ? '$' + p.oldPrice.toLocaleString('es-CO') : '';
+  document.getElementById('modal-price').textContent = precioVisible(p.price);
+  document.getElementById('modal-old').textContent = p.oldPrice && p.price > 0 ? '$' + p.oldPrice.toLocaleString('es-CO') : '';
   document.getElementById('modal-desc').textContent = p.desc;
   const stock = document.getElementById('modal-stock');
   if (stock) {
-    stock.textContent = p.stock > 0 ? `${p.stock} en stock` : 'Agotado';
+    stock.textContent = textoStock(p.stock);
     stock.classList.toggle('agotado', p.stock <= 0);
   }
   const addBtn = document.getElementById('modal-add-btn');
@@ -698,10 +807,33 @@ aplicarSesionUsuario();
 renderProducts();
 cargarPedidos();
 
+let ofertaInicialProcesada = false;
 cargarProductos().then(() => {
-  // Enlaces como /cliente?filtro=Ofertas abren el catálogo ya filtrado.
-  const filtroInicial = new URLSearchParams(window.location.search).get('filtro');
-  if (filtroInicial === 'Ofertas') {
+  const params = new URLSearchParams(window.location.search);
+  const filtroInicial = params.get('filtro');
+  const productoOferta = params.get('producto');
+  const categoriaOferta = params.get('categoria');
+
+  // Una oferta del inicio abre el producto real dentro del mismo panel.
+  if (!ofertaInicialProcesada && productoOferta) {
+    ofertaInicialProcesada = true;
+    const buscado = normalizarNombre(productoOferta);
+    const encontrado = PRODUCTS.find(p => normalizarNombre(p.name) === buscado)
+      || PRODUCTS.find(p => normalizarNombre(p.name).includes(buscado));
+
+    if (encontrado) {
+      showTab('catalogo');
+      filterCat(encontrado.cat);
+      openProduct(encontrado.id);
+    } else {
+      showToast('El producto de esta oferta ya no está disponible', 'warning');
+    }
+  } else if (!ofertaInicialProcesada && categoriaOferta) {
+    // Banners genéricos (por ejemplo «Pollo») abren su categoría real.
+    ofertaInicialProcesada = true;
+    showTab('catalogo');
+    filterCat(categoriaOferta);
+  } else if (filtroInicial === 'Ofertas') {
     const ofertas = document.getElementById('soloOfertasCliente');
     if (ofertas) ofertas.checked = true;
   } else if (filtroInicial) {
