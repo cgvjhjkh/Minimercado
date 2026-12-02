@@ -1,6 +1,6 @@
 /* INICIO BLOQUE: Empleado */
 :root {
-  --purple: #193C76;
+  --purple: #193c76;
   --purple-light: #e8eff9;
   --purple-mid: #2a5fa8;
   --green: #16a34a;
@@ -14,7 +14,7 @@
 }
 
 body {
-  font-family: 'Nunito',sans-serif;
+  font-family: "Nunito", sans-serif;
   background: #f1f5fc;
   margin: 0;
 }
@@ -33,7 +33,7 @@ body {
 
 .sidebar .brand {
   padding: 20px 18px 16px;
-  border-bottom: 1px solid rgba(255,255,255,.15);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .sidebar .brand h5 {
@@ -44,26 +44,29 @@ body {
 }
 
 .sidebar .brand small {
-  color: rgba(255,255,255,.55);
-  font-size: .7rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.7rem;
 }
 
 .sidebar .nav-link {
-  color: rgba(255,255,255,.75);
+  color: rgba(255, 255, 255, 0.75);
   padding: 9px 16px;
   border-radius: 8px;
   margin: 2px 10px;
-  font-size: .88rem;
+  font-size: 0.88rem;
   font-weight: 600;
   display: flex;
   align-items: center;
   gap: 10px;
-  transition: background .2s,color .2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
   cursor: pointer;
 }
 
-.sidebar .nav-link:hover,.sidebar .nav-link.active {
-  background: rgba(255,255,255,.15);
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+  background: rgba(255, 255, 255, 0.15);
   color: #fff;
 }
 
@@ -114,7 +117,7 @@ body {
   background: #ef4444;
   color: #fff;
   border-radius: 50%;
-  font-size: .58rem;
+  font-size: 0.58rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,11 +143,11 @@ body {
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 
 .user-pill span {
-  font-size: .85rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: var(--purple);
 }
@@ -167,22 +170,25 @@ body {
   padding: 16px;
   font-family: inherit;
   cursor: pointer;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
 }
 
 .kpi-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(25, 60, 118, .14);
+  box-shadow: 0 8px 20px rgba(25, 60, 118, 0.14);
 }
 
 .kpi-card:focus-visible {
-  outline: 3px solid rgba(46, 125, 50, .35);
+  outline: 3px solid rgba(46, 125, 50, 0.35);
   outline-offset: 2px;
 }
 
 .kpi-label {
   display: block;
-  font-size: .72rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
@@ -200,9 +206,9 @@ body {
   top: 12px;
   right: 14px;
   color: #94a3b8;
-  font-size: .8rem;
+  font-size: 0.8rem;
   opacity: 0;
-  transition: opacity .18s ease;
+  transition: opacity 0.18s ease;
 }
 
 .kpi-card:hover .kpi-ir,
@@ -220,14 +226,14 @@ body {
 .panel-header {
   padding: 16px 20px;
   border-bottom: 1px solid #f1f5fc;
-  background: linear-gradient(135deg,var(--purple) 0%,var(--purple-mid) 100%);
+  background: linear-gradient(135deg, var(--purple) 0%, var(--purple-mid) 100%);
 }
 
 .panel-header h6 {
   font-weight: 800;
   margin: 0;
   color: #fff;
-  font-size: .95rem;
+  font-size: 0.95rem;
 }
 
 .panel-body {
@@ -239,26 +245,28 @@ body {
 }
 
 .field-group label {
-  font-size: .78rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
   margin-bottom: 5px;
   display: block;
 }
 
-.field-group .form-control,.field-group .form-select {
+.field-group .form-control,
+.field-group .form-select {
   border-radius: 8px;
   border: 1.5px solid #d6e2f5;
-  font-size: .88rem;
+  font-size: 0.88rem;
   padding: 8px 12px;
-  transition: border .2s;
+  transition: border 0.2s;
 }
 
-.field-group .form-control:focus,.field-group .form-select:focus {
+.field-group .form-control:focus,
+.field-group .form-select:focus {
   border-color: var(--purple-mid);
-  box-shadow: 0 0 0 3px rgba(25,60,118,.12);
+  box-shadow: 0 0 0 3px rgba(25, 60, 118, 0.12);
 }
 
 .search-wrap {
@@ -293,7 +301,7 @@ body {
   font-weight: 700;
   padding: 6px 12px;
   cursor: pointer;
-  transition: background .2s;
+  transition: background 0.2s;
 }
 
 .num-group button:hover {
@@ -307,7 +315,7 @@ body {
   width: 60px;
   font-weight: 700;
   outline: none;
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
 .btn-purple {
@@ -316,14 +324,14 @@ body {
   border: none;
   border-radius: 8px;
   padding: 9px 18px;
-  font-size: .88rem;
+  font-size: 0.88rem;
   font-weight: 700;
   display: flex;
   align-items: center;
   gap: 6px;
   width: 100%;
   justify-content: center;
-  transition: background .2s;
+  transition: background 0.2s;
   cursor: pointer;
 }
 
@@ -337,14 +345,14 @@ body {
   border: none;
   border-radius: 8px;
   padding: 9px 18px;
-  font-size: .88rem;
+  font-size: 0.88rem;
   font-weight: 700;
   display: flex;
   align-items: center;
   gap: 6px;
   width: 100%;
   justify-content: center;
-  transition: background .2s;
+  transition: background 0.2s;
   cursor: pointer;
 }
 
@@ -353,7 +361,7 @@ body {
 }
 
 .order-header {
-  background: linear-gradient(135deg,#f1f5fc,#e8eff9);
+  background: linear-gradient(135deg, #f1f5fc, #e8eff9);
   border-radius: 10px;
   padding: 14px 16px;
   margin-bottom: 16px;
@@ -367,7 +375,7 @@ body {
 }
 
 .order-header .order-info {
-  font-size: .82rem;
+  font-size: 0.82rem;
   color: #64748b;
   margin-top: 2px;
 }
@@ -378,17 +386,17 @@ body {
 
 .picking-table table thead th {
   background: #f1f5fc;
-  font-size: .72rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: var(--purple);
   text-transform: uppercase;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
   border: none;
   padding: 10px 14px;
 }
 
 .picking-table table tbody td {
-  font-size: .88rem;
+  font-size: 0.88rem;
   padding: 11px 14px;
   border-bottom: 1px solid #f1f5fc;
   vertical-align: middle;
@@ -407,8 +415,8 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all .2s;
-  font-size: .75rem;
+  transition: all 0.2s;
+  font-size: 0.75rem;
   font-weight: 800;
 }
 
@@ -424,12 +432,12 @@ body {
 }
 
 .btn-print {
-  background: linear-gradient(135deg,var(--purple),var(--purple-mid));
+  background: linear-gradient(135deg, var(--purple), var(--purple-mid));
   color: #fff;
   border: none;
   border-radius: 10px;
   padding: 12px 24px;
-  font-size: .92rem;
+  font-size: 0.92rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -437,12 +445,12 @@ body {
   width: 100%;
   justify-content: center;
   margin-top: 16px;
-  box-shadow: 0 4px 12px rgba(25,60,118,.25);
+  box-shadow: 0 4px 12px rgba(25, 60, 118, 0.25);
   cursor: pointer;
 }
 
 .btn-print:hover {
-  opacity: .9;
+  opacity: 0.9;
 }
 
 .note-box {
@@ -450,7 +458,7 @@ body {
   border: 1px solid #fed7aa;
   border-radius: 8px;
   padding: 10px 14px;
-  font-size: .78rem;
+  font-size: 0.78rem;
   color: #9a3412;
   margin-top: 12px;
   display: flex;
@@ -479,17 +487,17 @@ body {
 
 .inventory-table table thead th {
   background: #f1f5fc;
-  font-size: .72rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: var(--purple);
   text-transform: uppercase;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
   border: none;
   padding: 10px 14px;
 }
 
 .inventory-table table tbody td {
-  font-size: .88rem;
+  font-size: 0.88rem;
   padding: 10px 14px;
   border-bottom: 1px solid #f1f5fc;
   vertical-align: middle;

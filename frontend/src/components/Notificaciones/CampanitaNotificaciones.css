@@ -7,12 +7,14 @@
 
 .campanita-boton {
   line-height: 1;
-  transition: color .15s ease, transform .15s ease;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .campanita-boton:hover,
 .campanita-boton.abierto {
-  color: #193C76;
+  color: #193c76;
   transform: translateY(-1px);
 }
 
@@ -22,7 +24,7 @@
   padding: 0 3px;
   border-radius: 10px;
   font-weight: 800;
-  font-size: .6rem;
+  font-size: 0.6rem;
   line-height: 17px;
   top: -3px;
   right: -6px;
@@ -37,14 +39,14 @@
   background: #fff;
   border: 1px solid #e2e8f0;
   border-radius: 14px;
-  box-shadow: 0 18px 45px rgba(15, 23, 42, .16);
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
   overflow: hidden;
   z-index: 200;
   color: #1e293b;
 }
 
 .campanita-panel::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -6px;
   right: 16px;
@@ -63,14 +65,14 @@
   gap: 10px;
   padding: 13px 16px;
   border-bottom: 1px solid #eef2f7;
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
 .campanita-leer-todas {
   border: 0;
   background: none;
-  color: #193C76;
-  font-size: .72rem;
+  color: #193c76;
+  font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
   padding: 0;
@@ -89,7 +91,7 @@
   padding: 32px 16px;
   text-align: center;
   color: #94a3b8;
-  font-size: .82rem;
+  font-size: 0.82rem;
 }
 
 .campanita-item {
@@ -104,7 +106,7 @@
   background: #fff;
   text-align: left;
   cursor: pointer;
-  transition: background .15s ease;
+  transition: background 0.15s ease;
 }
 
 .campanita-item:last-child {
@@ -127,7 +129,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: .95rem;
+  font-size: 0.95rem;
 }
 
 .campanita-texto {
@@ -139,7 +141,7 @@
 }
 
 .campanita-titulo {
-  font-size: .82rem;
+  font-size: 0.82rem;
   font-weight: 800;
   color: #122c58;
 }
@@ -150,14 +152,14 @@
 }
 
 .campanita-mensaje {
-  font-size: .78rem;
+  font-size: 0.78rem;
   color: #475569;
   line-height: 1.4;
   word-break: break-word;
 }
 
 .campanita-fecha {
-  font-size: .68rem;
+  font-size: 0.68rem;
   color: #94a3b8;
 }
 

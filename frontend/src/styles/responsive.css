@@ -31,21 +31,21 @@ iframe {
   --bs-gutter-x: var(--resp-gap);
 }
 
-.row > [class*='col-'] {
+.row > [class*="col-"] {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.row > [class*='col-'] > .card,
-.row > [class*='col-'] > .stat-card,
-.row > [class*='col-'] > .panel-card,
-.row > [class*='col-'] > .order-card,
-.row > [class*='col-'] > .product-card,
-.row > [class*='col-'] > .checkout-section,
-.row > [class*='col-'] > .profile-card,
-.row > [class*='col-'] > .formulario-contacto,
-.row > [class*='col-'] > .mapa-contacto {
+.row > [class*="col-"] > .card,
+.row > [class*="col-"] > .stat-card,
+.row > [class*="col-"] > .panel-card,
+.row > [class*="col-"] > .order-card,
+.row > [class*="col-"] > .product-card,
+.row > [class*="col-"] > .checkout-section,
+.row > [class*="col-"] > .profile-card,
+.row > [class*="col-"] > .formulario-contacto,
+.row > [class*="col-"] > .mapa-contacto {
   flex: 1 1 auto;
   width: 100%;
   height: 100%;
@@ -384,11 +384,11 @@ body .toast-container {
     font-size: 0.82rem;
   }
 
-  body .nosotros-layout > [class*='col-'] {
+  body .nosotros-layout > [class*="col-"] {
     flex: 1 1 100%;
   }
 
-  body .contacto-layout > [class*='col-'] {
+  body .contacto-layout > [class*="col-"] {
     flex: 1 1 100%;
   }
 
@@ -481,7 +481,10 @@ body .toast-container {
     width: 100%;
   }
 
-  body .btn:not(.btn-sm):not(.icon-btn):not(.btn-close):not(.carousel-control-prev):not(.carousel-control-next) {
+  body
+    .btn:not(.btn-sm):not(.icon-btn):not(.btn-close):not(.carousel-control-prev):not(
+      .carousel-control-next
+    ) {
     min-height: 44px;
   }
 

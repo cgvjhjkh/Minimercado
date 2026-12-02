@@ -2,7 +2,7 @@
 
 /* Estilos personalizados esenciales que Bootstrap no cubre directamente */
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: "DM Sans", sans-serif;
   /* Amarillo pastel claro: el texto negro se lee con máximo contraste */
   background-color: var(--color-fondo-inicio) !important;
   color: var(--color-negro);
@@ -14,6 +14,7 @@ body {
 html {
   scroll-behavior: smooth;
 }
+
 #inicio,
 #categorias,
 #catalogo,
@@ -27,17 +28,20 @@ html {
   background-color: var(--color-primario) !important;
   color: var(--color-blanco) !important;
 }
+
 .bg-inicio .btn-link,
 .bg-inicio .nav-link,
 .bg-inicio .text-dark,
 .bg-inicio .text-muted {
   color: var(--color-blanco) !important;
 }
+
 .bg-inicio .btn-link:hover,
 .bg-inicio .nav-link:hover {
   color: var(--color-blanco) !important;
   opacity: 0.9;
 }
+
 /* El enlace actual se distingue con subrayado, sin bajar el contraste */
 .bg-inicio .navbar-nav .nav-link.active {
   color: var(--color-blanco) !important;
@@ -47,9 +51,11 @@ html {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.4rem;
 }
+
 .bg-inicio .navbar-toggler {
   border-color: rgba(255, 255, 255, 0.6);
 }
+
 .bg-inicio .navbar-toggler-icon {
   filter: brightness(0) invert(1);
 }
@@ -115,13 +121,15 @@ footer.bg-inicio .text-muted {
   max-width: 100%;
   object-fit: contain;
 }
+
 footer .logo-minimercado {
   height: 56px;
   margin-bottom: 0.5rem;
 }
 
-h1, .font-serif {
-  font-family: 'Fraunces', serif;
+h1,
+.font-serif {
+  font-family: "Fraunces", serif;
   color: var(--color-negro);
 }
 
@@ -138,15 +146,18 @@ h1, .font-serif {
   border-radius: var(--radius);
   box-shadow: var(--sombra);
 }
+
 .catalogo-filtros .search-wrap {
   flex: 1.4 1 0;
   min-width: 0;
   width: auto;
 }
+
 .catalogo-filtros .search-wrap input {
   height: 34px;
   font-size: 0.85rem;
 }
+
 .catalogo-select {
   flex: 1 1 0;
   min-width: 0;
@@ -160,12 +171,14 @@ h1, .font-serif {
   font-size: 0.82rem;
   text-overflow: ellipsis;
 }
+
 .catalogo-select:focus {
   border-color: var(--color-primario);
   background-color: var(--color-blanco);
   color: var(--color-negro);
   box-shadow: 0 0 0 0.2rem rgba(46, 125, 50, 0.15);
 }
+
 .catalogo-switch {
   display: flex;
   flex: 0.7 1 0;
@@ -179,25 +192,30 @@ h1, .font-serif {
   white-space: nowrap;
   cursor: pointer;
 }
+
 .catalogo-switch .form-check-label {
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: 0.82rem;
 }
+
 .catalogo-switch .form-check-input {
   flex: 0 0 auto;
   margin-left: 0;
   cursor: pointer;
   border-color: var(--color-borde);
 }
+
 .catalogo-switch .form-check-input:checked {
   background-color: var(--color-primario);
   border-color: var(--color-primario);
 }
+
 .catalogo-switch .form-check-input:focus {
   border-color: var(--color-primario);
   box-shadow: 0 0 0 0.2rem rgba(46, 125, 50, 0.15);
 }
+
 .catalogo-filtros #limpiarFiltros {
   flex: 0.6 1 0;
   min-width: 0;
@@ -217,30 +235,39 @@ h1, .font-serif {
   color: var(--color-texto-suave);
   pointer-events: none;
 }
+
 .search-wrap input {
   padding-left: 2.75rem;
   background-color: var(--color-fondo);
   border-color: var(--color-borde);
   color: var(--color-negro);
-  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s;
 }
+
 .search-wrap input:focus {
   background-color: var(--color-blanco);
   border-color: var(--color-primario);
   color: var(--color-negro);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
 /* Efectos hover en componentes */
 .cat-circle {
   width: 80px;
   height: 80px;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
   border: 1.5px solid var(--color-borde) !important;
 }
+
 .cat-item:hover .cat-circle {
   transform: translateY(-3px);
-  box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
   border-color: var(--color-acento) !important;
 }
 
@@ -254,20 +281,25 @@ h1, .font-serif {
   cursor: pointer;
   transition: color var(--transicion);
 }
+
 .cat-item:hover,
 .cat-item:hover .small {
   color: var(--color-primario) !important;
 }
 
 .product-card {
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
   border: 1.5px solid var(--color-borde) !important;
   background-color: var(--color-blanco);
   color: var(--color-negro);
 }
+
 .product-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
 }
 
 /* Botón personalizado estilo "Ink" */
@@ -276,13 +308,17 @@ h1, .font-serif {
   color: var(--color-blanco);
   border: none;
   border-radius: var(--radius-sm);
-  transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  transition:
+    background-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
 }
+
 .btn-ink:hover {
   background-color: var(--color-exito);
   color: var(--color-blanco);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 
 .btn-outline-ink {
@@ -293,6 +329,7 @@ h1, .font-serif {
   font-weight: 600;
   transition: all 0.2s;
 }
+
 .btn-outline-ink:hover {
   background-color: var(--color-primario);
   border-color: var(--color-primario);
@@ -317,6 +354,7 @@ h1, .font-serif {
   height: 160px;
   background-color: var(--color-blanco);
 }
+
 .producto-img-wrap img {
   display: block;
   width: 100%;
@@ -341,16 +379,17 @@ h1, .font-serif {
   position: relative;
   overflow: hidden;
 }
+
 .hero-banner::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(
     -45deg,
     transparent,
     transparent 28px,
-    rgba(0,0,0,0.015) 28px,
-    rgba(0,0,0,0.015) 29px
+    rgba(0, 0, 0, 0.015) 28px,
+    rgba(0, 0, 0, 0.015) 29px
   );
   pointer-events: none;
 }
@@ -393,7 +432,9 @@ h1, .font-serif {
   color: var(--color-negro);
 }
 
-.ofertas-vacias { font-weight: 600; }
+.ofertas-vacias {
+  font-weight: 600;
+}
 
 .oferta-sin-imagen .titulo-oferta {
   font-size: 1.5rem;
@@ -401,7 +442,9 @@ h1, .font-serif {
   color: var(--color-primario);
 }
 
-.oferta-sin-imagen .descripcion-oferta { font-size: 1rem; }
+.oferta-sin-imagen .descripcion-oferta {
+  font-size: 1rem;
+}
 
 /* En computador el carrusel se acorta a los lados y mantiene una altura
    amplia pero controlada: la imagen se ve completa y centrada. */
@@ -536,7 +579,9 @@ h1, .font-serif {
   background-color: var(--color-primario);
   opacity: 0.9;
   transform: translateY(-50%);
-  transition: background-color var(--transicion), opacity var(--transicion);
+  transition:
+    background-color var(--transicion),
+    opacity var(--transicion);
 }
 
 .carousel-ofertas .carousel-control-prev {
@@ -617,11 +662,12 @@ h1, .font-serif {
   border-radius: var(--radius-sm);
   transition: all 0.2s;
 }
+
 .social-icon:hover {
   background-color: var(--color-primario);
   border-color: var(--color-primario);
   color: var(--color-blanco);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 }
 
 /* Responsive: tablet y móvil */
@@ -629,12 +675,15 @@ h1, .font-serif {
   .search-wrap input {
     font-size: 0.85rem;
   }
+
   .catalogo-filtros .search-wrap {
     flex: 1.3 1 0;
   }
+
   .catalogo-select {
     font-size: 0.78rem;
   }
+
   .cat-circle {
     width: 68px;
     height: 68px;
@@ -649,58 +698,72 @@ h1, .font-serif {
     overflow-y: hidden;
     scrollbar-width: thin;
   }
+
   .catalogo-filtros .search-wrap {
     flex: 1.25 1 90px;
     min-width: 90px !important;
   }
+
   .catalogo-filtros .search-wrap input {
     padding-left: 2.2rem;
     font-size: 0.78rem;
   }
+
   .catalogo-filtros .search-icon {
     left: 0.7rem;
     width: 14px;
     height: 14px;
   }
+
   .catalogo-select {
     flex: 1 1 80px;
     min-width: 80px !important;
     padding: 0.2rem 1.4rem 0.2rem 0.35rem;
     font-size: 0.74rem;
   }
+
   .catalogo-switch {
     flex: 0 0 30px;
     gap: 0;
   }
+
   .catalogo-switch .form-check-label {
     display: none;
   }
+
   .catalogo-switch .form-check-input {
     margin-right: 0;
   }
+
   .catalogo-filtros #limpiarFiltros {
     flex: 0 0 42px;
     padding: 0.2rem 0.25rem;
     font-size: 0.74rem;
   }
+
   .logo-minimercado {
     height: 36px;
   }
+
   .cat-circle {
     width: 60px;
     height: 60px;
   }
+
   .hero-banner {
     border-radius: var(--radius-sm);
   }
+
   .carousel-ofertas .carousel-item > .row {
     min-height: 0;
   }
+
   .carousel-ofertas .carousel-control-prev,
   .carousel-ofertas .carousel-control-next {
     width: 32px;
     height: 32px;
   }
+
   .social-icon {
     width: 32px;
     height: 32px;
@@ -735,22 +798,26 @@ h1, .font-serif {
 
 /* Las dos columnas se estiran al mismo alto: la tarjeta «Sobre nosotros»
    queda tan alta como el bloque de las otras cuatro tarjetas. */
-.nosotros-layout > [class*='col-'] {
+.nosotros-layout > [class*="col-"] {
   display: flex;
 }
+
 .nosotros-destacado {
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
+
 .nosotros-destacado .logo-minimercado {
   height: 40px;
   margin-bottom: 0.25rem;
 }
+
 .nosotros-destacado h2 {
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   line-height: 1.15;
 }
+
 .nosotros-destacado p:last-child {
   color: var(--color-texto-suave);
   font-size: 0.95rem;
@@ -764,23 +831,30 @@ h1, .font-serif {
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
+
 .nosotros-valor {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  transition: transform var(--transicion), box-shadow var(--transicion);
+  transition:
+    transform var(--transicion),
+    box-shadow var(--transicion);
 }
+
 .nosotros-valor:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
 }
+
 .nosotros-valor h3 {
   color: var(--color-negro);
 }
+
 .nosotros-valor p {
   color: var(--color-texto-suave);
   line-height: 1.6;
 }
+
 .nosotros-icono {
   width: 42px;
   height: 42px;
@@ -796,6 +870,7 @@ h1, .font-serif {
 .seccion-encabezado {
   max-width: 720px;
 }
+
 .seccion-encabezado h2 {
   font-size: clamp(1.7rem, 3vw, 2.35rem);
 }
@@ -803,11 +878,13 @@ h1, .font-serif {
 .formulario-contacto .form-label {
   color: var(--color-negro);
 }
+
 .formulario-contacto .form-control,
 .formulario-contacto .form-select {
   border-color: var(--color-borde);
   border-radius: var(--radius-sm);
 }
+
 .formulario-contacto .form-control:focus,
 .formulario-contacto .form-select:focus {
   border-color: var(--color-primario);
@@ -819,8 +896,11 @@ h1, .font-serif {
   border-color: var(--color-primario);
   color: var(--color-blanco);
   border-radius: var(--radius-sm);
-  transition: background-color var(--transicion), transform var(--transicion);
+  transition:
+    background-color var(--transicion),
+    transform var(--transicion);
 }
+
 .btn-contacto:hover:not(:disabled) {
   background-color: var(--color-exito);
   border-color: var(--color-exito);
@@ -833,6 +913,7 @@ h1, .font-serif {
   flex-direction: column;
   min-height: 480px;
 }
+
 .contacto-layout .mapa-contacto iframe {
   display: block;
   width: 100%;
@@ -841,6 +922,7 @@ h1, .font-serif {
   border: 0;
   background-color: var(--color-fondo-inicio);
 }
+
 .mapa-pie {
   padding: 0.9rem 1.1rem;
   border-top: 1.5px solid var(--color-borde);
@@ -848,6 +930,7 @@ h1, .font-serif {
   font-size: 0.85rem;
   font-weight: 700;
 }
+
 .mapa-pie small {
   font-weight: 600;
 }
@@ -869,6 +952,7 @@ h1, .font-serif {
   .contacto-layout .mapa-contacto {
     min-height: 0;
   }
+
   .contacto-layout .mapa-contacto iframe {
     min-height: 320px;
   }
@@ -880,21 +964,26 @@ h1, .font-serif {
   .formulario-contacto {
     border-radius: var(--radius-sm);
   }
+
   .nosotros-valores {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
     gap: 0.75rem;
   }
+
   .nosotros-valor {
     min-height: 170px;
   }
+
   .nosotros-destacado,
   .formulario-contacto {
     padding: 1.25rem !important;
   }
+
   .contacto-layout .mapa-contacto iframe {
     min-height: 260px;
   }
+
   .formulario-contacto .btn {
     width: 100%;
   }

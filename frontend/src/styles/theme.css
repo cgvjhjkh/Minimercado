@@ -10,28 +10,28 @@
 :root {
   /* Paleta oficial */
   --color-negro: #000000;
-  --color-primario: #2E7D32;
-  --color-exito: #2E7D32;
-  --color-acento: #FCD015;
-  --color-fondo: #FFF3C4;
+  --color-primario: #2e7d32;
+  --color-exito: #2e7d32;
+  --color-acento: #fcd015;
+  --color-fondo: #fff3c4;
 
   /* Colores de la paleta y del logo (apoyo, no reemplazan al verde principal) */
-  --color-verde-paleta: #8EC13E;
-  --color-verde-logo: #A7E53A;
-  --color-verde-logo-oscuro: #6DD119;
-  --color-amarillo-logo: #FFE701;
-  --color-rojo: #E32624;
+  --color-verde-paleta: #8ec13e;
+  --color-verde-logo: #a7e53a;
+  --color-verde-logo-oscuro: #6dd119;
+  --color-amarillo-logo: #ffe701;
+  --color-rojo: #e32624;
 
   /* Tonos derivados (contraste y estados) */
-  --color-blanco: #FFFFFF;
-  --color-fondo-inicio: #FFF3C4;
-  --color-texto-suave: #4A4A4A;
-  --color-borde: #BFD8C2;
-  --color-verde-suave: #DCEFD9;
-  --color-acento-suave: #FFF3C4;
+  --color-blanco: #ffffff;
+  --color-fondo-inicio: #fff3c4;
+  --color-texto-suave: #4a4a4a;
+  --color-borde: #bfd8c2;
+  --color-verde-suave: #dcefd9;
+  --color-acento-suave: #fff3c4;
   --color-acento-texto: #000000;
-  --color-gris: #6B6B6B;
-  --color-gris-suave: #E6E6E6;
+  --color-gris: #6b6b6b;
+  --color-gris-suave: #e6e6e6;
   --color-primario-hover: #256428;
   --color-exito-hover: #256428;
 
@@ -103,12 +103,22 @@ html {
 body {
   background-color: var(--color-fondo);
   color: var(--color-negro);
-  font-family: 'Nunito', 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-family:
+    "Nunito",
+    "DM Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   color: var(--color-negro);
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -116,7 +126,9 @@ h1, h2, h3, h4, h5, h6 {
 
 a {
   color: var(--color-primario);
-  transition: color var(--transicion), opacity var(--transicion);
+  transition:
+    color var(--transicion),
+    opacity var(--transicion);
 }
 
 a:hover {
@@ -139,9 +151,12 @@ a:hover {
 .btn {
   border-radius: var(--radius-sm);
   font-weight: 700;
-  transition: background-color var(--transicion), color var(--transicion),
-              border-color var(--transicion), box-shadow var(--transicion),
-              transform var(--transicion);
+  transition:
+    background-color var(--transicion),
+    color var(--transicion),
+    border-color var(--transicion),
+    box-shadow var(--transicion),
+    transform var(--transicion);
 }
 
 .btn:hover {
@@ -328,8 +343,10 @@ a:hover {
   border: 1px solid var(--color-borde) !important;
   border-radius: var(--radius) !important;
   box-shadow: var(--sombra);
-  transition: box-shadow var(--transicion), transform var(--transicion),
-              border-color var(--transicion);
+  transition:
+    box-shadow var(--transicion),
+    transform var(--transicion),
+    border-color var(--transicion);
 }
 
 .card:hover,
@@ -393,7 +410,9 @@ a:hover {
 .badge {
   border-radius: 999px;
   font-weight: 800;
-  transition: background-color var(--transicion), color var(--transicion);
+  transition:
+    background-color var(--transicion),
+    color var(--transicion);
 }
 
 .badge.bg-primary,
@@ -457,7 +476,9 @@ a:hover {
   color: var(--color-negro);
   border: 1.5px solid var(--color-borde);
   border-radius: var(--radius-sm);
-  transition: border-color var(--transicion), box-shadow var(--transicion);
+  transition:
+    border-color var(--transicion),
+    box-shadow var(--transicion);
 }
 
 .form-control:focus,
@@ -549,7 +570,7 @@ a:hover {
 
 .separador-oauth::before,
 .separador-oauth::after {
-  content: '';
+  content: "";
   flex: 1;
   height: 1px;
   background-color: var(--color-borde);
@@ -610,33 +631,101 @@ a:hover {
 /* INICIO BLOQUE: Utilidades de color de Bootstrap */
 /* ---------- Utilidades de color de Bootstrap ---------- */
 .text-primary,
-.text-info { color: var(--color-primario) !important; }
-.text-success { color: var(--color-exito) !important; }
-.text-warning { color: var(--color-acento-texto) !important; }
-.text-danger { color: var(--color-negro) !important; }
+.text-info {
+  color: var(--color-primario) !important;
+}
+
+.text-success {
+  color: var(--color-exito) !important;
+}
+
+.text-warning {
+  color: var(--color-acento-texto) !important;
+}
+
+.text-danger {
+  color: var(--color-negro) !important;
+}
+
 .text-secondary,
-.text-muted { color: var(--color-texto-suave) !important; }
+.text-muted {
+  color: var(--color-texto-suave) !important;
+}
+
 .text-light,
-.text-white { color: var(--color-blanco) !important; }
-.text-dark { color: var(--color-negro) !important; }
-.text-body { color: var(--color-negro) !important; }
+.text-white {
+  color: var(--color-blanco) !important;
+}
+
+.text-dark {
+  color: var(--color-negro) !important;
+}
+
+.text-body {
+  color: var(--color-negro) !important;
+}
 
 .bg-primary,
-.bg-info { background-color: var(--color-primario) !important; color: var(--color-blanco) !important; }
-.bg-success { background-color: var(--color-exito) !important; color: var(--color-blanco) !important; }
-.bg-warning { background-color: var(--color-acento) !important; color: var(--color-negro) !important; }
-.bg-danger { background-color: var(--color-acento) !important; color: var(--color-negro) !important; }
-.bg-secondary { background-color: var(--color-gris-suave) !important; color: var(--color-negro) !important; }
-.bg-light { background-color: var(--color-fondo) !important; color: var(--color-negro) !important; }
-.bg-dark { background-color: var(--color-primario) !important; color: var(--color-blanco) !important; }
-.bg-white { background-color: var(--color-blanco) !important; color: var(--color-negro) !important; }
+.bg-info {
+  background-color: var(--color-primario) !important;
+  color: var(--color-blanco) !important;
+}
 
-.border-primary { border-color: var(--color-primario) !important; }
-.border-success { border-color: var(--color-exito) !important; }
-.border-warning { border-color: var(--color-acento) !important; }
-.border-danger { border-color: var(--color-gris) !important; }
+.bg-success {
+  background-color: var(--color-exito) !important;
+  color: var(--color-blanco) !important;
+}
+
+.bg-warning {
+  background-color: var(--color-acento) !important;
+  color: var(--color-negro) !important;
+}
+
+.bg-danger {
+  background-color: var(--color-acento) !important;
+  color: var(--color-negro) !important;
+}
+
+.bg-secondary {
+  background-color: var(--color-gris-suave) !important;
+  color: var(--color-negro) !important;
+}
+
+.bg-light {
+  background-color: var(--color-fondo) !important;
+  color: var(--color-negro) !important;
+}
+
+.bg-dark {
+  background-color: var(--color-primario) !important;
+  color: var(--color-blanco) !important;
+}
+
+.bg-white {
+  background-color: var(--color-blanco) !important;
+  color: var(--color-negro) !important;
+}
+
+.border-primary {
+  border-color: var(--color-primario) !important;
+}
+
+.border-success {
+  border-color: var(--color-exito) !important;
+}
+
+.border-warning {
+  border-color: var(--color-acento) !important;
+}
+
+.border-danger {
+  border-color: var(--color-gris) !important;
+}
+
 .border-secondary,
-.border-light { border-color: var(--color-borde) !important; }
+.border-light {
+  border-color: var(--color-borde) !important;
+}
 
 /* FIN BLOQUE: Utilidades de color de Bootstrap */
 /* INICIO BLOQUE: Footer: verde claro con texto negro */
@@ -677,10 +766,25 @@ footer a:hover {
   box-shadow: var(--sombra);
 }
 
-.alert-success { background-color: var(--color-fondo) !important; color: var(--color-exito) !important; }
-.alert-warning { background-color: var(--color-acento-suave) !important; color: var(--color-acento-texto) !important; }
-.alert-danger { background-color: var(--color-gris-suave) !important; color: var(--color-negro) !important; }
-.alert-info { background-color: var(--color-verde-suave) !important; color: var(--color-primario) !important; }
+.alert-success {
+  background-color: var(--color-fondo) !important;
+  color: var(--color-exito) !important;
+}
+
+.alert-warning {
+  background-color: var(--color-acento-suave) !important;
+  color: var(--color-acento-texto) !important;
+}
+
+.alert-danger {
+  background-color: var(--color-gris-suave) !important;
+  color: var(--color-negro) !important;
+}
+
+.alert-info {
+  background-color: var(--color-verde-suave) !important;
+  color: var(--color-primario) !important;
+}
 
 /* FIN BLOQUE: Toasts / alertas */
 /* INICIO BLOQUE: Elementos comunes */
@@ -709,7 +813,9 @@ hr {
 
 .dropdown-item {
   color: var(--color-negro) !important;
-  transition: background-color var(--transicion), color var(--transicion);
+  transition:
+    background-color var(--transicion),
+    color var(--transicion);
 }
 
 .dropdown-item:hover,
@@ -865,7 +971,7 @@ hr {
   }
 
   body.sidebar-overlay-activo::before {
-    content: '';
+    content: "";
     position: fixed;
     inset: 0;
     z-index: 1100;
